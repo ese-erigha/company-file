@@ -1,0 +1,25 @@
+# Company File
+
+Company File answers a question about a public company. Each claim cites a filing the company already submitted.
+
+## What you do
+
+1. You type a company name.
+2. You ask a question in your own words.
+3. You read the answer, the file type, the location, and the quote.
+
+## Where the answer comes from
+
+The app stores three public SEC files for each company.
+
+- JSON from the companyfacts API. Figures such as revenue come from these tags. The model does not choose the number.
+- HTML for the latest 10-K and 10-Q. Narrative answers quote Item 1, Item 1A, or Item 7.
+- PDF for the glossy annual report. The EDGAR form is ARS. The citation is a page and a quote.
+
+Version 1 holds 15 US companies that have all three files.
+
+## When the app stops
+
+- The company is private or unknown. Stripe is private. It has no annual filing.
+- The stored files do not contain the answer. The app refuses. It does not invent a number.
+- The JSON value and the PDF text disagree. The app shows both. It does not pick a winner.
