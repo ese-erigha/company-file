@@ -23,7 +23,7 @@ The workspace matches the Repotron shape.
 
 Three workflows stay apart, so a screen change does not rebuild the container.
 
-- `deploy-staging.yml` covers `apps/api`, `apps/ingest`, `packages`, and `infra`. It tests, applies D1 migrations, and deploys the API Worker. That deploy builds the ingest image.
+- `deploy-staging-api.yml` covers `apps/api`, `apps/ingest`, `packages`, and `infra`. It tests, applies D1 migrations, and deploys the API Worker. That deploy builds the ingest image.
 - `deploy-web.yml` covers `apps/web` and `packages/domain`.
 - `deploy-admin.yml` covers `apps/admin` and `packages/domain`.
 
@@ -82,7 +82,7 @@ One environment: staging. Each resource name is `company-file-staging-<role>`.
 ### Stage 4. Deploy workflows
 
 - **Build**
-  - `deploy-staging.yml` with `detect-changes`, `test`, and `summary`
+  - `deploy-staging-api.yml` with `detect-changes`, `test`, and `summary`
   - `deploy-web.yml` and `deploy-admin.yml` with a test job only
   - `cf` as a root dev dependency
 - **Local check:** the workflow files are valid YAML.
@@ -103,7 +103,7 @@ The `test` job installs pnpm, Node 22, and uv. It runs `pnpm install --frozen-lo
 - **Build**
   - `infra/migrations` for company, fact, and chunk
   - Drizzle tables and the three repository classes in `packages/db`
-  - The `migrate` job in `deploy-staging.yml`
+  - The `migrate` job in `deploy-staging-api.yml`
 - **Local check:** repository tests pass. `pnpm db:sync` changes no file after the migration is journaled.
 - **You, after the merge:** confirm the migrate job applied. When D1 is missing, the job fails with the stage 2 create command.
 - **Staging check:** the D1 console lists `company`, `fact`, and `chunk`. `company` has `legalName` and `commonName`. `fact` has `kind`, `form`, and `filingDate`.
@@ -115,7 +115,7 @@ The `test` job installs pnpm, Node 22, and uv. It runs `pnpm install --frozen-lo
   - `apps/api`: CORS for the web origin and the admin origin, the error envelope, `GET /health`, and a `CompanyIngest` Workflow with an empty body
   - `apps/web`: a home screen that calls `GET /health` through `http-client.ts`
   - `apps/admin`: a screen that calls `GET /health` through its own `http-client.ts`
-  - `deploy-staging.yml` deploys the API. That deploy builds the ingest image.
+  - `deploy-staging-api.yml` deploys the API. That deploy builds the ingest image.
   - `deploy-web.yml` and `deploy-admin.yml` deploy their Workers
 - **Local check**
   - `ruff`, `mypy --strict`, and `pytest` pass in `apps/ingest`.
