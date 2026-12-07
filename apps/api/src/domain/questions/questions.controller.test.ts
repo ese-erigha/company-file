@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+
+import {
+  COMPANY_STATUS,
+  FACT_KIND,
+  FORM,
+  QUESTION_HOURLY_LIMIT,
+  QUESTION_MAX_CHARS,
+  QUESTION_WINDOW_MS,
+  type CompanyStatus,
+} from 'company-file-domain'
+import { ChunkRepository, CompanyRepository, FactRepository } from 'db'
+
+import type { ApiDeps } from '../../api-deps.ts'
+import { createApp } from '../../app.ts'
+import { openMemoryDatabase } from '../../open-memory.ts'
+import { consumeQuestionLimit, memoryCountStore } from '../../question-limit.ts'
+import { signalEmbedder } from '../../signal-embedder.ts'
+
+describe('question route', () => {
+  it('when the question is longer than 1000 characters, then the response is 400', async () => {
+    const { app } = readyApp()
+    const response = await ask(app, 'a'.repeat(QUESTION_MAX_CHARS + 1))
+    assert.equal(response.status, 400)
+  })
+
+  it('when the company is not ready, then the response is 409', async () => {
+    const harness = readyApp(COMPANY_STATUS.pending)
+    await harness.prepare()
+    const response = await ask(harness.app, 'How much did they take in last year?')
+    assert.equal(response.status, 409)
+  })
+
+  it('when the visitor asks a 31st question in the hour, then the response is 429, and the next hour returns 200', async () => {
+    let now = 1_700_000_000_000
+    const harness = readyApp(COMPANY_STATUS.ready, () => now)
+    await harness.prepare()
+    const app = harness.app
+    let status = 0
+    for (let count = 0; count < QUESTION_HOURLY_LIMIT; count += 1) {
+      status = (await ask(app, 'How much did they take in last year?')).status
+    }
+    const blocked = await ask(app, 'How much did they take in last year?')
+    now += QUESTION_WINDOW_MS
+    const nextHour = await ask(app, 'How much did they take in last year?')
+
+    assert.equal(status, 200)
+    assert.equal(blocked.status, 429)
+    assert.equal(nextHour.status, 200)
+  })
+})
+
+function readyApp(status: CompanyStatus = COMPANY_STATUS.ready, now: () => number = () => 1_700_000_000_000) {
+  const database = openMemoryDatabase()
+  const companies = new CompanyRepository(database)
+  const facts = new FactRepository(database)
+  const store = memoryCountStore()
+  const deps: ApiDeps = {
+    companies,
+    facts,
+    chunks: new ChunkRepository(database),
+    adminToken: 'test-admin-token',
+    webOrigin: 'https://web.example',
+    adminOrigin: 'https://admin.example',
+    now,
+    ingest: { async start() { return false } },
+    embedder: signalEmbedder,
+    limitQuestions: {
+      consume(_visitor, at) {
+        return consumeQuestionLimit({ store, now: at })
+      },
+    },
+  }
+  return {
+    app: createApp(deps),
+    prepare: async () => {
+      await companies.insertPending({ id: 'apple-live', legalName: 'Apple Inc.', commonName: 'Apple Live', updatedAt: 1 })
+      await companies.setStatus({ id: 'apple-live', status, failureReason: '', updatedAt: 2 })
+      await facts.replaceForCompany('apple-live', [
+        {
+          id: 'revenue-2024',
+          companyId: 'apple-live',
+          tag: 'us-gaap:Revenues',
+          period: '2024-09-28',
+          kind: FACT_KIND.annual,
+          unit: 'USD',
+          value: '391035000000',
+          form: FORM.tenK,
+          filingDate: '2024-11-01',
+          archiveUrl: 'https://www.sec.gov/Archives/example',
+        },
+      ])
+    },
+  }
+}
+
+async function ask(app: ReturnType<typeof createApp>, question: string): Promise<Response> {
+  return app.request('http://localhost/api/v1/companies/apple-live/questions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': 'visitor-a' },
+    body: JSON.stringify({ question }),
+  })
+}

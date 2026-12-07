@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+
+import type { Answer, Company } from '../src/company/company.ts'
+import { STOP_TEXT } from '../src/company/company.constants.ts'
+import { QUESTION_MAX_CHARS } from '../src/ask/ask.constants.ts'
+import {
+  DISAGREE_QUESTION,
+  QUESTION_TOO_LONG_MESSAGE,
+  REFUSE_QUESTION,
+} from './fixture-data.ts'
+import { answerRequest } from './fixture-routes.ts'
+import { FixtureStore } from './fixture-store.ts'
+
+type CompaniesBody = { companies: Company[] }
+type ErrorBody = { error: { code: string; message: string } }
+
+function store(): FixtureStore {
+  return new FixtureStore()
+}
+
+function get(path: string): Promise<Response> {
+  return answerRequest(store(), new Request(`http://fixture${path}`))
+}
+
+function ask(companyId: string, question: string): Promise<Response> {
+  return answerRequest(
+    store(),
+    new Request(`http://fixture/companies/${companyId}/questions`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question }),
+    }),
+  )
+}
+
+describe('fixture routes', () => {
+  it('when the home list is requested, then only ready companies are returned', async () => {
+    const response = await get('/companies')
+
+    const body = (await response.json()) as CompaniesBody
+    assert.equal(response.status, 200)
+    assert.deepEqual(
+      body.companies.map((company) => company.commonName),
+      ['Apple', 'Northern Trust', 'Northrop Grumman'],
+    )
+    assert.equal(
+      body.companies.every((company) => company.status === 'ready'),
+      true,
+    )
+  })
+
+  it('when the common name is Apple, then one ready company is returned', async () => {
+    const response = await get('/companies?name=Apple')
+
+    const body = (await response.json()) as CompaniesBody
+    assert.equal(response.status, 200)
+    assert.equal(body.companies.length, 1)
+    assert.equal(body.companies[0]?.id, 'apple')
+    assert.equal(body.companies[0]?.legalName, 'Apple Inc.')
+  })
+
+  it('when the legal name is Apple Inc., then the same company is returned', async () => {
+    const response = await get(`/companies?name=${encodeURIComponent('Apple Inc.')}`)
+
+    const body = (await response.json()) as CompaniesBody
+    assert.equal(body.companies.length, 1)
+    assert.equal(body.companies[0]?.id, 'apple')
+  })
+
+  it('when the query is north, then two ready companies are returned', async () => {
+    const response = await get('/companies?name=north')
+
+    const body = (await response.json()) as CompaniesBody
+    assert.equal(response.status, 200)
+    assert.deepEqual(
+      body.companies.map((company) => company.id),
+      ['northern-trust', 'northrop'],
+    )
+  })
+
+  it('when the name is Stripe, then the response is the unknown-company sentence', async () => {
+    const response = await get('/companies?name=Stripe')
+
+    const body = (await response.json()) as ErrorBody
+    assert.equal(response.status, 404)
+    assert.equal(body.error.message, STOP_TEXT.UNKNOWN)
+  })
+
+  it('when the name is a pending company, then the row is pending and absent from the home list', async () => {
+    const byName = await get(`/companies?name=${encodeURIComponent('Pending Holdings')}`)
+    const home = await get('/companies')
+
+    const match = (await byName.json()) as CompaniesBody
+    const ready = (await home.json()) as CompaniesBody
+    assert.equal(match.companies[0]?.status, 'pending')
+    assert.equal(match.companies[0]?.id, 'pending-holdings')
+    assert.equal(
+      ready.companies.some((company) => company.id === 'pending-holdings'),
+      false,
+    )
+  })
+
+  it('when the name is a failed company, then the row includes the failure reason', async () => {
+    const response = await get(`/companies?name=${encodeURIComponent('Missing Filing')}`)
+
+    const body = (await response.json()) as CompaniesBody
+    assert.equal(body.companies[0]?.status, 'failed')
+    assert.equal(body.companies[0]?.failureReason, 'The glossy annual report is missing.')
+  })
+
+  it('when the revenue example is asked, then the citation is an annual figure', async () => {
+    const response = await ask('apple', 'What was revenue in the latest annual period?')
+
+    const body = (await response.json()) as Answer
+    const citation = body.citations[0]
+    assert.equal(response.status, 200)
+    assert.equal(body.route, 'figure')
+    assert.equal(citation?.fileType, 'json')
+    assert.equal(citation?.kind, 'annual')
+    assert.equal(citation?.form, '10-K')
+    assert.equal(citation?.value, '391035000000')
+    assert.equal(citation?.period, '2025-09-27')
+    assert.equal(typeof citation?.tag, 'string')
+    assert.equal(typeof citation?.filingDate, 'string')
+    assert.equal(typeof citation?.archiveUrl, 'string')
+  })
+
+  it('when the risk example is asked, then the citation is Item 1A of the 10-K', async () => {
+    const response = await ask('apple', 'What risks does Item 1A describe?')
+
+    const body = (await response.json()) as Answer
+    const citation = body.citations[0]
+    assert.equal(body.route, 'html')
+    assert.equal(citation?.fileType, 'html')
+    assert.equal(citation?.form, '10-K')
+    assert.equal(citation?.location, 'Item 1A')
+    assert.equal(typeof citation?.quote, 'string')
+    assert.equal(typeof citation?.archiveUrl, 'string')
+  })
+
+  it('when the glossy example is asked, then the citation is an ARS page', async () => {
+    const response = await ask('apple', 'What does the glossy annual report say about the year?')
+
+    const body = (await response.json()) as Answer
+    const citation = body.citations[0]
+    assert.equal(body.route, 'pdf')
+    assert.equal(citation?.fileType, 'pdf')
+    assert.equal(citation?.form, 'ARS')
+    assert.equal(citation?.location, '4')
+    assert.equal(typeof citation?.quote, 'string')
+    assert.equal(typeof citation?.filingDate, 'string')
+  })
+
+  it('when the question has no passage, then the response refuses with no citations', async () => {
+    const response = await ask('apple', REFUSE_QUESTION)
+
+    const body = (await response.json()) as Answer
+    assert.equal(response.status, 200)
+    assert.equal(body.route, 'refuse')
+    assert.deepEqual(body.citations, [])
+    assert.equal(body.answer, STOP_TEXT.REFUSE)
+  })
+
+  it('when the disagree question is asked, then the response cites json and pdf', async () => {
+    const response = await ask('apple', DISAGREE_QUESTION)
+
+    const body = (await response.json()) as Answer
+    assert.equal(response.status, 200)
+    assert.equal(body.route, 'figure')
+    assert.equal(body.citations.length, 2)
+    assert.equal(body.citations[0]?.fileType, 'json')
+    assert.equal(body.citations[1]?.fileType, 'pdf')
+    assert.match(body.answer, /391035000000/)
+    assert.match(body.answer, /416\.2 billion/)
+  })
+
+  it('when the question is 1000 characters, then the response is an answer', async () => {
+    const response = await ask('apple', 'a'.repeat(QUESTION_MAX_CHARS))
+
+    const body = (await response.json()) as Answer
+    assert.equal(response.status, 200)
+    assert.equal(body.route, 'refuse')
+  })
+
+  it('when the question is longer than 1000 characters, then the response is the bad request message', async () => {
+    const response = await ask('apple', 'a'.repeat(QUESTION_MAX_CHARS + 1))
+
+    const body = (await response.json()) as ErrorBody
+    assert.equal(response.status, 400)
+    assert.equal(body.error.code, 'bad_request')
+    assert.equal(body.error.message, QUESTION_TOO_LONG_MESSAGE)
+    assert.equal('answer' in body, false)
+  })
+
+  it('when a question is sent to a pending company, then the response is a conflict', async () => {
+    const response = await ask('pending-holdings', 'What was revenue in the latest annual period?')
+
+    const body = (await response.json()) as ErrorBody
+    assert.equal(response.status, 409)
+    assert.equal(body.error.message, STOP_TEXT.NOT_READY)
+  })
+})

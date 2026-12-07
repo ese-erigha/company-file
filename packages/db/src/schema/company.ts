@@ -1,0 +1,14 @@
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+
+export const company = sqliteTable('company', {
+  id: text('id').primaryKey().notNull(),
+  legalName: text('legal_name').notNull(),
+  commonName: text('common_name').notNull(),
+  cik: text('cik').notNull(),
+  status: text('status').notNull(),
+  failureReason: text('failure_reason').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+
+export type CompanyRecord = typeof company.$inferSelect
+export type NewCompanyRecord = typeof company.$inferInsert

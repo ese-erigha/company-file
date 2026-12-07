@@ -1,0 +1,26 @@
+{
+  "name": "api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "oxlint",
+    "typecheck": "tsc -p tsconfig.json --noEmit --pretty false",
+    "test": "node --test $(find src -name '*.test.ts')"
+  },
+  "dependencies": {
+    "company-file-domain": "workspace:*",
+    "db": "workspace:*",
+    "hono": "^4.13.14"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.19.2",
+    "better-sqlite3": "^12.4.1",
+    "cf": "1.0.0-rc.7",
+    "drizzle-orm": "^0.45.4",
+    "oxlint": "^1.88.0",
+    "typescript": "~6.0.3"
+  }
+}

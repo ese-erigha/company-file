@@ -1,0 +1,77 @@
+---
+description: Company File monorepo — pnpm/turbo with one Python app, D1 SQL, REST, Hono, controller split, closed sets
+alwaysApply: true
+---
+
+# Company File (monorepo)
+
+Company File answers one question about one public company. Each claim cites a filing that is already stored. One pnpm workspace with one Python app. Turborepo runs both.
+
+**Apps**
+
+- `apps/web` — React + Vite. The public screens. Vite dev answers `/api/v1` from fixtures. The browser calls the API Worker in production.
+- `apps/admin` — React + Vite. One screen to add a company, read every status, and retry. Vite dev answers `/api/v1` from fixtures.
+- `apps/api` — Hono. The API Worker. `cloudflare.config.ts` is the Worker config. It answers questions and starts the ingest Workflow.
+- `apps/ingest` — Python 3.12, uv. The parse steps. They are not a server that stays up. `GET /health` is the container check.
+
+**Docs**
+
+- [docs/architecture.md](docs/architecture.md) — system map. Do not copy that tree into this file.
+- [docs/prd.md](docs/prd.md) — behavior, screens, and policies.
+- [docs/delivery.md](docs/delivery.md) — the build order.
+
+## Tooling
+
+- **pnpm** + **Turborepo**. Never npm or yarn. The workspace is `apps/*` and `packages/*`.
+- **uv** for Python in `apps/ingest`, with **ruff**, **mypy --strict**, and **pytest**. Never pip or poetry. `apps/ingest/package.json` runs them through `uv run`, so Turborepo covers Python.
+- The CLI for Workers is **cf**. Do not add Wrangler, `wrangler.toml`, `wrangler.json`, or `wrangler.jsonc`.
+- Staging is the only environment. Name each resource `company-file-staging-<role>`, such as `company-file-staging-db`.
+- `turbo run test` and `turbo run typecheck` depend on `^build`, so a shared package is built before an app imports `dist`.
+
+## SQL
+
+Timestamps are integers in epoch milliseconds. The caller sets `updated_at`. The SQL sets no default. Do not store those times as text.
+
+`packages/db` holds the Drizzle tables and the repositories. One repository class serves one table. A method names one action. Do not pass a whole row into one update.
+
+`infra/migrations` holds the SQL files. `pnpm db:sync` checks that the journal lists those files. It changes nothing when the journal is already in sync.
+
+## Web and admin
+
+- The public app calls `fetch` only in `apps/web/src/services/api/http-client.ts`.
+- The admin app calls `fetch` only in `apps/admin/src/services/api/http-client.ts`.
+- Vite dev keeps the fixture routes. Do not remove them. Production calls the API origin from the public config.
+
+## API
+
+`apps/api/src/app.ts` mounts CORS and the controllers. It holds no business rules. CORS allows `WEB_ORIGIN` and `ADMIN_ORIGIN` only.
+
+```text
+apps/api/src/domain/<group>/
+  <group>.controller.ts
+  usecases/<action>.usecase.ts
+```
+
+A controller parses the request and calls one use case. A use case decides, then calls a repository. The controller does not query the database.
+
+`packages/domain` owns the closed sets, the limits, the model ids, and the stop sentences. Its package name is `company-file-domain`. Do not copy those sets into an app. Compare a member of the set. Do not compare a raw string.
+
+## REST
+
+The public prefix is `/api/v1`. `/health` stays at the root. JSON fields are camelCase. An error body is `{ "error": { "code", "message" } }`.
+
+- `200` for a read, and for an answer. A refuse route is `200`.
+- `201` for a create.
+- `400` for a bad request, including a question over the length cap.
+- `401` when the admin token is missing.
+- `404` when the name, the id, or the route is unknown.
+- `409` when the company is not ready.
+- `429` when the visitor is over the hourly cap.
+- `500` for an unexpected failure.
+
+## Repo policy
+
+- Do not commit secrets. Logs omit `ADMIN_TOKEN`, `OPENROUTER_API_KEY`, and the visitor IP.
+- **Do not commit or push** unless the user asks in that message.
+- **Do not deploy.** A push to `develop` deploys. Forbidden unless the user asks: `cf deploy`, `git push`.
+- Do not mention another product in rules, skills, comments, or workflow names.

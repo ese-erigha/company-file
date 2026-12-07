@@ -1,0 +1,78 @@
+name: Deploy Admin
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - 'apps/admin/**'
+      - 'packages/domain/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - 'turbo.json'
+      - '.github/workflows/deploy-admin.yml'
+  workflow_dispatch:
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  require-secrets:
+    runs-on: ubuntu-latest
+    name: Require secrets
+    steps:
+      - name: Stop when a Cloudflare secret is missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            missing="CLOUDFLARE_API_TOKEN"
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            if [ -n "$missing" ]; then
+              missing="$missing CLOUDFLARE_ACCOUNT_ID"
+            else
+              missing="CLOUDFLARE_ACCOUNT_ID"
+            fi
+          fi
+          if [ -n "$missing" ]; then
+            echo "These GitHub Actions secrets are missing or empty: $missing"
+            exit 1
+          fi
+
+  test:
+    runs-on: ubuntu-latest
+    name: Lint, typecheck, test, and build
+    needs: [require-secrets]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run lint typecheck test build --filter=admin...
+
+  deploy:
+    runs-on: ubuntu-latest
+    name: Deploy admin
+    needs: [require-secrets, test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=admin...
+      - name: Deploy admin to Cloudflare Workers
+        working-directory: apps/admin
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec cf deploy --message "${{ github.sha }}"

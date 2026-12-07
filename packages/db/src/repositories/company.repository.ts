@@ -1,0 +1,70 @@
+import { COMPANY_STATUS, type CompanyStatus } from 'company-file-domain'
+import { eq, or, sql } from 'drizzle-orm'
+
+import type { CompanyFileDatabase } from '../create-database.ts'
+import { company, type CompanyRecord } from '../schema/company.ts'
+
+export type InsertPendingCompany = {
+  id: string
+  legalName: string
+  commonName: string
+  updatedAt: number
+}
+
+export type SetCompanyStatusInput = {
+  id: string
+  status: CompanyStatus
+  failureReason: string
+  updatedAt: number
+}
+
+export class CompanyRepository {
+  private readonly database: CompanyFileDatabase
+
+  constructor(database: CompanyFileDatabase) {
+    this.database = database
+  }
+
+  async get(id: string): Promise<CompanyRecord | undefined> {
+    const rows = await this.database.select().from(company).where(eq(company.id, id)).limit(1)
+    return rows[0]
+  }
+
+  async findByName(name: string): Promise<CompanyRecord[]> {
+    const needle = name.trim().toLowerCase()
+    return this.database
+      .select()
+      .from(company)
+      .where(or(sql`lower(${company.legalName}) = ${needle}`, sql`lower(${company.commonName}) = ${needle}`))
+  }
+
+  async listReady(): Promise<CompanyRecord[]> {
+    return this.database.select().from(company).where(eq(company.status, COMPANY_STATUS.ready))
+  }
+
+  async listAll(): Promise<CompanyRecord[]> {
+    return this.database.select().from(company)
+  }
+
+  async insertPending(input: InsertPendingCompany): Promise<CompanyRecord> {
+    const row: CompanyRecord = {
+      id: input.id,
+      legalName: input.legalName,
+      commonName: input.commonName,
+      cik: '',
+      status: COMPANY_STATUS.pending,
+      failureReason: '',
+      updatedAt: input.updatedAt,
+    }
+    await this.database.insert(company).values(row)
+    return row
+  }
+
+  async setStatus(input: SetCompanyStatusInput): Promise<CompanyRecord | undefined> {
+    await this.database
+      .update(company)
+      .set({ status: input.status, failureReason: input.failureReason, updatedAt: input.updatedAt })
+      .where(eq(company.id, input.id))
+    return this.get(input.id)
+  }
+}

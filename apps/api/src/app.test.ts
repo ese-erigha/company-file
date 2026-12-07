@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+
+import { ERROR_CODE } from 'company-file-domain'
+import { ChunkRepository, CompanyRepository, FactRepository } from 'db'
+
+import type { ApiDeps } from './api-deps.ts'
+import { createApp } from './app.ts'
+import { IngestLock } from './ingest-lock.ts'
+import { openMemoryDatabase } from './open-memory.ts'
+import { signalEmbedder } from './signal-embedder.ts'
+import { consumeQuestionLimit, memoryCountStore, type CountStore } from './question-limit.ts'
+
+const WEB_ORIGIN = 'https://web.example'
+const ADMIN_ORIGIN = 'https://admin.example'
+const TOKEN = 'test-admin-token'
+
+function recordingIngest() {
+  const lock = new IngestLock()
+  const starts: string[] = []
+  return {
+    starts,
+    downloaded: false,
+    async start(companyId: string) {
+      if (!lock.tryStart()) return false
+      starts.push(companyId)
+      return true
+    },
+    finish() {
+      lock.finish()
+    },
+  }
+}
+
+function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountStore()): ApiDeps & { ingest: ReturnType<typeof recordingIngest> } {
+  const database = openMemoryDatabase()
+  return {
+    companies: new CompanyRepository(database),
+    facts: new FactRepository(database),
+    chunks: new ChunkRepository(database),
+    adminToken: TOKEN,
+    webOrigin: WEB_ORIGIN,
+    adminOrigin: ADMIN_ORIGIN,
+    now: () => 50,
+    ingest,
+    embedder: signalEmbedder,
+    limitQuestions: {
+      consume(_visitor, now) {
+        return consumeQuestionLimit({ store, now })
+      },
+    },
+  }
+}
+
+describe('api app', () => {
+  it('when health is requested, then the body is ok', async () => {
+    const response = await createApp(buildDeps()).request('http://localhost/health')
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), { ok: true })
+  })
+
+  it('when the path is an unknown api route, then the response is the error envelope', async () => {
+    const response = await createApp(buildDeps()).request('http://localhost/api/v1/missing')
+    const body = (await response.json()) as { error: { code: string; message: string } }
+    assert.equal(response.status, 404)
+    assert.equal(body.error.code, ERROR_CODE.notFound)
+    assert.equal(typeof body.error.message, 'string')
+  })
+
+  it('when the request comes from the web or admin origin, then CORS allows it, and a third origin gets none', async () => {
+    const app = createApp(buildDeps())
+    const web = await app.request('http://localhost/health', { headers: { Origin: WEB_ORIGIN } })
+    const admin = await app.request('http://localhost/health', { headers: { Origin: ADMIN_ORIGIN } })
+    const other = await app.request('http://localhost/health', { headers: { Origin: 'https://other.example' } })
+    assert.equal(web.headers.get('access-control-allow-origin'), WEB_ORIGIN)
+    assert.equal(admin.headers.get('access-control-allow-origin'), ADMIN_ORIGIN)
+    assert.equal(other.headers.get('access-control-allow-origin'), null)
+  })
+})

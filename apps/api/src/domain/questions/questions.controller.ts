@@ -1,0 +1,64 @@
+import {
+  COMPANY_STATUS,
+  ERROR_CODE,
+  QUESTION_MAX_CHARS,
+  STOP_SENTENCE,
+} from 'company-file-domain'
+import type { Hono } from 'hono'
+
+import type { ApiDeps } from '../../api-deps.ts'
+import { RequestError } from '../../http-error.ts'
+import { answerQuestion } from './usecases/answer-question.usecase.ts'
+import { passageSearch } from './search-passages.ts'
+
+export function registerQuestions(routes: Hono, deps: ApiDeps): void {
+  routes.post('/:id/questions', async (c) => {
+    const question = readQuestion(await readJson(c))
+    if (question.length > QUESTION_MAX_CHARS) {
+      throw new RequestError(400, ERROR_CODE.validationFailed, 'The question is too long.')
+    }
+    const company = await deps.companies.get(c.req.param('id'))
+    if (company === undefined) {
+      throw new RequestError(404, ERROR_CODE.notFound, 'This company does not exist.')
+    }
+    const decision = await deps.limitQuestions.consume(visitorOf(c), deps.now())
+    if (!decision.allowed) {
+      throw new RequestError(429, ERROR_CODE.rateLimited, 'Too many questions this hour.', decision.retryAfterSeconds)
+    }
+    if (company.status !== COMPANY_STATUS.ready) {
+      const message = company.failureReason === '' ? STOP_SENTENCE.pending : company.failureReason
+      throw new RequestError(409, ERROR_CODE.conflict, message)
+    }
+    const body = await answerQuestion({
+      company,
+      question,
+      facts: deps.facts,
+      search: passageSearch(deps.chunks, deps.embedder),
+      embedder: deps.embedder,
+    })
+    return c.json(body)
+  })
+}
+
+function visitorOf(c: { req: { header(name: string): string | undefined } }): string {
+  return c.req.header('cf-connecting-ip') ?? 'unknown'
+}
+
+async function readJson(c: { req: { json(): Promise<unknown> } }): Promise<unknown> {
+  try {
+    return await c.req.json()
+  } catch {
+    throw new RequestError(400, ERROR_CODE.validationFailed, 'The request is invalid.')
+  }
+}
+
+function readQuestion(value: unknown): string {
+  if (!isRecord(value) || typeof value.question !== 'string') {
+    throw new RequestError(400, ERROR_CODE.validationFailed, 'The request is invalid.')
+  }
+  return value.question
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}

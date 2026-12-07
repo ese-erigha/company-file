@@ -1,0 +1,38 @@
+import { EMBEDDING_MODEL_ID, type EmbeddingInputType } from 'company-file-domain'
+import type { Embedder } from 'db'
+
+import { signalEmbedder } from './signal-embedder.ts'
+
+type EmbeddingResponse = {
+  data?: { embedding?: number[] }[]
+}
+
+export async function embedWithOpenRouter(input: {
+  text: string
+  inputType: EmbeddingInputType
+  apiKey: string
+  fetchImpl: typeof fetch
+}): Promise<number[]> {
+  const response = await input.fetchImpl('https://openrouter.ai/api/v1/embeddings', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${input.apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: EMBEDDING_MODEL_ID,
+      input: input.text,
+      input_type: input.inputType,
+    }),
+  })
+  if (!response.ok) throw new Error('The embedding request failed.')
+  const body = (await response.json()) as EmbeddingResponse
+  const vector = body.data?.[0]?.embedding
+  if (vector === undefined) throw new Error('The embedding response has no vector.')
+  return vector
+}
+
+export function embedderFromKey(apiKey: string | undefined, fetchImpl: typeof fetch): Embedder {
+  if (apiKey === undefined || apiKey === '') return signalEmbedder
+  return (text, inputType) => embedWithOpenRouter({ text, inputType, apiKey, fetchImpl })
+}

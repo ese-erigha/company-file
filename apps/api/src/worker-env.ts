@@ -1,0 +1,53 @@
+import {
+  ChunkRepository,
+  CompanyRepository,
+  createDatabase,
+  FactRepository,
+} from 'db'
+
+import type { ApiDeps } from './api-deps.ts'
+import { embedderFromKey } from './embed-openrouter.ts'
+import { ingestLock } from './ingest-lock.ts'
+import type { RateLimitDecision } from './question-limit.ts'
+
+export type ApiEnv = {
+  DB: Parameters<typeof createDatabase>[0]
+  COMPANY_INGEST: {
+    create(options: { params: { companyId: string } }): Promise<unknown>
+  }
+  QUESTION_LIMITER: {
+    idFromName(name: string): unknown
+    get(id: unknown): { consume(now: number): Promise<RateLimitDecision> }
+  }
+  WEB_ORIGIN: string
+  ADMIN_ORIGIN: string
+  ADMIN_TOKEN: string
+  OPENROUTER_API_KEY?: string
+}
+
+export function depsFromEnv(env: ApiEnv): ApiDeps {
+  const database = createDatabase(env.DB)
+  return {
+    companies: new CompanyRepository(database),
+    facts: new FactRepository(database),
+    chunks: new ChunkRepository(database),
+    adminToken: env.ADMIN_TOKEN,
+    webOrigin: env.WEB_ORIGIN,
+    adminOrigin: env.ADMIN_ORIGIN,
+    now: () => Date.now(),
+    ingest: {
+      async start(companyId: string) {
+        if (!ingestLock.tryStart()) return false
+        await env.COMPANY_INGEST.create({ params: { companyId } })
+        return true
+      },
+    },
+    embedder: embedderFromKey(env.OPENROUTER_API_KEY, fetch),
+    limitQuestions: {
+      async consume(visitor, now) {
+        const id = env.QUESTION_LIMITER.idFromName(visitor)
+        return env.QUESTION_LIMITER.get(id).consume(now)
+      },
+    },
+  }
+}
