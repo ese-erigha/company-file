@@ -1,7 +1,7 @@
 import { getContainer } from '@cloudflare/containers'
 import type { CompanyRecord } from 'db'
 
-import { ContainerBusyError, isContainerFull } from './container-capacity.ts'
+import { ContainerBusyError, isContainerBusy } from './container-capacity.ts'
 import { emptyParse, type ParseBody } from './parse-body.ts'
 
 type ContainerClient = {
@@ -34,7 +34,7 @@ export async function downloadCompany(input: {
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 200)
       const reason = detail === '' ? `The ingest container returned ${response.status}.` : `The ingest container returned ${response.status}. ${detail}`
-      if (isContainerFull(response.status, detail)) throw new ContainerBusyError(reason)
+      if (isContainerBusy(response.status, detail)) throw new ContainerBusyError(reason)
       return emptyParse(reason)
     }
     return (await response.json()) as ParseBody
