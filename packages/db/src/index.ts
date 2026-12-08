@@ -6,6 +6,7 @@ export {
   type InsertPendingCompany,
   type SetCompanyStatusInput,
 } from './repositories/company.repository.ts'
+export { EntityRepository, type EntityMentionInput, type StoredMention } from './repositories/entity.repository.ts'
 export { FactRepository } from './repositories/fact.repository.ts'
 export type { ChunkRecord, NewChunkRecord } from './schema/chunk.ts'
 export type { CompanyRecord, NewCompanyRecord } from './schema/company.ts'

@@ -23,6 +23,15 @@ export const COMPANY_STATUS = {
 
 export type CompanyStatus = (typeof COMPANY_STATUS)[keyof typeof COMPANY_STATUS]
 
+export const ENTITY = {
+  product: 'product',
+  segment: 'segment',
+  subsidiary: 'subsidiary',
+  officer: 'officer',
+} as const
+
+export type EntityType = (typeof ENTITY)[keyof typeof ENTITY]
+
 export const ROUTE = {
   figure: 'figure',
   html: 'html',
@@ -86,6 +95,10 @@ export function isFactKind(value: string): value is FactKind {
 
 export function isFigure(value: string): value is Figure {
   return includesValue(FIGURE, value)
+}
+
+export function isEntityType(value: string): value is EntityType {
+  return includesValue(ENTITY, value)
 }
 
 export function isErrorCode(value: string): value is ErrorCode {

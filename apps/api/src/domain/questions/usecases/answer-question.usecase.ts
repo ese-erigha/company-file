@@ -1,8 +1,11 @@
 import { FILE_TYPE, ROUTE, type FileType } from 'company-file-domain'
 import type { CompanyRecord, Embedder, FactRepository } from 'db'
 
+import type { ChunkRecord, StoredMention } from 'db'
+
 import type { AnswerBody } from '../answer-body.ts'
 import { answerFigure, refuseAnswer } from '../figure-answer.ts'
+import { hopAnswer } from '../graph-hop.ts'
 import { citationFromChunk, type PassageSearch } from '../search-passages.ts'
 import { routeQuestion } from './route-question.usecase.ts'
 
@@ -12,8 +15,20 @@ export async function answerQuestion(input: {
   facts: FactRepository
   search: PassageSearch
   embedder: Embedder
+  graph?: () => Promise<{ mentions: StoredMention[]; chunks: ChunkRecord[] }>
 }): Promise<AnswerBody> {
   const route = await routeQuestion(input.question, input.embedder)
+  if (route === ROUTE.graph) {
+    const loaded = input.graph === undefined ? { mentions: [], chunks: [] } : await input.graph()
+    const hopInput = {
+      companyId: input.company.id,
+      question: input.question,
+      search: input.search,
+      mentions: loaded.mentions,
+      chunks: loaded.chunks,
+    }
+    return hopAnswer(hopInput)
+  }
   if (route === ROUTE.figure) {
     const figureInput = { facts: input.facts, companyId: input.company.id, question: input.question }
     return answerFigure(figureInput)

@@ -23,8 +23,12 @@ export const ROUTE_EXAMPLES = {
     'How does this company compare with another company?',
     'What is the weather today?',
   ],
-  [ROUTE.graph]: ['What risk does Item 1A state for the business Item 1 describes?'],
+  [ROUTE.graph]: [
+    'What risk does Item 1A state for the business Item 1 describes?',
+    'What risk in Item 1A applies to the business in Item 1?',
+    'Which Item 1A risk belongs to the business Item 1 describes?',
+  ],
 } as const
 
-/** Phase 1 does not return the graph route. */
-export const PHASE_ONE_ROUTES = [ROUTE.figure, ROUTE.html, ROUTE.pdf, ROUTE.refuse] as const
+/** Routes the semantic router may return. */
+export const PHASE_ONE_ROUTES = [ROUTE.figure, ROUTE.html, ROUTE.pdf, ROUTE.refuse, ROUTE.graph] as const

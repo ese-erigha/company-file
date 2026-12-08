@@ -123,7 +123,7 @@ def test_when_responses_are_passed_then_the_command_prints_the_counts(
 
     assert caught.value.code == 1
     captured = capsys.readouterr()
-    assert "route hits 4 of 52" in captured.out
+    assert "route hits 4 of 55" in captured.out
     assert "figure hits 1 of 13" in captured.out
     assert "html top-5 hits 1 of 16" in captured.out
     assert "pdf top-5 hits 1 of 12" in captured.out

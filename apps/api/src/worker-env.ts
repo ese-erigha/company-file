@@ -3,6 +3,7 @@ import {
   ChunkRepository,
   CompanyRepository,
   createDatabase,
+  EntityRepository,
   FactRepository,
 } from 'db'
 
@@ -37,6 +38,7 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
     companies: new CompanyRepository(database),
     facts: new FactRepository(database),
     chunks: new ChunkRepository(database),
+    entities: new EntityRepository(database),
     adminToken: env.ADMIN_TOKEN,
     webOrigin: env.WEB_ORIGIN,
     adminOrigin: env.ADMIN_ORIGIN,

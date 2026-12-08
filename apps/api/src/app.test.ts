@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import { ERROR_CODE } from 'company-file-domain'
-import { ChunkRepository, CompanyRepository, FactRepository } from 'db'
+import { ChunkRepository, CompanyRepository, EntityRepository, FactRepository } from 'db'
 
 import type { ApiDeps } from './api-deps.ts'
 import { createApp } from './app.ts'
@@ -39,6 +39,7 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
     companies: new CompanyRepository(database),
     facts: new FactRepository(database),
     chunks: new ChunkRepository(database),
+    entities: new EntityRepository(database),
     adminToken: TOKEN,
     webOrigin: WEB_ORIGIN,
     adminOrigin: ADMIN_ORIGIN,

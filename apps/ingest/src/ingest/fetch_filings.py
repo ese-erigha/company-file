@@ -6,6 +6,7 @@ from urllib.request import Request, urlopen
 
 from ingest.closed_sets import CompanyStatus, FileType, Form
 from ingest.company_loop import CompanyFiles, IngestResult, ingest_one
+from ingest.entity_spans import keep_exact_spans, propose_spans
 from ingest.sec_client import SecClient
 
 TICKER_URL = "https://www.sec.gov/files/company_tickers.json"
@@ -205,7 +206,19 @@ def result_body(
             "archiveUrl": url,
         }
         chunks.append(passage)
-    return {"ok": True, "failureReason": "", "cik": cik, "facts": facts, "chunks": chunks}
+    entities: list[dict[str, object]] = []
+    for index, passage in enumerate(chunks):
+        text = str(passage["text"])
+        for span in keep_exact_spans(text, propose_spans(text)):
+            entities.append({"chunkIndex": index, "name": span.name, "type": span.entity_type})
+    return {
+        "ok": True,
+        "failureReason": "",
+        "cik": cik,
+        "facts": facts,
+        "chunks": chunks,
+        "entities": entities,
+    }
 
 
 def network_transport(email: str) -> Callable[[str], bytes]:
@@ -227,7 +240,14 @@ def network_transport(email: str) -> Callable[[str], bytes]:
 
 
 def failed(company_id: str, reason: str, cik: str = "") -> ParseBody:
-    return {"ok": False, "failureReason": reason, "cik": cik, "facts": [], "chunks": []}
+    return {
+        "ok": False,
+        "failureReason": reason,
+        "cik": cik,
+        "facts": [],
+        "chunks": [],
+        "entities": [],
+    }
 
 
 def recent_filings(submissions: object) -> dict[str, object]:

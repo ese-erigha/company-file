@@ -34,12 +34,19 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
       const message = company.failureReason === '' ? STOP_SENTENCE.pending : company.failureReason
       throw new RequestError(409, ERROR_CODE.conflict, message)
     }
+    const search = passageSearch(deps.chunks, deps.embedder, deps.vectors)
+    const graph = async () => {
+      const mentions = await deps.entities.listByCompany(company.id)
+      const chunks = await deps.chunks.listByCompany(company.id)
+      return { mentions, chunks }
+    }
     const questionInput = {
       company,
       question,
       facts: deps.facts,
-      search: passageSearch(deps.chunks, deps.embedder, deps.vectors),
+      search,
       embedder: deps.embedder,
+      graph,
     }
     const body = await answerQuestion(questionInput)
     return c.json(body)

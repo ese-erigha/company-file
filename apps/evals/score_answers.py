@@ -73,6 +73,8 @@ def report(
     refusal_hits = 0
     refusal_questions = 0
     figure_value_hits = 0
+    graph_questions = 0
+    graph_hits = 0
     for question in questions:
         missing: dict[str, object] = {}
         answer = by_id.get(question["id"], missing)
@@ -104,6 +106,11 @@ def report(
                 recall_hits += 1
             if len(citations) > 0 and passage_matches(citations[0], question):
                 cited_hits += 1
+        if question["route"] == Route.graph:
+            graph_questions += 1
+            locations = {citation.get("location") for citation in top}
+            if "Item 1" in locations and "Item 1A" in locations:
+                graph_hits += 1
         if question["route"] == Route.refuse:
             refusal_questions += 1
             if refusal_matches(answer):
@@ -120,6 +127,7 @@ def report(
         f"figure hits {figure_hits} of {figure_questions}",
         f"html top-5 hits {html_hits} of {html_questions}",
         f"pdf top-5 hits {pdf_hits} of {pdf_questions}",
+        f"graph top-5 hits {graph_hits} of {graph_questions}",
         f"median latency {median(latencies)} ms",
         "tokens 0",
         *(f"{name} {scores[name]:.3f}" for name in SCORE_NAMES),

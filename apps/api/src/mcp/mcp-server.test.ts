@@ -5,6 +5,7 @@ import { COMPANY_STATUS, FACT_KIND, FILE_TYPE, FORM, STOP_SENTENCE } from 'compa
 import {
   ChunkRepository,
   CompanyRepository,
+  EntityRepository,
   FactRepository,
   type ChunkRecord,
   type CompanyRecord,
@@ -149,6 +150,7 @@ function depsWithToken(mcpToken: string): ApiDeps {
     companies: new CompanyRepository(database),
     facts: new FactRepository(database),
     chunks: new ChunkRepository(database),
+    entities: new EntityRepository(database),
     adminToken: 'test-admin-token',
     webOrigin: 'https://web.example',
     adminOrigin: 'https://admin.example',

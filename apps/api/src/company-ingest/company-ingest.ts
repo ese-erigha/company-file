@@ -88,6 +88,7 @@ async function storeCompany(env: ApiEnv, companyId: string): Promise<StoredCompa
     companies: deps.companies,
     facts: deps.facts,
     chunks: deps.chunks,
+    entities: deps.entities,
     companyId,
     parsed,
     now: Date.now(),
