@@ -12,6 +12,7 @@ const containerOptions = {
   maxInstances: 2,
 }
 const ingestContainer = defineContainer(containerOptions)
+// 11:00 UTC is the daily filing check.
 const dailyCheck = triggers.scheduled({ schedule: '0 11 * * *' })
 
 const companyIngestExport = { name: 'company-file-staging-company-ingest' }

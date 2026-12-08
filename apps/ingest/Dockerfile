@@ -1,3 +1,4 @@
+# This image is the parse container for the API Worker.
 FROM python:3.12-slim
 
 WORKDIR /app
