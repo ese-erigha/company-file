@@ -1,0 +1,260 @@
+"""Download the three SEC files for one company and return rows the worker can store."""
+
+import json
+from collections.abc import Callable
+from urllib.request import Request, urlopen
+
+from ingest.closed_sets import CompanyStatus, FileType, Form
+from ingest.company_loop import CompanyFiles, IngestResult, ingest_one
+from ingest.sec_client import SecClient
+
+TICKER_URL = "https://www.sec.gov/files/company_tickers.json"
+SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
+FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
+
+MAX_HTML_CHARS = 12000
+MAX_PDF_PAGES = 8
+MAX_PDF_CHARS = 3000
+
+ParseBody = dict[str, object]
+
+
+def download_and_parse(
+    payload: dict[str, object],
+    email: str,
+    client: SecClient | None = None,
+) -> ParseBody:
+    company_id = text_field(payload, "companyId")
+    if email.strip() == "":
+        return failed(company_id, "SEC_CONTACT_EMAIL is required.")
+    sec = client if client is not None else SecClient(email, network_transport(email))
+    try:
+        return download_with_client(company_id, payload, sec)
+    except Exception as error:  # noqa: BLE001
+        # A network or parse failure becomes a failed company, not a crash.
+        return failed(company_id, str(error)[:500])
+
+
+def download_with_client(company_id: str, payload: dict[str, object], sec: SecClient) -> ParseBody:
+    tickers = json.loads(sec.get(TICKER_URL))
+    if not isinstance(tickers, dict):
+        return failed(company_id, "The SEC company list is not a JSON object.")
+    cik = cik_for_names(
+        tickers, text_field(payload, "legalName"), text_field(payload, "commonName")
+    )
+    if cik is None:
+        return failed(company_id, "The SEC company list has no match for this name.")
+    submissions = json.loads(sec.get(SUBMISSIONS_URL.format(cik=cik)))
+    recent = recent_filings(submissions)
+    ten_k = latest_filing(recent, Form.ten_k)
+    ten_q = latest_filing(recent, Form.ten_q)
+    ars = latest_filing(recent, Form.ars)
+    if ten_k is None or ten_q is None:
+        return failed(company_id, "A 10-K or a 10-Q is missing.", cik)
+    if ars is None:
+        return failed(company_id, "The annual report PDF is missing.", cik)
+    ten_k_url = archive_url(cik, ten_k["accession"], ten_k["document"])
+    ten_q_url = archive_url(cik, ten_q["accession"], ten_q["document"])
+    ars_url = archive_url(cik, ars["accession"], ars["document"])
+    companyfacts = json.loads(sec.get(FACTS_URL.format(cik=cik)))
+    if not isinstance(companyfacts, dict):
+        return failed(company_id, "The company facts file is not a JSON object.", cik)
+    ars_pdf = sec.get_bytes(ars_url)
+    if not ars_pdf.startswith(b"%PDF"):
+        return failed(company_id, "The annual report PDF is missing.", cik)
+    result = ingest_one(
+        CompanyFiles(
+            company_id,
+            sec.get(ten_k_url),
+            sec.get(ten_q_url),
+            ars_pdf,
+            companyfacts,
+            ten_k["filingDate"],
+        )
+    )
+    return result_body(
+        result,
+        cik,
+        ten_k_url,
+        ten_q_url,
+        ars_url,
+        ten_k["filingDate"],
+        ten_q["filingDate"],
+        ars["filingDate"],
+    )
+
+
+LEGAL_SUFFIXES = frozenset(
+    {"inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "plc", "llc"}
+)
+
+
+def cik_for_names(tickers: dict[str, object], legal_name: str, common_name: str) -> str | None:
+    rows = [row for row in tickers.values() if isinstance(row, dict)]
+    for name in (legal_name, common_name):
+        target = name_tokens(name)
+        if target == []:
+            continue
+        matches: list[str] = []
+        for row in rows:
+            if name_tokens(str(row.get("title", ""))) != target:
+                continue
+            cik = pad_cik(row.get("cik_str"))
+            if cik is not None and cik not in matches:
+                matches.append(cik)
+        if len(matches) == 1:
+            return matches[0]
+    return None
+
+
+def name_tokens(name: str) -> list[str]:
+    cleaned = "".join(char.lower() if char.isalnum() else " " for char in name)
+    parts = [part for part in cleaned.split() if part != ""]
+    if parts and parts[0] == "the":
+        parts = parts[1:]
+    while parts and parts[-1] in LEGAL_SUFFIXES:
+        parts = parts[:-1]
+    return parts
+
+
+def latest_filing(recent: dict[str, object], form: str) -> dict[str, str] | None:
+    forms = recent.get("form")
+    accessions = recent.get("accessionNumber")
+    documents = recent.get("primaryDocument")
+    dates = recent.get("filingDate")
+    if not isinstance(forms, list) or not isinstance(accessions, list):
+        return None
+    if not isinstance(documents, list) or not isinstance(dates, list):
+        return None
+    best: dict[str, str] | None = None
+    for index, name in enumerate(forms):
+        if (
+            name != form
+            or index >= len(accessions)
+            or index >= len(documents)
+            or index >= len(dates)
+        ):
+            continue
+        filing_date = str(dates[index])
+        if best is None or filing_date > best["filingDate"]:
+            best = {
+                "accession": str(accessions[index]),
+                "document": str(documents[index]),
+                "filingDate": filing_date,
+            }
+    return best
+
+
+def archive_url(cik: str, accession: str, document: str) -> str:
+    bare = str(int(cik))
+    accession_id = accession.replace("-", "")
+    return f"https://www.sec.gov/Archives/edgar/data/{bare}/{accession_id}/{document}"
+
+
+def result_body(
+    result: IngestResult,
+    cik: str,
+    ten_k_url: str,
+    ten_q_url: str,
+    ars_url: str,
+    ten_k_date: str,
+    ten_q_date: str,
+    ars_date: str,
+) -> ParseBody:
+    if result.status != CompanyStatus.ready:
+        return failed(result.company_id, result.failure_reason, cik)
+    facts: list[dict[str, str]] = []
+    for draft in result.facts:
+        facts.append(
+            {
+                "tag": draft.tag,
+                "period": draft.period,
+                "kind": draft.kind,
+                "unit": draft.unit,
+                "value": draft.value,
+                "form": draft.form,
+                "filingDate": draft.filing_date,
+                "archiveUrl": ten_q_url if draft.form == Form.ten_q else ten_k_url,
+            }
+        )
+    chunks: list[dict[str, str]] = []
+    pdf_count = 0
+    for chunk in result.chunks:
+        if chunk.file_type == FileType.pdf:
+            if pdf_count >= MAX_PDF_PAGES:
+                continue
+            pdf_count += 1
+            text = chunk.text[:MAX_PDF_CHARS]
+            filing_date = ars_date
+            url = ars_url
+        elif chunk.form == Form.ten_q:
+            text = chunk.text[:MAX_HTML_CHARS]
+            filing_date = ten_q_date
+            url = ten_q_url
+        else:
+            text = chunk.text[:MAX_HTML_CHARS]
+            filing_date = ten_k_date
+            url = ten_k_url
+        chunks.append(
+            {
+                "fileType": chunk.file_type,
+                "form": chunk.form,
+                "filingDate": filing_date,
+                "location": chunk.location,
+                "text": text,
+                "archiveUrl": url,
+            }
+        )
+    return {"ok": True, "failureReason": "", "cik": cik, "facts": facts, "chunks": chunks}
+
+
+def network_transport(email: str) -> Callable[[str], bytes]:
+    user_agent = f"Company File {email}"
+
+    def transport(url: str) -> bytes:
+        request = Request(
+            url,
+            headers={
+                "User-Agent": user_agent,
+                "Accept": "application/json,text/html,application/pdf,*/*",
+            },
+        )
+        with urlopen(request, timeout=120) as response:
+            data = response.read()
+        if not isinstance(data, bytes):
+            raise TypeError("The SEC response was not bytes.")
+        return data
+
+    return transport
+
+
+def failed(company_id: str, reason: str, cik: str = "") -> ParseBody:
+    return {"ok": False, "failureReason": reason, "cik": cik, "facts": [], "chunks": []}
+
+
+def recent_filings(submissions: object) -> dict[str, object]:
+    if not isinstance(submissions, dict):
+        return {}
+    filings = submissions.get("filings")
+    if not isinstance(filings, dict):
+        return {}
+    recent = filings.get("recent")
+    if not isinstance(recent, dict):
+        return {}
+    return recent
+
+
+def text_field(payload: dict[str, object], name: str) -> str:
+    value = payload.get(name)
+    if isinstance(value, str):
+        return value
+    return ""
+
+
+def pad_cik(value: object) -> str | None:
+    if isinstance(value, bool) or not isinstance(value, (int, str)):
+        return None
+    digits = str(value).strip()
+    if not digits.isdigit():
+        return None
+    return digits.zfill(10)

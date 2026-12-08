@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 
+from ingest.closed_sets import FileType, Form
 from ingest.companyfacts import FactDraft
 from ingest.html_items import HtmlChunk
 from ingest.pdf_pages import PdfPage
@@ -42,7 +43,7 @@ def chunks_from_html(
     return [
         StoredChunk(
             company_id=company_id,
-            file_type="html",
+            file_type=FileType.html,
             form=form,
             filing_date=filing_date,
             location=item.location,
@@ -56,8 +57,8 @@ def chunks_from_pdf(company_id: str, filing_date: str, pages: list[PdfPage]) -> 
     return [
         StoredChunk(
             company_id=company_id,
-            file_type="pdf",
-            form="ARS",
+            file_type=FileType.pdf,
+            form=Form.ars,
             filing_date=filing_date,
             location=page.location,
             text=page.text,

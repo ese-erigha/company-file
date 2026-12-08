@@ -1,13 +1,11 @@
 /**
- * Production calls the API origin.
+ * Production calls the API Worker.
  * Vite dev leaves this empty, so the dev server answers /api/v1 from fixtures.
- * Set VITE_API_ORIGIN at build time to the API Worker origin.
  */
-function readApiOrigin(): string {
-  if (typeof import.meta.env === 'undefined') return ''
-  const origin = import.meta.env.VITE_API_ORIGIN
-  if (typeof origin !== 'string' || origin === '') return ''
-  return origin.endsWith('/') ? origin.slice(0, -1) : origin
+const STAGING_API_ORIGIN = 'https://company-file-staging-api.ese-erigha.workers.dev'
+
+function isDev(): boolean {
+  return typeof import.meta.env !== 'undefined' && import.meta.env.DEV === true
 }
 
-export const API_ORIGIN = readApiOrigin()
+export const API_ORIGIN = isDev() ? '' : STAGING_API_ORIGIN

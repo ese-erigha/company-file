@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from ingest.closed_sets import FactKind, Form
+
 REVENUE_TAGS = (
     "Revenues",
     "RevenueFromContractWithCustomerExcludingAssessedTax",
@@ -69,9 +71,9 @@ def draft_from_entry(tag: str, unit: str, entry: object) -> FactDraft | None:
     fp = entry.get("fp")
     if not isinstance(end, str) or not isinstance(form, str) or not isinstance(filed, str):
         return None
-    if form not in {"10-K", "10-Q"}:
+    if form not in {Form.ten_k, Form.ten_q}:
         return None
-    kind = "annual" if fp == "FY" else "quarterly"
+    kind = FactKind.annual if fp == "FY" else FactKind.quarterly
     return FactDraft(
         tag=tag,
         period=end,

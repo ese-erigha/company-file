@@ -1,0 +1,4 @@
+{"id": "revenue", "question": "How much did they take in last year?", "route": "figure"}
+{"id": "risk", "question": "What risks does the company face?", "route": "html"}
+{"id": "glossy", "question": "What does the glossy report say?", "route": "pdf"}
+{"id": "weather", "question": "What is the weather today?", "route": "refuse"}

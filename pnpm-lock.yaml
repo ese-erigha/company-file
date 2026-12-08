@@ -75,6 +75,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@cloudflare/containers':
+        specifier: ^0.3.7
+        version: 0.3.7
       company-file-domain:
         specifier: workspace:*
         version: link:../../packages/domain
@@ -112,6 +115,8 @@ importers:
       vite:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
+
+  apps/evals: {}
 
   apps/ingest: {}
 
@@ -220,6 +225,9 @@ packages:
 
   '@cloudflare/config@1.0.0-rc.8':
     resolution: {integrity: sha512-p1sLbx4AMApoaCMAyFbsCRxpsR2Cdb8fYFvU4O8ia7a6+IF2EGH2W8qF2W68elSmvvxCVuRzMPBertN0tK9hRQ==}
+
+  '@cloudflare/containers@0.3.7':
+    resolution: {integrity: sha512-DM9dm3FnIBSyiSJ1FLavKwl/lk3oAmTaynCzZQ9pZR0ncRPquSxkxd8Nu2MFILxmDDsPkxKsSNEh9mHHMty4Fw==}
 
   '@cloudflare/runtime-types@0.1.36':
     resolution: {integrity: sha512-I3HSTmvL5T1ZLKTdCH6+T4qnOCMWHeS4C6DZbUd2daNEBgrn+R9ivvHHIuBCMdfebv4ymIfsDoeg0EzNWZeZvQ==}
@@ -1672,6 +1680,8 @@ snapshots:
   '@cloudflare/config@1.0.0-rc.8':
     dependencies:
       zod: 4.6.6
+
+  '@cloudflare/containers@0.3.7': {}
 
   '@cloudflare/runtime-types@0.1.36(@types/node@24.19.4)':
     dependencies:

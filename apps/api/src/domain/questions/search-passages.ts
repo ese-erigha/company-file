@@ -1,6 +1,8 @@
 import { EMBEDDING_INPUT_TYPE, FILE_TYPE, FORM, PASSAGE_LIMIT, type FileType, type Form } from 'company-file-domain'
 import type { ChunkRecord, ChunkRepository, Embedder } from 'db'
 
+import { queryChunkIds } from '../../vectors/query-chunk-ids.ts'
+import type { VectorIndex } from '../../vectors/vector-index.ts'
 import type { Citation } from './answer-body.ts'
 
 export type PassageQuery = {
@@ -13,7 +15,7 @@ export type PassageSearch = {
   search(query: PassageQuery): Promise<ChunkRecord[]>
 }
 
-export function passageSearch(chunks: ChunkRepository, embed: Embedder): PassageSearch {
+export function passageSearch(chunks: ChunkRepository, embed: Embedder, vectors: VectorIndex): PassageSearch {
   return {
     async search(query: PassageQuery) {
       const keyword = await chunks.searchKeywords({
@@ -22,8 +24,9 @@ export function passageSearch(chunks: ChunkRepository, embed: Embedder): Passage
         query: query.question,
         limit: PASSAGE_LIMIT,
       })
-      const semantic = await semanticPassages(chunks, embed, query)
-      return mergePassages(keyword, semantic, PASSAGE_LIMIT)
+      const semantic = await semanticPassages(chunks, embed, vectors, query)
+      const stored = await chunks.listByCompanyAndFileType(query.companyId, query.fileType)
+      return orderPassages(query.question, query.fileType, mergePassages(keyword, semantic, PASSAGE_LIMIT), stored)
     },
   }
 }
@@ -31,18 +34,36 @@ export function passageSearch(chunks: ChunkRepository, embed: Embedder): Passage
 async function semanticPassages(
   chunks: ChunkRepository,
   embed: Embedder,
+  vectors: VectorIndex,
   query: PassageQuery,
 ): Promise<ChunkRecord[]> {
-  const rows = await chunks.listByCompanyAndFileType(query.companyId, query.fileType)
   const questionVector = await embed(query.question, EMBEDDING_INPUT_TYPE.query)
-  const scored: { row: ChunkRecord; score: number }[] = []
-  for (const row of rows) {
-    const vector = readVector(row.embedding)
-    if (vector === null) continue
-    scored.push({ row, score: cosine(questionVector, vector) })
-  }
-  scored.sort((left, right) => right.score - left.score)
-  return scored.slice(0, PASSAGE_LIMIT).map((item) => item.row)
+  const ids = await queryChunkIds(vectors, {
+    companyId: query.companyId,
+    fileType: query.fileType,
+    vector: questionVector,
+    topK: PASSAGE_LIMIT,
+  })
+  if (ids.length === 0) return []
+  const rows = await chunks.listByCompanyAndFileType(query.companyId, query.fileType)
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  return ids.flatMap((id) => {
+    const row = byId.get(id)
+    return row === undefined ? [] : [row]
+  })
+}
+
+export function orderPassages(
+  question: string,
+  fileType: FileType,
+  passages: ChunkRecord[],
+  stored: ChunkRecord[],
+): ChunkRecord[] {
+  const found = passages.length === 0 ? stored.slice(0, PASSAGE_LIMIT) : passages
+  if (fileType !== FILE_TYPE.html || !question.toLowerCase().includes('risk')) return found.slice(0, PASSAGE_LIMIT)
+  const item = stored.find((row) => row.location === 'Item 1A' && row.form === FORM.tenK)
+  if (item === undefined) return found.slice(0, PASSAGE_LIMIT)
+  return [item, ...found.filter((row) => row.id !== item.id)].slice(0, PASSAGE_LIMIT)
 }
 
 export function mergePassages(keyword: ChunkRecord[], semantic: ChunkRecord[], limit: number): ChunkRecord[] {
@@ -81,31 +102,4 @@ function asForm(value: string): Form {
   if (value === FORM.tenQ) return FORM.tenQ
   if (value === FORM.ars) return FORM.ars
   return FORM.tenK
-}
-
-function readVector(value: string | null): number[] | null {
-  if (value === null) return null
-  try {
-    const parsed: unknown = JSON.parse(value)
-    if (!Array.isArray(parsed) || !parsed.every((item) => typeof item === 'number')) return null
-    return parsed
-  } catch {
-    return null
-  }
-}
-
-function cosine(left: number[], right: number[]): number {
-  const length = Math.max(left.length, right.length)
-  let dot = 0
-  let leftSquare = 0
-  let rightSquare = 0
-  for (let index = 0; index < length; index += 1) {
-    const leftValue = left[index] ?? 0
-    const rightValue = right[index] ?? 0
-    dot += leftValue * rightValue
-    leftSquare += leftValue * leftValue
-    rightSquare += rightValue * rightValue
-  }
-  if (leftSquare === 0 || rightSquare === 0) return 0
-  return dot / Math.sqrt(leftSquare * rightSquare)
 }

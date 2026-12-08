@@ -10,6 +10,7 @@
     "test": "node --test $(find src -name '*.test.ts')"
   },
   "dependencies": {
+    "@cloudflare/containers": "^0.3.7",
     "company-file-domain": "workspace:*",
     "db": "workspace:*",
     "hono": "^4.13.14"

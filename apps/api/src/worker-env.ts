@@ -1,3 +1,4 @@
+import type { getContainer } from '@cloudflare/containers'
 import {
   ChunkRepository,
   CompanyRepository,
@@ -9,6 +10,7 @@ import type { ApiDeps } from './api-deps.ts'
 import { embedderFromKey } from './embed-openrouter.ts'
 import { ingestLock } from './ingest-lock.ts'
 import type { RateLimitDecision } from './question-limit.ts'
+import type { VectorIndex } from './vectors/vector-index.ts'
 
 export type ApiEnv = {
   DB: Parameters<typeof createDatabase>[0]
@@ -19,10 +21,13 @@ export type ApiEnv = {
     idFromName(name: string): unknown
     get(id: unknown): { consume(now: number): Promise<RateLimitDecision> }
   }
+  INGEST: Parameters<typeof getContainer>[0]
+  CHUNK_VECTORS: VectorIndex
   WEB_ORIGIN: string
   ADMIN_ORIGIN: string
   ADMIN_TOKEN: string
   OPENROUTER_API_KEY?: string
+  SEC_CONTACT_EMAIL?: string
 }
 
 export function depsFromEnv(env: ApiEnv): ApiDeps {
@@ -43,6 +48,7 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
       },
     },
     embedder: embedderFromKey(env.OPENROUTER_API_KEY, fetch),
+    vectors: env.CHUNK_VECTORS,
     limitQuestions: {
       async consume(visitor, now) {
         const id = env.QUESTION_LIMITER.idFromName(visitor)

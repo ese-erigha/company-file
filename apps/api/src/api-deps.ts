@@ -2,6 +2,7 @@ import type { Embedder } from 'db'
 import type { ChunkRepository, CompanyRepository, FactRepository } from 'db'
 
 import type { RateLimitDecision } from './question-limit.ts'
+import type { VectorIndex } from './vectors/vector-index.ts'
 
 export type IngestStarter = {
   start(companyId: string): Promise<boolean>
@@ -21,5 +22,6 @@ export type ApiDeps = {
   now: () => number
   ingest: IngestStarter
   embedder: Embedder
+  vectors: VectorIndex
   limitQuestions: QuestionGate
 }

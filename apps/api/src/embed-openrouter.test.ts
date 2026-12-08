@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 
 import { EMBEDDING_INPUT_TYPE, EMBEDDING_MODEL_ID } from 'company-file-domain'
 
-import { embedWithOpenRouter } from './embed-openrouter.ts'
+import { embedderFromKey, embedWithOpenRouter } from './embed-openrouter.ts'
 
 describe('openrouter embeddings', () => {
   it('when an embeddings key is present, then the call uses the embedding model id', async () => {
@@ -26,5 +26,11 @@ describe('openrouter embeddings', () => {
     assert.equal(model, EMBEDDING_MODEL_ID)
     assert.equal(url, 'https://openrouter.ai/api/v1/embeddings')
     assert.deepEqual(vector, [0.25, 0.5, 0.75])
+  })
+
+  it('when the embeddings key is missing, then the embedder throws', async () => {
+    const embed = embedderFromKey('', fetch)
+
+    await assert.rejects(() => embed('revenue', EMBEDDING_INPUT_TYPE.query), /OPENROUTER_API_KEY is required/)
   })
 })

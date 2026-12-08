@@ -27,7 +27,7 @@ Ship phase 1 before phase 2. Ship phase 2 before phase 3. Ship phase 3 before ph
 - The files are already stored before the person asks. The browser does not start ingest.
 - The admin adds a company in `apps/admin`. That app has its own address. A daily check looks only at stored companies. A visitor search does not start ingest.
 - Version 1 has no accounts. A shared visitor still has a question-length cap and an hourly cap. `apps/admin` requires `ADMIN_TOKEN`. The public app does not contain the admin screen.
-- Version 1 stores one SQLite file. [architecture.md](architecture.md) records that choice.
+- Version 1 stores the rows and the keyword index in one SQLite file. Vectorize stores one vector per chunk. [architecture.md](architecture.md) records that choice.
 
 ### 1.3 Out of scope
 

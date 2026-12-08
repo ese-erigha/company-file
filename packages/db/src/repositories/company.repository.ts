@@ -60,6 +60,10 @@ export class CompanyRepository {
     return row
   }
 
+  async setCik(id: string, cik: string, updatedAt: number): Promise<void> {
+    await this.database.update(company).set({ cik, updatedAt }).where(eq(company.id, id))
+  }
+
   async setStatus(input: SetCompanyStatusInput): Promise<CompanyRecord | undefined> {
     await this.database
       .update(company)

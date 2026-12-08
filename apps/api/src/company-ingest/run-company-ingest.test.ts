@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
+import { INGEST_STEP } from './ingest-steps.ts'
 import type { ParserContract } from './parser-contract.ts'
 import { runCompanyIngest } from './run-company-ingest.ts'
 
@@ -26,7 +27,7 @@ describe('company ingest', () => {
       },
     })
 
-    assert.deepEqual(steps, ['parse the company'])
+    assert.deepEqual(steps, [INGEST_STEP.parseCompany])
     assert.equal(calls, 1)
     assert.equal(result.downloaded, false)
   })

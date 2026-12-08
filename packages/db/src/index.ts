@@ -1,5 +1,5 @@
 export { createDatabase, type CompanyFileDatabase } from './create-database.ts'
-export { writeChunkEmbeddings, type Embedder } from './embed-chunks.ts'
+export type { Embedder } from './embed-chunks.ts'
 export { ChunkRepository, type ChunkSearchInput } from './repositories/chunk.repository.ts'
 export {
   CompanyRepository,

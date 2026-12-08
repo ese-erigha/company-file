@@ -33,7 +33,7 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
       company,
       question,
       facts: deps.facts,
-      search: passageSearch(deps.chunks, deps.embedder),
+      search: passageSearch(deps.chunks, deps.embedder, deps.vectors),
       embedder: deps.embedder,
     })
     return c.json(body)

@@ -7,6 +7,7 @@ from urllib.request import urlopen
 from pypdf import PdfWriter
 
 from ingest.apply_filing import RowStore, apply_filing, chunks_from_html
+from ingest.closed_sets import CompanyStatus, FactKind, Form
 from ingest.company_loop import CompanyFiles, ingest_companies
 from ingest.companyfacts import FactDraft, parse_companyfacts
 from ingest.health import HealthHandler
@@ -45,7 +46,7 @@ TEN_Q = """
 
 
 def test_when_a_10k_is_parsed_then_it_keeps_item_1_item_1a_item_7_and_the_whole_table() -> None:
-    chunks = parse_html_items(TEN_K, "10-K")
+    chunks = parse_html_items(TEN_K, Form.ten_k)
     by_location = {chunk.location: chunk.text for chunk in chunks}
 
     assert set(by_location) == {"Item 1", "Item 1A", "Item 7"}
@@ -56,8 +57,25 @@ def test_when_a_10k_is_parsed_then_it_keeps_item_1_item_1a_item_7_and_the_whole_
     assert "Results grew" not in by_location["Item 1"]
 
 
+def test_when_item_1a_appears_twice_then_the_longer_section_is_kept() -> None:
+    html = "Item 1A. Short. Item 7. Other. Item 1A. Supply risk is the longer section."
+
+    chunks = parse_html_items(html, Form.ten_k)
+    by_location = {chunk.location: chunk.text for chunk in chunks}
+
+    assert "longer section" in by_location["Item 1A"]
+    assert "Short" not in by_location["Item 1A"]
+
+
+def test_when_the_item_label_uses_a_nbsp_entity_then_item_1a_is_kept() -> None:
+    chunks = parse_html_items("<p>Item&nbsp;1A. Supply risk.</p>", Form.ten_k)
+
+    assert chunks[0].location == "Item 1A"
+    assert "Supply risk" in chunks[0].text
+
+
 def test_when_a_10q_is_parsed_then_it_skips_item_1_and_keeps_item_2_and_item_1a() -> None:
-    chunks = parse_html_items(TEN_Q, "10-Q")
+    chunks = parse_html_items(TEN_Q, Form.ten_q)
     locations = [chunk.location for chunk in chunks]
 
     assert "Item 1" not in locations
@@ -80,18 +98,22 @@ def test_when_the_ars_is_missing_then_that_company_fails_and_the_next_company_st
 
     results = ingest_companies([missing, present])
 
-    assert results[0].status == "failed"
+    assert results[0].status == CompanyStatus.failed
     assert results[0].failure_reason != ""
-    assert results[1].status == "ready"
+    assert results[1].status == CompanyStatus.ready
     assert results[1].company_id == "present"
 
 
 def test_when_the_same_filing_is_applied_twice_then_the_row_count_stays_the_same() -> None:
     store = RowStore()
     facts = [
-        FactDraft("us-gaap:Revenues", "2024-09-28", "annual", "USD", "10", "10-K", "2024-11-01")
+        FactDraft(
+            "us-gaap:Revenues", "2024-09-28", FactKind.annual, "USD", "10", Form.ten_k, "2024-11-01"
+        )
     ]
-    chunks = chunks_from_html("apple", "10-K", "2024-11-01", parse_html_items(TEN_K, "10-K"))
+    chunks = chunks_from_html(
+        "apple", Form.ten_k, "2024-11-01", parse_html_items(TEN_K, Form.ten_k)
+    )
 
     apply_filing(store, "apple", facts, chunks)
     apply_filing(store, "apple", facts, chunks)
@@ -110,7 +132,7 @@ def test_when_companyfacts_has_annual_revenue_then_the_fact_kind_is_annual() -> 
                             {
                                 "end": "2024-09-28",
                                 "val": 10,
-                                "form": "10-K",
+                                "form": Form.ten_k,
                                 "filed": "2024-11-01",
                                 "fp": "FY",
                             }
@@ -123,8 +145,8 @@ def test_when_companyfacts_has_annual_revenue_then_the_fact_kind_is_annual() -> 
 
     drafts = parse_companyfacts(payload)
 
-    assert drafts[0].kind == "annual"
-    assert drafts[0].form == "10-K"
+    assert drafts[0].kind == FactKind.annual
+    assert drafts[0].form == Form.ten_k
     assert drafts[0].filing_date == "2024-11-01"
     assert drafts[0].value == "10"
 

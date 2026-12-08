@@ -9,7 +9,6 @@ export const chunk = sqliteTable('chunk', {
   location: text('location').notNull(),
   text: text('text').notNull(),
   archiveUrl: text('archive_url').notNull(),
-  embedding: text('embedding'),
 })
 
 export type ChunkRecord = typeof chunk.$inferSelect

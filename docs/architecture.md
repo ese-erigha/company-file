@@ -16,7 +16,7 @@ Four programs do the work.
 
 Python parses HTML and PDF. A Worker request is too short for that parse, so the Workflow runs the parse in a Cloudflare Container, then stops the container. The API and the web app are TypeScript. A controller parses the request and calls one use case.
 
-The API and the Workflow share one D1 database. D1 is SQLite on Cloudflare. The file holds the business tables, the keyword index, and the semantic index. A second database service stays out of version 1.
+The API and the Workflow share one D1 database. D1 is SQLite on Cloudflare. The file holds the business tables and the keyword index. Vectorize holds one vector per chunk. The index name is `company-file-staging-chunks`.
 
 ## 2. Code rules
 
@@ -69,8 +69,10 @@ An admin adds a company in `apps/admin`. The API saves the row and starts the in
     ▼
 [ D1 · one SQLite database ]
   ├── company, fact, chunk
-  ├── keyword index (FTS5 BM25)
-  └── semantic index (one vector per chunk)
+  └── keyword index (FTS5 BM25)
+
+[ Vectorize · company-file-staging-chunks ]
+  └── one namespace per company, one vector per chunk
 
 [ Cloudflare Container ]
   SEC EDGAR → parse → replace facts and chunks → set status
@@ -121,7 +123,7 @@ Timestamps are epoch milliseconds. The caller sets `updatedAt` on a company row.
 
 - Company: id, legal name, common name, CIK, status, failure reason, updated at.
 - Fact: id, company id, tag, period, kind, unit, value, form, filing date, archive URL.
-- Chunk: id, company id, file type, form, filing date, location, text, archive URL.
+- Chunk: id, company id, file type, form, filing date, location, text, archive URL. The row has no vector column.
 
 A fact is not a chunk. Do not embed a fact. Location is an item name for HTML, such as `Item 1A`. Location is a page number for PDF.
 
@@ -134,14 +136,18 @@ The company id links a fact and a chunk to the CIK. Do not copy the CIK onto tho
 HTML chunks and PDF pages go into both indexes. A fact goes into neither.
 
 - The keyword index is an FTS5 table on chunk text. A query includes the company id and the file type.
-- The semantic index holds one vector for each chunk, keyed by chunk id, in the same SQLite file. The query embeds the question, keeps chunks for that company and that file type, and ranks by similarity.
-- FTS5 and the vector store are indexes. They are not a fourth business table.
+- Vectorize holds one vector for each chunk. The namespace is the company id. The vector id is the chunk id. Keep each id under 64 bytes.
+- The vector metadata is `fileType` and `form`. Create those metadata indexes before the first upsert. A query filters on `fileType`.
+- The index dimension is 1024 and the metric is cosine. That dimension is the `voyage-4` default. A later model creates a new index.
+- An upsert is asynchronous. A vector is searchable only after Vectorize processes the mutation.
+- FTS5 and Vectorize are indexes. They are not a fourth business table.
 
 ### Repository classes
 
 - `company.repository.ts` finds a company by legal name or common name, lists ready companies, and sets status. A query that matches two ready companies returns both.
 - `fact.repository.ts` holds one query per figure. It returns the stored row. It does not call an index.
-- `chunk.repository.ts` replaces chunks for one company and reads chunks by company id and file type.
+- `chunk.repository.ts` replaces chunks for one company and reads chunks by company id and file type. It does not write a vector.
+- The API Worker binds Vectorize as `CHUNK_VECTORS`. The container does not call Vectorize. The Workflow embeds the chunks and upserts them.
 
 A replace of facts or chunks for one company runs in one transaction. The second run of the same filing writes the same rows. It does not insert a second copy.
 
@@ -157,9 +163,10 @@ The admin app adds a company. The form has a legal name and a common name. The A
 4. Parse the 10-K into Item 1, Item 1A, and Item 7. Parse the 10-Q into Item 2, and Item 1A when that item exists. Skip Item 1 of a 10-Q. Keep each table whole. Split a long item on block boundaries. Do not split a table. The chunk location is the item name.
 5. Parse the ARS PDF from the text layer, one page at a time. One page is one chunk. The location is the page number.
 6. When a page has no text layer, log the page number and skip that page. A skipped page does not fail the company.
-7. Index the HTML chunks and the PDF pages in the keyword index and the semantic index.
-8. On success, replace the facts and the chunks for that company, then set `ready`.
-9. On a missing file or an exception, set `failed`, store the reason, and continue with the next row.
+7. Replace the facts and the chunks for that company in D1. Delete the previous vectors in that company namespace.
+8. Embed each HTML chunk and each PDF page with `input_type` `document`. Upsert those vectors. Record the time immediately before the upsert.
+9. Call `describe()`. When `processedUpToDatetime` is earlier than that time, the step fails and the Workflow retries. Then set `ready`.
+10. On a missing file or an exception, set `failed`, store the reason, and continue with the next row.
 
 A company needs the companyfacts JSON, the latest 10-K, the latest 10-Q, and the ARS PDF. A missing file sets `failed`. A courtesy PDF of the 10-K is not a source. The only PDF is the ARS.
 
@@ -224,9 +231,9 @@ Use these status codes.
 Then `answer-question` runs the path.
 
 1. `figure` reads one fact, or the two facts for the ratio. A 4-digit year in the question selects that year. No year selects the newest `annual` fact. A year with no row returns `refuse`. The model does not pick the period. The model receives the stored value. This path does not query the keyword index or the passage vectors.
-2. `html` runs the keyword index and the semantic index. The filter is that company and file type `html`. The search covers every stored HTML section. The citation names the section.
+2. `html` runs the keyword index and Vectorize. The namespace is that company. The metadata filter is file type `html`. Vectorize returns chunk ids. D1 loads those rows and keeps that order. The search covers every stored HTML section. The citation names the section.
 3. `pdf` runs the same two indexes with file type `pdf`. The citation shows the form, the filing date, and the page.
-4. Merge the two lists before the model call. A chunk that appears in both lists keeps the better rank. Sort by that rank. Keep `PASSAGE_LIMIT` chunks. Version 1 does not rerank this list.
+4. Merge the two lists before the model call. A chunk that appears in both lists keeps the better rank. Sort by that rank. Keep `PASSAGE_LIMIT` chunks. Ask Vectorize for ids only, with `topK` equal to that limit. Version 1 does not rerank this list.
 5. An empty list returns `refuse`.
 6. The model writes the sentence from the tool result only.
 
@@ -309,7 +316,7 @@ Candidates, with the evidence that applies to that job:
 - **`text-embedding-3-large`.** This is the familiar API default. An incomplete MTEB English v2 retrieval column, checked 5 November 2026, put it at 59.32. That is below the models above. Familiarity is not a retrieval result.
 - **A code embedding model.** The text here is a filing, not source code. Leave code models out.
 
-Use `mongodb/voyage-4` as `EMBEDDING_MODEL_ID`. It sits in the leading group on paraphrase questions, and the smaller model in that group is enough for this corpus. OpenRouter serves it, so the same key reaches it. Ingest and the question path call the same id. Voyage defines a document input and a query input. Send `input_type` `document` at ingest and `query` for the question when the embeddings call accepts that field. If the call rejects the field, omit it and record that in the domain package. Fix the vector width at 1024, the model default, when you create the index. A later model change rebuilds every vector.
+Use `mongodb/voyage-4` as `EMBEDDING_MODEL_ID`. It sits in the leading group on paraphrase questions, and the smaller model in that group is enough for this corpus. OpenRouter serves it, so the same key reaches it. Ingest and the question path call the same id. Voyage defines a document input and a query input. Send `input_type` `document` at ingest and `query` for the question when the embeddings call accepts that field. If the call rejects the field, omit it and record that in the domain package. Create the Vectorize index at 1024 dimensions. A later model change creates a new index and upserts every chunk again.
 
 OpenRouter also lists Cohere Embed v3. That model caps each input at 512 tokens. An Item chunk can exceed that cap. Leave it off this index. Leave `voyage-code` off this index. The text is a filing, not source code. Do not mix two embedding ids in one index.
 

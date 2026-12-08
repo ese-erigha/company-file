@@ -9,6 +9,7 @@ import { createApp } from '../../app.ts'
 import { IngestLock } from '../../ingest-lock.ts'
 import { openMemoryDatabase } from '../../open-memory.ts'
 import { signalEmbedder } from '../../signal-embedder.ts'
+import { idleVectorIndex } from '../../vectors/vector-index.ts'
 
 const TOKEN = 'test-admin-token'
 
@@ -41,6 +42,7 @@ function appWith(ingest: ReturnType<typeof recordingIngest>) {
     now: () => 50,
     ingest,
     embedder: signalEmbedder,
+    vectors: idleVectorIndex,
     limitQuestions: {
       async consume() {
         return { allowed: true }

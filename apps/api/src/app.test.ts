@@ -9,6 +9,7 @@ import { createApp } from './app.ts'
 import { IngestLock } from './ingest-lock.ts'
 import { openMemoryDatabase } from './open-memory.ts'
 import { signalEmbedder } from './signal-embedder.ts'
+import { idleVectorIndex } from './vectors/vector-index.ts'
 import { consumeQuestionLimit, memoryCountStore, type CountStore } from './question-limit.ts'
 
 const WEB_ORIGIN = 'https://web.example'
@@ -44,6 +45,7 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
     now: () => 50,
     ingest,
     embedder: signalEmbedder,
+    vectors: idleVectorIndex,
     limitQuestions: {
       consume(_visitor, now) {
         return consumeQuestionLimit({ store, now })

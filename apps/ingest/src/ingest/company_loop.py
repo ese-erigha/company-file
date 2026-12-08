@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from ingest.apply_filing import StoredChunk, chunks_from_html, chunks_from_pdf
+from ingest.closed_sets import CompanyStatus, Form
 from ingest.companyfacts import FactDraft, parse_companyfacts
 from ingest.html_items import parse_html_items
 from ingest.pdf_pages import parse_pdf_bytes
@@ -32,7 +33,9 @@ def ingest_companies(companies: list[CompanyFiles]) -> list[IngestResult]:
             results.append(ingest_one(company))
         except Exception as error:  # noqa: BLE001
             # One bad company must not stop the loop.
-            results.append(IngestResult(company.company_id, "failed", str(error), (), ()))
+            results.append(
+                IngestResult(company.company_id, CompanyStatus.failed, str(error), (), ())
+            )
     return results
 
 
@@ -40,27 +43,31 @@ def ingest_one(company: CompanyFiles) -> IngestResult:
     if company.ars_pdf is None:
         return IngestResult(
             company.company_id,
-            "failed",
+            CompanyStatus.failed,
             "The annual report PDF is missing.",
             (),
             (),
         )
     if company.ten_k_html.strip() == "" or company.ten_q_html.strip() == "":
-        return IngestResult(company.company_id, "failed", "A filing HTML file is missing.", (), ())
+        return IngestResult(
+            company.company_id, CompanyStatus.failed, "A filing HTML file is missing.", (), ()
+        )
     facts = tuple(parse_companyfacts(company.companyfacts))
     ten_k = chunks_from_html(
         company.company_id,
-        "10-K",
+        Form.ten_k,
         company.filing_date,
-        parse_html_items(company.ten_k_html, "10-K"),
+        parse_html_items(company.ten_k_html, Form.ten_k),
     )
     ten_q = chunks_from_html(
         company.company_id,
-        "10-Q",
+        Form.ten_q,
         company.filing_date,
-        parse_html_items(company.ten_q_html, "10-Q"),
+        parse_html_items(company.ten_q_html, Form.ten_q),
     )
     pages = chunks_from_pdf(
         company.company_id, company.filing_date, parse_pdf_bytes(company.ars_pdf)
     )
-    return IngestResult(company.company_id, "ready", "", facts, (*ten_k, *ten_q, *pages))
+    return IngestResult(
+        company.company_id, CompanyStatus.ready, "", facts, (*ten_k, *ten_q, *pages)
+    )

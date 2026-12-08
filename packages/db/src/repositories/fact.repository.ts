@@ -4,6 +4,8 @@ import type { CompanyFileDatabase } from '../create-database.ts'
 import { runSqliteTransaction } from '../run-sqlite-transaction.ts'
 import { fact, type FactRecord, type NewFactRecord } from '../schema/fact.ts'
 
+const FACT_INSERT_BATCH = 20
+
 export class FactRepository {
   private readonly database: CompanyFileDatabase
 
@@ -22,14 +24,28 @@ export class FactRepository {
   async replaceForCompany(companyId: string, rows: NewFactRecord[]): Promise<void> {
     const ran = runSqliteTransaction(this.database, () => {
       this.database.delete(fact).where(eq(fact.companyId, companyId)).run()
-      if (rows.length === 0) return
-      this.database.insert(fact).values(rows).run()
+      insertFactBatches(rows, (batch) => {
+        this.database.insert(fact).values(batch).run()
+      })
     })
     if (ran) return
     await this.database.transaction(async (tx) => {
       await tx.delete(fact).where(eq(fact.companyId, companyId))
-      if (rows.length === 0) return
-      await tx.insert(fact).values(rows)
+      for (const batch of factBatches(rows)) {
+        await tx.insert(fact).values(batch)
+      }
     })
   }
+}
+
+function insertFactBatches(rows: NewFactRecord[], insert: (batch: NewFactRecord[]) => void): void {
+  for (const batch of factBatches(rows)) insert(batch)
+}
+
+function factBatches(rows: NewFactRecord[]): NewFactRecord[][] {
+  const batches: NewFactRecord[][] = []
+  for (let index = 0; index < rows.length; index += FACT_INSERT_BATCH) {
+    batches.push(rows.slice(index, index + FACT_INSERT_BATCH))
+  }
+  return batches
 }

@@ -1,3 +1,4 @@
+import { INGEST_STEP } from './ingest-steps.ts'
 import type { ParserContract, ParserResult } from './parser-contract.ts'
 
 export type IngestStep = {
@@ -9,5 +10,5 @@ export async function runCompanyIngest(input: {
   step: IngestStep
   parser: ParserContract
 }): Promise<ParserResult> {
-  return input.step.do('parse the company', () => input.parser.parseCompany(input.companyId))
+  return input.step.do(INGEST_STEP.parseCompany, () => input.parser.parseCompany(input.companyId))
 }

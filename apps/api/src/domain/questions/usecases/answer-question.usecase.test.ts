@@ -77,7 +77,6 @@ describe('answer question', () => {
       location: 'Item 1A',
       text: 'The risks include supply delays.',
       archiveUrl: 'https://www.sec.gov/Archives/example',
-      embedding: null,
     }
     const search = searchOf([chunk])
 

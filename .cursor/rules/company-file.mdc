@@ -54,7 +54,7 @@ apps/api/src/domain/<group>/
 
 A controller parses the request and calls one use case. A use case decides, then calls a repository. The controller does not query the database.
 
-`packages/domain` owns the closed sets, the limits, the model ids, and the stop sentences. Its package name is `company-file-domain`. Do not copy those sets into an app. Compare a member of the set. Do not compare a raw string.
+`packages/domain` owns the closed sets, the limits, the model ids, and the stop sentences. Its package name is `company-file-domain`. Do not copy those sets into a TypeScript app. Use the const object from that package. Do not write a member as a string literal. Do not add a TypeScript enum. A comparison, a return, and an assignment all use the constant. A set that exists only in one file gets a const object in that file. A workflow step name is a constant. A Python app keeps one constants module with the same values.
 
 ## REST
 

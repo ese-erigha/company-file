@@ -1,12 +1,18 @@
-import { bindings, defineConfig, exports } from 'cf/config'
+import { bindings, defineConfig, defineContainer, exports } from 'cf/config'
 import * as entrypoint from './src/index.ts' with { type: 'cf-worker' }
 
-// Replace the database id with the id from `cf d1 create --name company-file-staging-db`.
-// Replace example with the workers.dev subdomain of this account.
-const WEB_ORIGIN = 'https://company-file-staging-web.example.workers.dev'
-const ADMIN_ORIGIN = 'https://company-file-staging-admin.example.workers.dev'
+const WEB_ORIGIN = 'https://company-file-staging-web.ese-erigha.workers.dev'
+const ADMIN_ORIGIN = 'https://company-file-staging-admin.ese-erigha.workers.dev'
+
+const ingestContainer = defineContainer({
+  name: 'company-file-staging-ingest',
+  image: { dockerfile: '../ingest/Dockerfile' },
+  instanceType: 'standard-2',
+  maxInstances: 2,
+})
 
 export default defineConfig({
+  containers: [ingestContainer],
   worker: {
     name: 'company-file-staging-api',
     entrypoint,
@@ -16,6 +22,7 @@ export default defineConfig({
     exports: {
       CompanyIngest: exports.workflow({ name: 'company-file-staging-company-ingest' }),
       QuestionLimiter: exports.durableObject({ storage: 'sqlite' }),
+      IngestContainer: exports.durableObject({ storage: 'sqlite', container: ingestContainer }),
     },
     env: {
       DB: bindings.d1({
@@ -31,6 +38,11 @@ export default defineConfig({
         worker: 'company-file-staging-api',
         exportName: 'QuestionLimiter',
       }),
+      INGEST: bindings.durableObject({
+        worker: 'company-file-staging-api',
+        exportName: 'IngestContainer',
+      }),
+      CHUNK_VECTORS: bindings.vectorize({ name: 'company-file-staging-chunks' }),
       WEB_ORIGIN: bindings.text(WEB_ORIGIN),
       ADMIN_ORIGIN: bindings.text(ADMIN_ORIGIN),
     },

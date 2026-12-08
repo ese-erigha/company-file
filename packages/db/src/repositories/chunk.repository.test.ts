@@ -6,14 +6,11 @@ import type { SQL } from 'drizzle-orm'
 import { sql } from 'drizzle-orm'
 
 import type { CompanyFileDatabase } from '../create-database.ts'
-import { writeChunkEmbeddings } from '../embed-chunks.ts'
 import { openMemoryDatabase } from '../open-memory.ts'
 import type { NewChunkRecord } from '../schema/chunk.ts'
 import type { NewFactRecord } from '../schema/fact.ts'
 import { ChunkRepository } from './chunk.repository.ts'
 import { FactRepository } from './fact.repository.ts'
-
-const FIXED_VECTOR = [0.25, 0.5, 0.75]
 
 function chunkRow(id: string, companyId: string, fileType: string, text: string): NewChunkRecord {
   return {
@@ -25,7 +22,6 @@ function chunkRow(id: string, companyId: string, fileType: string, text: string)
     location: fileType === FILE_TYPE.pdf ? '1' : 'Item 1A',
     text,
     archiveUrl: 'https://www.sec.gov/Archives/example',
-    embedding: null,
   }
 }
 
@@ -65,24 +61,17 @@ describe('chunk repository', () => {
     )
   })
 
-  it('when embeddings are written twice, then the fact table has no vector and the chunk keeps one vector', async () => {
+  it('when a chunk and a fact are stored, then neither table has a vector column', async () => {
     const database = openMemoryDatabase()
     const facts = new FactRepository(database)
     const chunks = new ChunkRepository(database)
     await facts.replaceForCompany('apple', [revenueFact()])
-    const original = chunkRow('apple-html', 'apple', FILE_TYPE.html, 'Supply risk in the business.')
-    await chunks.replaceForCompany('apple', [original])
+    await chunks.replaceForCompany('apple', [chunkRow('apple-html', 'apple', FILE_TYPE.html, 'Supply risk in the business.')])
 
-    await writeChunkEmbeddings(chunks, 'apple', async () => FIXED_VECTOR)
-    await chunks.replaceForCompany('apple', [original])
-    await writeChunkEmbeddings(chunks, 'apple', async () => FIXED_VECTOR)
-
-    const stored = await chunks.listByCompany('apple')
     const columns = await tableColumns(database)
     assert.equal(columns.fact.includes('embedding'), false)
-    assert.equal(columns.chunk.includes('embedding'), true)
-    assert.equal(stored.length, 1)
-    assert.deepEqual(JSON.parse(stored[0]?.embedding ?? 'null'), FIXED_VECTOR)
+    assert.equal(columns.chunk.includes('embedding'), false)
+    assert.equal((await chunks.listByCompany('apple')).length, 1)
   })
 })
 

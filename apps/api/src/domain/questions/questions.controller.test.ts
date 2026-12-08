@@ -17,6 +17,7 @@ import { createApp } from '../../app.ts'
 import { openMemoryDatabase } from '../../open-memory.ts'
 import { consumeQuestionLimit, memoryCountStore } from '../../question-limit.ts'
 import { signalEmbedder } from '../../signal-embedder.ts'
+import { idleVectorIndex } from '../../vectors/vector-index.ts'
 
 describe('question route', () => {
   it('when the question is longer than 1000 characters, then the response is 400', async () => {
@@ -66,6 +67,7 @@ function readyApp(status: CompanyStatus = COMPANY_STATUS.ready, now: () => numbe
     now,
     ingest: { async start() { return false } },
     embedder: signalEmbedder,
+    vectors: idleVectorIndex,
     limitQuestions: {
       consume(_visitor, at) {
         return consumeQuestionLimit({ store, now: at })

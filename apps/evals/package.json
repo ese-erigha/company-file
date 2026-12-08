@@ -1,0 +1,12 @@
+{
+  "name": "evals",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "build": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\"",
+    "lint": "uv run ruff check . && uv run ruff format --check .",
+    "typecheck": "uv run mypy --strict score_answers.py",
+    "test": "uv run pytest",
+    "eval": "uv run python score_answers.py"
+  }
+}

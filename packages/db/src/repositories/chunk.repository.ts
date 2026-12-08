@@ -18,6 +18,8 @@ type DatabaseWithAll = CompanyFileDatabase & {
   all<T>(query: SQL): T[] | Promise<T[]>
 }
 
+const CHUNK_INSERT_BATCH = 2
+
 export class ChunkRepository {
   private readonly database: CompanyFileDatabase
 
@@ -39,28 +41,15 @@ export class ChunkRepository {
   async replaceForCompany(companyId: string, rows: NewChunkRecord[]): Promise<void> {
     const ran = runSqliteTransaction(this.database, () => {
       this.database.delete(chunk).where(eq(chunk.companyId, companyId)).run()
-      if (rows.length === 0) return
-      this.database.insert(chunk).values(rows).run()
-    })
-    if (ran) return
-    await this.database.transaction(async (tx) => {
-      await tx.delete(chunk).where(eq(chunk.companyId, companyId))
-      if (rows.length === 0) return
-      await tx.insert(chunk).values(rows)
-    })
-  }
-
-  async setEmbeddings(rows: { id: string; embedding: string }[]): Promise<void> {
-    if (rows.length === 0) return
-    const ran = runSqliteTransaction(this.database, () => {
-      for (const row of rows) {
-        this.database.update(chunk).set({ embedding: row.embedding }).where(eq(chunk.id, row.id)).run()
+      for (const batch of chunkBatches(rows)) {
+        this.database.insert(chunk).values(batch).run()
       }
     })
     if (ran) return
     await this.database.transaction(async (tx) => {
-      for (const row of rows) {
-        await tx.update(chunk).set({ embedding: row.embedding }).where(eq(chunk.id, row.id))
+      await tx.delete(chunk).where(eq(chunk.companyId, companyId))
+      for (const batch of chunkBatches(rows)) {
+        await tx.insert(chunk).values(batch)
       }
     })
   }
@@ -78,8 +67,7 @@ export class ChunkRepository {
         chunk.filing_date AS filingDate,
         chunk.location AS location,
         chunk.text AS text,
-        chunk.archive_url AS archiveUrl,
-        chunk.embedding AS embedding
+        chunk.archive_url AS archiveUrl
       FROM chunk_fts
       JOIN chunk ON chunk.id = chunk_fts.chunk_id
       WHERE chunk_fts MATCH ${match}
@@ -91,6 +79,14 @@ export class ChunkRepository {
     const rows = await (this.database as DatabaseWithAll).all<ChunkRecord>(query)
     return rows
   }
+}
+
+function chunkBatches(rows: NewChunkRecord[]): NewChunkRecord[][] {
+  const batches: NewChunkRecord[][] = []
+  for (let index = 0; index < rows.length; index += CHUNK_INSERT_BATCH) {
+    batches.push(rows.slice(index, index + CHUNK_INSERT_BATCH))
+  }
+  return batches
 }
 
 function ftsQuery(text: string): string {

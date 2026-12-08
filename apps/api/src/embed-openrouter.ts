@@ -1,8 +1,6 @@
 import { EMBEDDING_MODEL_ID, type EmbeddingInputType } from 'company-file-domain'
 import type { Embedder } from 'db'
 
-import { signalEmbedder } from './signal-embedder.ts'
-
 type EmbeddingResponse = {
   data?: { embedding?: number[] }[]
 }
@@ -33,6 +31,8 @@ export async function embedWithOpenRouter(input: {
 }
 
 export function embedderFromKey(apiKey: string | undefined, fetchImpl: typeof fetch): Embedder {
-  if (apiKey === undefined || apiKey === '') return signalEmbedder
-  return (text, inputType) => embedWithOpenRouter({ text, inputType, apiKey, fetchImpl })
+  return async (text, inputType) => {
+    if (apiKey === undefined || apiKey.trim() === '') throw new Error('OPENROUTER_API_KEY is required.')
+    return embedWithOpenRouter({ text, inputType, apiKey, fetchImpl })
+  }
 }

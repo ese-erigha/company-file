@@ -1,6 +1,8 @@
 import time
 from collections.abc import Callable
 
+Transport = Callable[[str], str | bytes]
+
 SEC_MAX_REQUESTS_PER_SECOND = 10
 
 
@@ -10,7 +12,7 @@ class SecClient:
     def __init__(
         self,
         email: str,
-        transport: Callable[[str], str],
+        transport: Transport,
         sleep: Callable[[float], None] = time.sleep,
         now: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -28,8 +30,14 @@ class SecClient:
         return f"Company File {self._email}"
 
     def get(self, url: str) -> str:
+        return self.get_bytes(url).decode("utf-8", errors="replace")
+
+    def get_bytes(self, url: str) -> bytes:
         self._wait()
-        return self._transport(url)
+        raw = self._transport(url)
+        if isinstance(raw, bytes):
+            return raw
+        return raw.encode("utf-8")
 
     def _wait(self) -> None:
         if self._last == 0.0:

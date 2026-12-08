@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import type { Company } from '../src/company/company.ts'
+import { COMPANY_STATUS, type Company } from '../src/company/company.ts'
 import { FIXTURE_ADMIN_TOKEN, UNAUTHORIZED_MESSAGE } from './fixture-data.ts'
 import { answerRequest } from './fixture-routes.ts'
 import { FixtureStore } from './fixture-store.ts'
@@ -40,8 +40,8 @@ describe('admin fixture routes', () => {
     assert.equal(response.status, 200)
     const pending = body.companies.find((company) => company.id === 'pending-holdings')
     const failed = body.companies.find((company) => company.id === 'missing-filing')
-    assert.equal(pending?.status, 'pending')
-    assert.equal(failed?.status, 'failed')
+    assert.equal(pending?.status, COMPANY_STATUS.PENDING)
+    assert.equal(failed?.status, COMPANY_STATUS.FAILED)
     assert.equal(failed?.failureReason, 'The glossy annual report is missing.')
   })
 
@@ -58,7 +58,7 @@ describe('admin fixture routes', () => {
 
     const created = (await response.json()) as Company
     assert.equal(response.status, 201)
-    assert.equal(created.status, 'pending')
+    assert.equal(created.status, COMPANY_STATUS.PENDING)
     assert.equal(created.failureReason, null)
     const listed = await answerRequest(
       store,
@@ -82,7 +82,7 @@ describe('admin fixture routes', () => {
 
     const company = (await response.json()) as Company
     assert.equal(response.status, 200)
-    assert.equal(company.status, 'pending')
+    assert.equal(company.status, COMPANY_STATUS.PENDING)
     assert.equal(company.failureReason, null)
   })
 })

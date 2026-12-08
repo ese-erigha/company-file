@@ -54,7 +54,7 @@ One environment: staging. Each resource name is `company-file-staging-<role>`.
    - `https://company-file-staging-web.<subdomain>.workers.dev`
    - `https://company-file-staging-admin.<subdomain>.workers.dev`
    - `https://company-file-staging-api.<subdomain>.workers.dev`
-3. **You: Create the CI token.** Limit it to this account. Give it Workers Scripts Edit, D1 Edit, Containers Edit, and Account Settings Read. Set an end date.
+3. **You: Create the CI token.** Limit it to this account. Give it Workers Scripts Edit, D1 Edit, Vectorize Edit, Containers Edit, and Account Settings Read. Set an end date.
 4. **You: Add the GitHub secrets** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 5. **You: Push `develop`.**
 
@@ -63,10 +63,17 @@ One environment: staging. Each resource name is `company-file-staging-<role>`.
 ### Stage 2. Values that CI cannot create
 
 1. **You: Create D1.** Run `cf d1 create --name company-file-staging-db`. Keep the database id. Stage 6 writes it into the API config.
-2. **You: Create the OpenRouter key** with a spend ceiling. Name it `company-file-staging-openrouter`.
-3. **You: Choose `SEC_CONTACT_EMAIL` and `ADMIN_TOKEN`.** Store the OpenRouter key, the email, and the admin token in a password manager. Do not commit them. Do not put them in a GitHub secret. Stage 7 sets them on the API Worker.
+2. **You: Create the Vectorize index.** The dimension matches `voyage-4`.
 
-**Done when** `cf d1 list` shows `company-file-staging-db`, and you hold the database id and the three secret values.
+   ```bash
+   cf vectorize create --name company-file-staging-chunks --index-config-dimensions 1024 --index-config-metric cosine
+   cf vectorize metadata-indexes create company-file-staging-chunks --property-name fileType --index-type string
+   cf vectorize metadata-indexes create company-file-staging-chunks --property-name form --index-type string
+   ```
+3. **You: Create the OpenRouter key** with a spend ceiling. Name it `company-file-staging-openrouter`.
+4. **You: Choose `SEC_CONTACT_EMAIL` and `ADMIN_TOKEN`.** Store the OpenRouter key, the email, and the admin token in a password manager. Do not commit them. Do not put them in a GitHub secret. Stage 7 sets them on the API Worker.
+
+**Done when** `cf d1 list` shows `company-file-staging-db`, `cf vectorize list` shows `company-file-staging-chunks`, and you hold the database id and the three secret values.
 
 ## 3. The workspace
 
@@ -150,9 +157,9 @@ The `test` job installs pnpm, Node 22, and uv. It runs `pnpm install --frozen-lo
 
 ### Stage 10. Both indexes
 
-- **Build:** keyword search on chunk text, and one vector per chunk from `mongodb/voyage-4`. Facts get no vector. Ingest and the API use the same embedding id.
-- **Local check:** a test proves a figure row has no vector, and a second ingest does not duplicate chunk vectors.
-- **Staging check:** the ready company has vectors for its HTML chunks and its PDF pages. The OpenRouter log shows embedding calls and no answer-model call.
+- **Build:** keyword search on chunk text, and one Vectorize vector per chunk from `mongodb/voyage-4`. The namespace is the company id. The vector id is the chunk id. The chunk row has no vector column. Facts get no vector. Ingest and the API use the same embedding id. The Workflow waits until Vectorize has processed the upsert, then it sets `ready`.
+- **Local check:** a test proves a figure row has no vector, and a second ingest deletes the previous vectors before the upsert.
+- **Staging check:** the ready company has vectors in its Vectorize namespace for its HTML chunks and its PDF pages. The OpenRouter log shows embedding calls and no answer-model call.
 
 ### Stage 11. Ask
 

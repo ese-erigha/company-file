@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import type { Answer, Company } from '../src/company/company.ts'
+import {
+  ANSWER_ROUTE,
+  COMPANY_STATUS,
+  FACT_KIND,
+  FILE_TYPE,
+  FILING_FORM,
+  type Answer,
+  type Company,
+} from '../src/company/company.ts'
 import { STOP_TEXT } from '../src/company/company.constants.ts'
 import { QUESTION_MAX_CHARS } from '../src/ask/ask.constants.ts'
 import {
@@ -45,7 +53,7 @@ describe('fixture routes', () => {
       ['Apple', 'Northern Trust', 'Northrop Grumman'],
     )
     assert.equal(
-      body.companies.every((company) => company.status === 'ready'),
+      body.companies.every((company) => company.status === COMPANY_STATUS.READY),
       true,
     )
   })
@@ -93,7 +101,7 @@ describe('fixture routes', () => {
 
     const match = (await byName.json()) as CompaniesBody
     const ready = (await home.json()) as CompaniesBody
-    assert.equal(match.companies[0]?.status, 'pending')
+    assert.equal(match.companies[0]?.status, COMPANY_STATUS.PENDING)
     assert.equal(match.companies[0]?.id, 'pending-holdings')
     assert.equal(
       ready.companies.some((company) => company.id === 'pending-holdings'),
@@ -105,7 +113,7 @@ describe('fixture routes', () => {
     const response = await get(`/companies?name=${encodeURIComponent('Missing Filing')}`)
 
     const body = (await response.json()) as CompaniesBody
-    assert.equal(body.companies[0]?.status, 'failed')
+    assert.equal(body.companies[0]?.status, COMPANY_STATUS.FAILED)
     assert.equal(body.companies[0]?.failureReason, 'The glossy annual report is missing.')
   })
 
@@ -115,10 +123,10 @@ describe('fixture routes', () => {
     const body = (await response.json()) as Answer
     const citation = body.citations[0]
     assert.equal(response.status, 200)
-    assert.equal(body.route, 'figure')
-    assert.equal(citation?.fileType, 'json')
-    assert.equal(citation?.kind, 'annual')
-    assert.equal(citation?.form, '10-K')
+    assert.equal(body.route, ANSWER_ROUTE.FIGURE)
+    assert.equal(citation?.fileType, FILE_TYPE.JSON)
+    assert.equal(citation?.kind, FACT_KIND.ANNUAL)
+    assert.equal(citation?.form, FILING_FORM.TEN_K)
     assert.equal(citation?.value, '391035000000')
     assert.equal(citation?.period, '2025-09-27')
     assert.equal(typeof citation?.tag, 'string')
@@ -131,9 +139,9 @@ describe('fixture routes', () => {
 
     const body = (await response.json()) as Answer
     const citation = body.citations[0]
-    assert.equal(body.route, 'html')
-    assert.equal(citation?.fileType, 'html')
-    assert.equal(citation?.form, '10-K')
+    assert.equal(body.route, ANSWER_ROUTE.HTML)
+    assert.equal(citation?.fileType, FILE_TYPE.HTML)
+    assert.equal(citation?.form, FILING_FORM.TEN_K)
     assert.equal(citation?.location, 'Item 1A')
     assert.equal(typeof citation?.quote, 'string')
     assert.equal(typeof citation?.archiveUrl, 'string')
@@ -144,9 +152,9 @@ describe('fixture routes', () => {
 
     const body = (await response.json()) as Answer
     const citation = body.citations[0]
-    assert.equal(body.route, 'pdf')
-    assert.equal(citation?.fileType, 'pdf')
-    assert.equal(citation?.form, 'ARS')
+    assert.equal(body.route, ANSWER_ROUTE.PDF)
+    assert.equal(citation?.fileType, FILE_TYPE.PDF)
+    assert.equal(citation?.form, FILING_FORM.ARS)
     assert.equal(citation?.location, '4')
     assert.equal(typeof citation?.quote, 'string')
     assert.equal(typeof citation?.filingDate, 'string')
@@ -157,7 +165,7 @@ describe('fixture routes', () => {
 
     const body = (await response.json()) as Answer
     assert.equal(response.status, 200)
-    assert.equal(body.route, 'refuse')
+    assert.equal(body.route, ANSWER_ROUTE.REFUSE)
     assert.deepEqual(body.citations, [])
     assert.equal(body.answer, STOP_TEXT.REFUSE)
   })
@@ -167,10 +175,10 @@ describe('fixture routes', () => {
 
     const body = (await response.json()) as Answer
     assert.equal(response.status, 200)
-    assert.equal(body.route, 'figure')
+    assert.equal(body.route, ANSWER_ROUTE.FIGURE)
     assert.equal(body.citations.length, 2)
-    assert.equal(body.citations[0]?.fileType, 'json')
-    assert.equal(body.citations[1]?.fileType, 'pdf')
+    assert.equal(body.citations[0]?.fileType, FILE_TYPE.JSON)
+    assert.equal(body.citations[1]?.fileType, FILE_TYPE.PDF)
     assert.match(body.answer, /391035000000/)
     assert.match(body.answer, /416\.2 billion/)
   })
@@ -180,7 +188,7 @@ describe('fixture routes', () => {
 
     const body = (await response.json()) as Answer
     assert.equal(response.status, 200)
-    assert.equal(body.route, 'refuse')
+    assert.equal(body.route, ANSWER_ROUTE.REFUSE)
   })
 
   it('when the question is longer than 1000 characters, then the response is the bad request message', async () => {
