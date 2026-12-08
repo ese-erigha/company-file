@@ -3,6 +3,7 @@ name = "ingest"
 version = "0.0.0"
 requires-python = ">=3.12"
 dependencies = [
+  "fonttools>=4.55.0",
   "pypdf>=5.1.0",
 ]
 
