@@ -5,6 +5,7 @@ import type { ApiDeps } from './api-deps.ts'
 import { adminController } from './domain/admin/admin.controller.ts'
 import { companiesController } from './domain/companies/companies.controller.ts'
 import { handleErrors, RequestError } from './http-error.ts'
+import { registerMcp } from './mcp/mcp-server.ts'
 
 export function createApp(deps: ApiDeps): Hono {
   const app = new Hono()
@@ -26,6 +27,7 @@ export function createApp(deps: ApiDeps): Hono {
     const body = { ok: true }
     return c.json(body)
   })
+  registerMcp(app, deps)
   app.route('/api/v1/admin', adminController(deps))
   app.route('/api/v1/companies', companiesController(deps))
   app.all('/api/v1/*', () => {

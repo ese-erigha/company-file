@@ -19,32 +19,34 @@ export async function answerQuestion(input: {
     return answerFigure(figureInput)
   }
   if (route === ROUTE.html || route === ROUTE.pdf) {
-    return answerFromPassages(input, route)
+    const fileType: FileType = route === ROUTE.pdf ? FILE_TYPE.pdf : FILE_TYPE.html
+    const searchInput = {
+      company: input.company,
+      question: input.question,
+      fileType,
+      search: input.search,
+    }
+    return searchAnswer(searchInput)
   }
   return refuseAnswer()
 }
 
-async function answerFromPassages(
-  input: {
-    company: CompanyRecord
-    question: string
-    search: PassageSearch
-  },
-  route: typeof ROUTE.html | typeof ROUTE.pdf,
-): Promise<AnswerBody> {
-  const fileType: FileType = route === ROUTE.pdf ? FILE_TYPE.pdf : FILE_TYPE.html
+export async function searchAnswer(input: {
+  company: CompanyRecord
+  question: string
+  fileType: FileType
+  search: PassageSearch
+}): Promise<AnswerBody> {
+  const route = input.fileType === FILE_TYPE.pdf ? ROUTE.pdf : ROUTE.html
   const searchInput = {
     companyId: input.company.id,
-    fileType,
+    fileType: input.fileType,
     question: input.question,
   }
   const passages = await input.search.search(searchInput)
   const first = passages[0]
   if (first === undefined) return refuseAnswer()
   const citation = citationFromChunk(first)
-  return {
-    answer: citation.quote,
-    route,
-    citations: passages.map((row) => citationFromChunk(row)),
-  }
+  const citations = passages.map((row) => citationFromChunk(row))
+  return { answer: citation.quote, route, citations }
 }
