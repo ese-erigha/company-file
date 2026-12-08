@@ -116,9 +116,10 @@ def test_when_responses_are_passed_then_the_command_prints_the_counts(
 ) -> None:
     path = tmp_path / "responses.jsonl"
     path.write_text("\n".join(scored_row(answer) for answer in ANSWERS), encoding="utf-8")
+    missing = tmp_path / "no-baseline.json"
 
     with pytest.raises(SystemExit) as caught:
-        main(["--responses", str(path)])
+        main(["--responses", str(path), "--baseline", str(missing)])
 
     assert caught.value.code == 1
     captured = capsys.readouterr()
