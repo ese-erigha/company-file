@@ -2,12 +2,13 @@ import type { ExecutionContext } from 'hono'
 
 import { createApp } from './app.ts'
 import { CompanyIngest } from './company-ingest/company-ingest.ts'
+import { IngestQueue } from './company-ingest/ingest-queue.ts'
 import { IngestContainer } from './company-ingest/ingest-container.ts'
 import { QuestionLimiter } from './rate-limiter.ts'
 import { runDailyCheck } from './company-ingest/daily-check.ts'
 import { depsFromEnv, type ApiEnv } from './worker-env.ts'
 
-export { CompanyIngest, IngestContainer, QuestionLimiter }
+export { CompanyIngest, IngestContainer, IngestQueue, QuestionLimiter }
 
 type WaitContext = {
   waitUntil(promise: Promise<unknown>): void

@@ -40,6 +40,8 @@ def _preview_removals() -> tuple[str, ...]:
         "  containers: [ingestContainer],\n",
         "    triggers: [dailyCheck],\n",
         "      CompanyIngest: exports.workflow(companyIngestExport),\n",
+        "      IngestQueue: exports.workflow(ingestQueueExport),\n",
+        "      INGEST_QUEUE: bindings.workflow(ingestQueueBinding),\n",
         "      IngestContainer: exports.durableObject(ingestContainerExport),\n",
         "      COMPANY_INGEST: bindings.workflow(ingestWorkflowBinding),\n",
         "      INGEST: bindings.durableObject(ingestBinding),\n",

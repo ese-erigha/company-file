@@ -4,6 +4,7 @@ import { Hono } from 'hono'
 import type { ApiDeps } from '../../api-deps.ts'
 import { RequestError } from '../../http-error.ts'
 import { createCompany } from './usecases/create-company.usecase.ts'
+import { enqueueCompanies } from './usecases/enqueue-companies.usecase.ts'
 import { listCompanies } from './usecases/list-companies.usecase.ts'
 import { retryCompany } from './usecases/retry-company.usecase.ts'
 
@@ -34,6 +35,16 @@ export function adminController(deps: ApiDeps): Hono {
   admin.get('/companies', async (c) => {
     const companies = await listCompanies(deps.companies)
     const body = { companies }
+    return c.json(body)
+  })
+
+  admin.post('/companies/queues', async (c) => {
+    const queueInput = {
+      companies: deps.companies,
+      queue: deps.ingestQueue,
+    }
+    const companyIds = await enqueueCompanies(queueInput)
+    const body = { companyIds }
     return c.json(body)
   })
 

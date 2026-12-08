@@ -8,6 +8,10 @@ export type IngestStarter = {
   start(companyId: string): Promise<boolean>
 }
 
+export type IngestQueueStarter = {
+  start(companyIds: string[]): Promise<boolean>
+}
+
 export type QuestionGate = {
   consume(visitor: string, now: number): Promise<RateLimitDecision>
 }
@@ -22,6 +26,7 @@ export type ApiDeps = {
   adminOrigin: string
   now: () => number
   ingest: IngestStarter
+  ingestQueue: IngestQueueStarter
   embedder: Embedder
   vectors: VectorIndex
   limitQuestions: QuestionGate

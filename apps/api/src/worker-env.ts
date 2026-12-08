@@ -17,6 +17,9 @@ export type ApiEnv = {
   COMPANY_INGEST: {
     create(options: { params: { companyId: string } }): Promise<unknown>
   }
+  INGEST_QUEUE: {
+    create(options: { params: { companyIds: string[] } }): Promise<unknown>
+  }
   QUESTION_LIMITER: {
     idFromName(name: string): unknown
     get(id: unknown): { consume(now: number): Promise<RateLimitDecision> }
@@ -47,6 +50,13 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
       async start(companyId: string) {
         const workflowInput = { params: { companyId } }
         await env.COMPANY_INGEST.create(workflowInput)
+        return true
+      },
+    },
+    ingestQueue: {
+      async start(companyIds: string[]) {
+        const workflowInput = { params: { companyIds } }
+        await env.INGEST_QUEUE.create(workflowInput)
         return true
       },
     },

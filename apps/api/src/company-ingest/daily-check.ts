@@ -12,21 +12,18 @@ export async function runDailyCheck(env: ApiEnv): Promise<void> {
   if (email === '') return
   const deps = depsFromEnv(env)
   const companies = await deps.companies.listAll()
+  const due: string[] = []
   for (const row of companies) {
     if (row.cik.trim() === '' || row.status === COMPANY_STATUS.processing) continue
     const stored = await storedDates(deps, row.id)
     if (stored.tenK === null && stored.ars === null) continue
     const latest = await latestOnSec(row.cik, email)
     if (latest === null || !needsFilingRefresh(stored, latest)) continue
-    await deps.ingest.start(row.id)
-    const processingStatus = {
-      id: row.id,
-      status: COMPANY_STATUS.processing,
-      failureReason: '',
-      updatedAt: Date.now(),
-    }
-    await deps.companies.setStatus(processingStatus)
+    due.push(row.id)
   }
+  if (due.length === 0) return
+  const workflowInput = { params: { companyIds: due } }
+  await env.INGEST_QUEUE.create(workflowInput)
 }
 
 async function storedDates(deps: ApiDeps, companyId: string): Promise<FilingDates> {

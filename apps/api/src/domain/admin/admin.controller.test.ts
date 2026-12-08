@@ -42,6 +42,7 @@ function appWith(ingest: ReturnType<typeof recordingIngest>) {
     adminOrigin: 'https://admin.example',
     now: () => 50,
     ingest,
+    ingestQueue: { async start() { return true } },
     embedder: signalEmbedder,
     vectors: idleVectorIndex,
     evalToken: '',
@@ -101,7 +102,60 @@ describe('admin companies', () => {
     assert.equal(blocked.status, 200)
     assert.deepEqual(ingest.starts, ['new-filing', 'new-filing'])
   })
+
+  it('when the queue is requested, then a ready company stays out of the queue', async () => {
+    const harness = queueHarness()
+    const ready = { id: 'microsoft', status: COMPANY_STATUS.ready, failureReason: '', updatedAt: 2 }
+    await harness.companies.setStatus(ready)
+    const body = '{}'
+    const init = {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+      body,
+    }
+
+    const response = await harness.app.request('http://localhost/api/v1/admin/companies/queues', init)
+    const payload = (await response.json()) as { companyIds: string[] }
+
+    assert.equal(response.status, 200)
+    assert.equal(payload.companyIds.includes('microsoft'), false)
+    assert.equal(payload.companyIds.includes('apple'), true)
+    assert.deepEqual(harness.queued, [payload.companyIds])
+  })
 })
+
+function queueHarness() {
+  const database = openMemoryDatabase()
+  const companies = new CompanyRepository(database)
+  const queued: string[][] = []
+  const deps: ApiDeps = {
+    companies,
+    facts: new FactRepository(database),
+    chunks: new ChunkRepository(database),
+    entities: new EntityRepository(database),
+    adminToken: TOKEN,
+    webOrigin: 'https://web.example',
+    adminOrigin: 'https://admin.example',
+    now: () => 50,
+    ingest: recordingIngest(),
+    ingestQueue: {
+      async start(companyIds: string[]) {
+        queued.push(companyIds)
+        return true
+      },
+    },
+    embedder: signalEmbedder,
+    vectors: idleVectorIndex,
+    evalToken: '',
+    mcpToken: '',
+    limitQuestions: {
+      async consume() {
+        return { allowed: true }
+      },
+    },
+  }
+  return { app: createApp(deps), companies, queued }
+}
 
 function postCompany(app: ReturnType<typeof createApp>, legalName: string, commonName: string) {
   const companyNames = { legalName, commonName }
