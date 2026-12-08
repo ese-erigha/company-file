@@ -116,7 +116,7 @@ Leave these retrieval forms out of version 1. Add one only when a printed test s
 ## 4. Screens
 
 - **Home `/` on `apps/web`.** A search box and the ready company names. No answer.
-- **Admin app `apps/admin`.** Its own address. A legal name, a common name, the status of every company, and a retry button. The admin types the admin token. The public app does not link to this app.
+- **Admin app `apps/admin`.** Its own address. A legal name, a common name, the status of every company, a start button on a pending row, and a retry button on a failed row. Both buttons start the same download. The admin types the admin token. The public app does not link to this app.
 - **Company `/companies/:id`.** A question box, three example questions, the answer, and the citations.
 - A company that is not `ready` shows the stop message. The question box stays hidden.
 - An unknown name stays on the home screen and shows the unknown-company sentence.

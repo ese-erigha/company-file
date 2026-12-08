@@ -9,7 +9,7 @@ Company File answers one question about one public company. Each claim cites a f
 Four programs do the work.
 
 - `apps/web` draws the public screens. It calls only the public company routes. It does not parse a filing, and it does not call an admin route.
-- `apps/admin` is a separate small app. It has one screen: add a company, read every status, and retry a failed company. It calls only `/api/v1/admin/`. It does not answer questions.
+- `apps/admin` is a separate small app. It has one screen: add a company, read every status, start a pending company, and retry a failed company. It calls only `/api/v1/admin/`. It does not answer questions.
 - `apps/api` is one Worker. It answers questions, and it starts the ingest Workflow. It has no queue.
 - `apps/ingest` holds the parse steps. The Workflow calls them. They are not a server that stays up.
 - `apps/evals` is a command. It prints the score. Visitors do not run it.

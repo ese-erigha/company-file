@@ -3,7 +3,6 @@ import {
   COMPANY_MISSING_MESSAGE,
   ENTER_NAMES_MESSAGE,
   FIXTURE_ADMIN_TOKEN,
-  RETRY_FAILED_ONLY_MESSAGE,
   seedCompanies,
   UNAUTHORIZED_MESSAGE,
 } from './fixture-data.ts'
@@ -53,9 +52,6 @@ export class FixtureStore {
   retry(companyId: string): Company {
     const company = this.companies.find((item) => item.id === companyId)
     if (!company) throw new FixtureRequestError(404, 'not_found', COMPANY_MISSING_MESSAGE)
-    if (company.status !== COMPANY_STATUS.FAILED) {
-      throw new FixtureRequestError(409, 'conflict', RETRY_FAILED_ONLY_MESSAGE)
-    }
     company.status = COMPANY_STATUS.PENDING
     company.failureReason = null
     company.updatedAt = this.tick()

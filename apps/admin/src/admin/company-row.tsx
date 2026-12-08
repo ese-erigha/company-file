@@ -1,10 +1,22 @@
-import { RefreshCw } from 'lucide-react'
+import { Play, RefreshCw } from 'lucide-react'
 
-import { COMPANY_STATUS, type Company } from '../company/company'
+import { COMPANY_STATUS, type Company, type CompanyStatus } from '../company/company'
 import { Button } from '../ui/button'
 import { BUTTON_SIZE, BUTTON_VARIANT } from '../ui/button.constants'
 import { ADMIN_TEXT } from './admin.constants'
 import { CompanyStatusPill } from './company-status-pill'
+
+function rowAction(status: CompanyStatus): string | null {
+  if (status === COMPANY_STATUS.PENDING) return ADMIN_TEXT.START
+  if (status === COMPANY_STATUS.FAILED) return ADMIN_TEXT.RETRY
+  return null
+}
+
+function RowActionIcon({ status }: { status: CompanyStatus }) {
+  const className = 'size-3.5'
+  if (status === COMPANY_STATUS.PENDING) return <Play aria-hidden className={className} />
+  return <RefreshCw aria-hidden className={className} />
+}
 
 type CompanyRowProps = {
   company: Company
@@ -13,6 +25,7 @@ type CompanyRowProps = {
 }
 
 export function CompanyRow({ company, isRetrying, onRetry }: CompanyRowProps) {
+  const action = rowAction(company.status)
   return (
     <li className="surface-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
@@ -27,17 +40,17 @@ export function CompanyRow({ company, isRetrying, onRetry }: CompanyRowProps) {
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <CompanyStatusPill status={company.status} />
-        {company.status === COMPANY_STATUS.FAILED ? (
+        {action === null ? null : (
           <Button
             variant={BUTTON_VARIANT.SECONDARY}
             size={BUTTON_SIZE.SM}
             isPending={isRetrying}
             onClick={() => onRetry(company.id)}
           >
-            {isRetrying ? null : <RefreshCw aria-hidden className="size-3.5" />}
-            {ADMIN_TEXT.RETRY}
+            {isRetrying ? null : <RowActionIcon status={company.status} />}
+            {action}
           </Button>
-        ) : null}
+        )}
       </div>
     </li>
   )

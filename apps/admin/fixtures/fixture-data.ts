@@ -12,8 +12,6 @@ export const ENTER_NAMES_MESSAGE = 'Enter a legal name and a common name.'
 
 export const COMPANY_MISSING_MESSAGE = 'This company does not exist.'
 
-export const RETRY_FAILED_ONLY_MESSAGE = 'Only a failed company can be retried.'
-
 const SEED: readonly Company[] = [
   {
     id: 'apple',
