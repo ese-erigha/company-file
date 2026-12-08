@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-import type { Company } from '../company/company'
+import { COMPANY_STATUS, type Company } from '../company/company'
 import { asApiError, type ApiError } from '../services/api/http-client'
 import { createCompany, listCompanies, retryCompany } from '../services/api/companies.service'
 
@@ -9,6 +9,7 @@ export type AdminCompaniesState = {
   error: ApiError | null
   isLoading: boolean
   isSaving: boolean
+  isStartingPending: boolean
   retryingId: string | null
   hasLoaded: boolean
 }
@@ -18,6 +19,7 @@ const IDLE: AdminCompaniesState = {
   error: null,
   isLoading: false,
   isSaving: false,
+  isStartingPending: false,
   retryingId: null,
   hasLoaded: false,
 }
@@ -65,6 +67,33 @@ export function useAdminCompanies() {
     }
   }, [])
 
+  async function startPending(token: string) {
+    const pending = state.companies.filter((company) => company.status === COMPANY_STATUS.PENDING)
+    if (pending.length === 0) return
+    setState((current) => ({ ...current, isStartingPending: true, error: null }))
+    let failure: unknown = null
+    for (const company of pending) {
+      try {
+        await retryCompany(token, company.id)
+      } catch (error) {
+        failure = error
+      }
+    }
+    try {
+      const companies = await listCompanies(token)
+      const nextError = failure === null ? null : asApiError(failure)
+      setState((current) => ({
+        ...current,
+        companies,
+        isStartingPending: false,
+        error: nextError,
+        hasLoaded: true,
+      }))
+    } catch (error) {
+      setState((current) => ({ ...current, isStartingPending: false, error: asApiError(error) }))
+    }
+  }
+
   async function retry(token: string, companyId: string) {
     setState((current) => ({ ...current, retryingId: companyId, error: null }))
     try {
@@ -76,5 +105,5 @@ export function useAdminCompanies() {
     }
   }
 
-  return { state, load, add, retry, refresh }
+  return { state, load, add, retry, startPending, refresh }
 }

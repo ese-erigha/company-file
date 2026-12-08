@@ -9,6 +9,7 @@ export const ADMIN_TEXT = {
   ADD_TITLE: 'Add a company',
   LIST_TITLE: 'Every company',
   START: 'Start',
+  START_PENDING: 'Start pending',
   PROCESSING: 'Processing',
   RETRY: 'Retry',
   EMPTY: 'No company is stored.',

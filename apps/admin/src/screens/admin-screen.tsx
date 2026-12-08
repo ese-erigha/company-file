@@ -48,7 +48,9 @@ export function AdminScreen() {
           <CompanyList
             companies={admin.state.companies}
             retryingId={admin.state.retryingId}
+            isStartingPending={admin.state.isStartingPending}
             onRetry={(companyId) => void admin.retry(token, companyId)}
+            onStartPending={() => void admin.startPending(token)}
           />
         </>
       ) : null}
