@@ -1,7 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm'
 
 import type { CompanyFileDatabase } from '../create-database.ts'
-import { runSqliteTransaction } from '../run-sqlite-transaction.ts'
+import { runD1Batch, runSqliteTransaction } from '../run-sqlite-transaction.ts'
 import { fact, type FactRecord, type NewFactRecord } from '../schema/fact.ts'
 
 const FACT_INSERT_BATCH = 20
@@ -29,12 +29,11 @@ export class FactRepository {
       })
     })
     if (ran) return
-    await this.database.transaction(async (tx) => {
-      await tx.delete(fact).where(eq(fact.companyId, companyId))
-      for (const batch of factBatches(rows)) {
-        await tx.insert(fact).values(batch)
-      }
-    })
+    const statements = [
+      this.database.delete(fact).where(eq(fact.companyId, companyId)),
+      ...factBatches(rows).map((batch) => this.database.insert(fact).values(batch)),
+    ]
+    await runD1Batch(this.database, statements)
   }
 }
 

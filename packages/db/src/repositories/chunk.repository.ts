@@ -4,7 +4,7 @@ import { and, eq } from 'drizzle-orm'
 import { sql } from 'drizzle-orm'
 
 import type { CompanyFileDatabase } from '../create-database.ts'
-import { runSqliteTransaction } from '../run-sqlite-transaction.ts'
+import { runD1Batch, runSqliteTransaction } from '../run-sqlite-transaction.ts'
 import { chunk, type ChunkRecord, type NewChunkRecord } from '../schema/chunk.ts'
 
 export type ChunkSearchInput = {
@@ -46,12 +46,11 @@ export class ChunkRepository {
       }
     })
     if (ran) return
-    await this.database.transaction(async (tx) => {
-      await tx.delete(chunk).where(eq(chunk.companyId, companyId))
-      for (const batch of chunkBatches(rows)) {
-        await tx.insert(chunk).values(batch)
-      }
-    })
+    const statements = [
+      this.database.delete(chunk).where(eq(chunk.companyId, companyId)),
+      ...chunkBatches(rows).map((batch) => this.database.insert(chunk).values(batch)),
+    ]
+    await runD1Batch(this.database, statements)
   }
 
   async searchKeywords(input: ChunkSearchInput): Promise<ChunkRecord[]> {

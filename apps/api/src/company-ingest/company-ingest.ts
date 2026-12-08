@@ -1,7 +1,6 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers'
 import { COMPANY_STATUS } from 'company-file-domain'
 
-import { ingestLock } from '../ingest-lock.ts'
 import { depsFromEnv, type ApiEnv } from '../worker-env.ts'
 import { upsertCompanyVectors } from '../vectors/upsert-company-vectors.ts'
 import { waitForVectors } from '../vectors/wait-for-vectors.ts'
@@ -58,8 +57,6 @@ export class CompanyIngest extends WorkflowEntrypoint<ApiEnv, CompanyIngestParam
         failureReason: message.slice(0, 500),
         updatedAt: Date.now(),
       })
-    } finally {
-      ingestLock.finish()
     }
   }
 }

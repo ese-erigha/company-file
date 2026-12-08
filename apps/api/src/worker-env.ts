@@ -8,7 +8,6 @@ import {
 
 import type { ApiDeps } from './api-deps.ts'
 import { embedderFromKey } from './embed-openrouter.ts'
-import { ingestLock } from './ingest-lock.ts'
 import type { RateLimitDecision } from './question-limit.ts'
 import type { VectorIndex } from './vectors/vector-index.ts'
 
@@ -42,7 +41,6 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
     now: () => Date.now(),
     ingest: {
       async start(companyId: string) {
-        if (!ingestLock.tryStart()) return false
         await env.COMPANY_INGEST.create({ params: { companyId } })
         return true
       },
