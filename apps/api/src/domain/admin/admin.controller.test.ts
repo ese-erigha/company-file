@@ -43,6 +43,7 @@ function appWith(ingest: ReturnType<typeof recordingIngest>) {
     ingest,
     embedder: signalEmbedder,
     vectors: idleVectorIndex,
+    evalToken: '',
     limitQuestions: {
       async consume() {
         return { allowed: true }

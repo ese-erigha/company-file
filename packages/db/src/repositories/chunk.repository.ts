@@ -27,6 +27,14 @@ export class ChunkRepository {
     this.database = database
   }
 
+  async latestFilingDate(companyId: string, form: string): Promise<string | null> {
+    const rows = await this.database
+      .select({ filingDate: chunk.filingDate })
+      .from(chunk)
+      .where(and(eq(chunk.companyId, companyId), eq(chunk.form, form)))
+    return newestDate(rows.map((row) => row.filingDate))
+  }
+
   async listByCompany(companyId: string): Promise<ChunkRecord[]> {
     return this.database.select().from(chunk).where(eq(chunk.companyId, companyId))
   }
@@ -78,6 +86,11 @@ export class ChunkRepository {
     const rows = await (this.database as DatabaseWithAll).all<ChunkRecord>(query)
     return rows
   }
+}
+
+function newestDate(dates: string[]): string | null {
+  if (dates.length === 0) return null
+  return dates.reduce((best, date) => (date > best ? date : best))
 }
 
 function chunkBatches(rows: NewChunkRecord[]): NewChunkRecord[][] {

@@ -21,4 +21,4 @@ testpaths = ["tests"]
 
 [tool.mypy]
 strict = true
-files = ["score_answers.py", "closed_sets.py"]
+files = ["score_answers.py", "preview.py", "closed_sets.py"]

@@ -23,3 +23,19 @@ Version 1 holds 15 US companies that have all three files.
 - The company is private or unknown. Stripe is private. It has no annual filing.
 - The stored files do not contain the answer. The app refuses. It does not invent a number.
 - The JSON value and the PDF text disagree. The app shows both. It does not pick a winner.
+
+## Eval
+
+Run this command from the repo root.
+
+```bash
+API_ORIGIN=https://company-file-staging-api.ese-erigha.workers.dev COMPANY_ID=microsoft pnpm --filter evals eval
+```
+
+The command prints route hits, figure hits, HTML top 5, PDF top 5, median latency, and tokens. It also prints recall, precision, citation accuracy, refusal accuracy, and figure accuracy.
+
+The command stops with an error when any of those five scores falls by more than 0.02 below `apps/evals/baseline.json`.
+
+A question the files do not contain returns "The stored files do not contain the answer."
+
+When the JSON value and the PDF text disagree, the app shows both. It does not pick a winner.

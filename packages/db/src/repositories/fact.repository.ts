@@ -14,6 +14,14 @@ export class FactRepository {
     this.database = database
   }
 
+  async latestFilingDate(companyId: string, form: string): Promise<string | null> {
+    const rows = await this.database
+      .select({ filingDate: fact.filingDate })
+      .from(fact)
+      .where(and(eq(fact.companyId, companyId), eq(fact.form, form)))
+    return newestDate(rows.map((row) => row.filingDate))
+  }
+
   async listByTags(companyId: string, tags: readonly string[]): Promise<FactRecord[]> {
     if (tags.length === 0) return []
     return this.database
@@ -40,6 +48,11 @@ export class FactRepository {
 
 function insertFactBatches(rows: NewFactRecord[], insert: (batch: NewFactRecord[]) => void): void {
   for (const batch of factBatches(rows)) insert(batch)
+}
+
+function newestDate(dates: string[]): string | null {
+  if (dates.length === 0) return null
+  return dates.reduce((best, date) => (date > best ? date : best))
 }
 
 function factBatches(rows: NewFactRecord[]): NewFactRecord[][] {

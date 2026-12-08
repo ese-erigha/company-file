@@ -24,4 +24,5 @@ export type ApiDeps = {
   embedder: Embedder
   vectors: VectorIndex
   limitQuestions: QuestionGate
+  evalToken: string
 }

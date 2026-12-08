@@ -18,3 +18,10 @@ class Form:
     ten_k = "10-K"
     ten_q = "10-Q"
     ars = "ARS"
+
+
+class Figure:
+    revenue = "revenue"
+    cash = "cash"
+    operating_cash_flow = "operatingCashFlow"
+    stock_based_compensation = "stockBasedCompensation"

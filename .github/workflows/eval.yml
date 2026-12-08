@@ -1,0 +1,185 @@
+name: Eval
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - closed
+    paths:
+      - 'apps/api/**'
+      - 'apps/ingest/**'
+      - 'packages/domain/**'
+      - 'packages/db/**'
+      - 'apps/evals/**'
+      - 'infra/migrations/**'
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  changes:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    name: Detect a schema change
+    outputs:
+      migrations: ${{ steps.gate.outputs.migrations }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect a SQL file
+        id: gate
+        run: |
+          files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD)
+          if echo "$files" | grep -qE '^infra/migrations/.*\.sql$'; then
+            echo "migrations=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "migrations=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  schema:
+    needs: [changes]
+    if: github.event.action != 'closed' && needs.changes.outputs.migrations == 'true'
+    runs-on: ubuntu-latest
+    name: Score after the merge
+    steps:
+      - name: Skip the preview
+        run: echo "A SQL change is scored after the merge. The preview reads the staging database."
+
+  score:
+    needs: [changes]
+    if: github.event.action != 'closed' && needs.changes.outputs.migrations != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    name: Score answers
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.12'
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the API and its packages
+        run: pnpm turbo run build --filter=api...
+
+      - name: Require the preview secrets
+        env:
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          missing=""
+          if [ -z "$EVAL_TOKEN" ]; then
+            missing="EVAL_TOKEN"
+          fi
+          if [ -z "$OPENROUTER_API_KEY" ]; then
+            if [ -n "$missing" ]; then
+              missing="$missing OPENROUTER_API_KEY"
+            else
+              missing="OPENROUTER_API_KEY"
+            fi
+          fi
+          if [ -n "$missing" ]; then
+            echo "Set these GitHub Actions secrets: $missing"
+            echo "The preview Worker does not copy secrets from the staging Worker."
+            exit 1
+          fi
+
+      - name: Deploy the pull request API
+        id: preview
+        working-directory: apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          worker_name=$(python3 ../evals/preview.py worker "${{ github.event.pull_request.number }}")
+          if [ "${#worker_name}" -gt 63 ]; then
+            echo "The preview name is longer than 63 characters."
+            exit 1
+          fi
+          python3 ../evals/preview.py prepare "${{ github.event.pull_request.number }}" cloudflare.config.ts
+          jq -n \
+            --arg eval "$EVAL_TOKEN" \
+            --arg openrouter "$OPENROUTER_API_KEY" \
+            '{EVAL_TOKEN:$eval, OPENROUTER_API_KEY:$openrouter}' \
+            > "$RUNNER_TEMP/api-secrets.json"
+          attempt=1
+          while [ "$attempt" -le 3 ]; do
+            if pnpm exec cf deploy --force --message "${{ github.sha }}" --secrets-file "$RUNNER_TEMP/api-secrets.json"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              rm -f "$RUNNER_TEMP/api-secrets.json"
+              exit 1
+            fi
+            sleep 15
+            attempt=$((attempt + 1))
+          done
+          rm -f "$RUNNER_TEMP/api-secrets.json"
+          origin=$(python3 ../evals/preview.py origin "${{ github.event.pull_request.number }}")
+          echo "origin=$origin" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for the preview
+        run: |
+          origin="${{ steps.preview.outputs.origin }}"
+          attempt=1
+          while [ "$attempt" -le 6 ]; do
+            if curl -fsS "${origin}/health"; then
+              exit 0
+            fi
+            sleep 10
+            attempt=$((attempt + 1))
+          done
+          echo "The preview did not answer at ${origin}/health."
+          exit 1
+
+      - name: Score the golden questions
+        working-directory: apps/evals
+        env:
+          API_ORIGIN: ${{ steps.preview.outputs.origin }}
+          COMPANY_ID: microsoft
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          VIRTUAL_ENV: ${{ github.workspace }}/apps/evals/.venv
+        run: uv run python score_answers.py
+
+  delete-preview:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    name: Delete the pull request API
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Delete the preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          worker_name=$(python3 apps/evals/preview.py worker "${{ github.event.pull_request.number }}")
+          if output=$(pnpm --dir apps/api exec cf workers delete "$worker_name" --force 2>&1); then
+            printf '%s\n' "$output"
+            exit 0
+          fi
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -qi "not found"
