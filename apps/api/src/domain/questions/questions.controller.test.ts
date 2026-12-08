@@ -10,7 +10,7 @@ import {
   QUESTION_WINDOW_MS,
   type CompanyStatus,
 } from 'company-file-domain'
-import { ChunkRepository, CompanyRepository, FactRepository } from 'db'
+import { ChunkRepository, CompanyRepository, EntityRepository, FactRepository } from 'db'
 
 import type { ApiDeps } from '../../api-deps.ts'
 import { createApp } from '../../app.ts'
@@ -73,6 +73,7 @@ function readyApp(
     companies,
     facts,
     chunks: new ChunkRepository(database),
+    entities: new EntityRepository(database),
     adminToken: 'test-admin-token',
     webOrigin: 'https://web.example',
     adminOrigin: 'https://admin.example',

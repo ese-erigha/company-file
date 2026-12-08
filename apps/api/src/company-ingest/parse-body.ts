@@ -18,12 +18,19 @@ export type ParseChunk = {
   archiveUrl: string
 }
 
+export type ParseEntity = {
+  chunkIndex: number
+  name: string
+  type: string
+}
+
 export type ParseBody = {
   ok: boolean
   failureReason: string
   cik: string
   facts: ParseFact[]
   chunks: ParseChunk[]
+  entities?: ParseEntity[]
 }
 
 export function emptyParse(failureReason: string): ParseBody {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import { COMPANY_STATUS, FACT_KIND, FILE_TYPE, FORM } from 'company-file-domain'
-import { ChunkRepository, CompanyRepository, FactRepository } from 'db'
+import { ChunkRepository, CompanyRepository, EntityRepository, FactRepository } from 'db'
 
 import { openMemoryDatabase } from '../open-memory.ts'
 import { applyParseResult } from './apply-parse-result.ts'
@@ -42,11 +42,13 @@ describe('apply parse result', () => {
     const companies = new CompanyRepository(database)
     const facts = new FactRepository(database)
     const chunks = new ChunkRepository(database)
+    const entities = new EntityRepository(database)
 
     const firstInput = {
       companies,
       facts,
       chunks,
+      entities,
       companyId: 'apple',
       parsed: READY,
       now: 1,
@@ -55,6 +57,7 @@ describe('apply parse result', () => {
       companies,
       facts,
       chunks,
+      entities,
       companyId: 'apple',
       parsed: READY,
       now: 2,
@@ -93,6 +96,7 @@ describe('apply parse result', () => {
       companies: new CompanyRepository(database),
       facts: new FactRepository(database),
       chunks: new ChunkRepository(database),
+      entities: new EntityRepository(database),
       companyId: 'apple',
       parsed: { ...READY, facts },
       now: 1,
@@ -111,6 +115,7 @@ describe('apply parse result', () => {
       companies,
       facts: new FactRepository(openMemoryDatabase()),
       chunks: new ChunkRepository(openMemoryDatabase()),
+      entities: new EntityRepository(openMemoryDatabase()),
       companyId: 'apple',
       parsed: missingReport,
       now: 1,

@@ -6,6 +6,7 @@ class Route:
     html = "html"
     pdf = "pdf"
     refuse = "refuse"
+    graph = "graph"
 
 
 class FileType:

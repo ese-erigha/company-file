@@ -2,6 +2,9 @@ export const EMBEDDING_MODEL_ID = 'mongodb/voyage-4'
 
 export const ANSWER_MODEL_ID = 'anthropic/claude-haiku-5.5'
 
+/** Local name finder in the ingest container. OpenRouter does not host it. */
+export const ENTITY_MODEL_ID = 'urchade/gliner_large-v2.1'
+
 export const EMBEDDING_DIMENSION = 1024
 
 export const EMBEDDING_INPUT_TYPE = {

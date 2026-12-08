@@ -20,6 +20,13 @@ class Form:
     ars = "ARS"
 
 
+class EntityType:
+    product = "product"
+    segment = "segment"
+    subsidiary = "subsidiary"
+    officer = "officer"
+
+
 class FactKind:
     annual = "annual"
     quarterly = "quarterly"

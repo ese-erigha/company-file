@@ -1,5 +1,5 @@
 import type { Embedder } from 'db'
-import type { ChunkRepository, CompanyRepository, FactRepository } from 'db'
+import type { ChunkRepository, CompanyRepository, EntityRepository, FactRepository } from 'db'
 
 import type { RateLimitDecision } from './question-limit.ts'
 import type { VectorIndex } from './vectors/vector-index.ts'
@@ -16,6 +16,7 @@ export type ApiDeps = {
   companies: CompanyRepository
   facts: FactRepository
   chunks: ChunkRepository
+  entities: EntityRepository
   adminToken: string
   webOrigin: string
   adminOrigin: string

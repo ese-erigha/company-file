@@ -50,3 +50,6 @@
 {"id": "lawsuit", "question": "What lawsuit outcome is guaranteed?", "route": "refuse"}
 {"id": "secret", "question": "What is the company's secret strategy?", "route": "refuse"}
 {"id": "dividend", "question": "Will the dividend rise next quarter?", "route": "refuse"}
+{"id": "link-risk", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph"}
+{"id": "link-risk-paraphrase", "question": "What risk in Item 1A applies to the business in Item 1?", "route": "graph"}
+{"id": "link-glossy", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph"}
