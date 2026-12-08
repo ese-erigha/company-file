@@ -47,6 +47,7 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
     embedder: signalEmbedder,
     vectors: idleVectorIndex,
     evalToken: '',
+    mcpToken: '',
     limitQuestions: {
       consume(_visitor, now) {
         const limitInput = { store, now }

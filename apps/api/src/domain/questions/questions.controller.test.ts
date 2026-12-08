@@ -81,6 +81,7 @@ function readyApp(
     embedder: signalEmbedder,
     vectors: idleVectorIndex,
     evalToken,
+    mcpToken: '',
     limitQuestions: {
       consume(_visitor, at) {
         if (limit === 'closed') {

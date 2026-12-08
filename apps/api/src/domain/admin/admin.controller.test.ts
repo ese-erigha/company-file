@@ -44,6 +44,7 @@ function appWith(ingest: ReturnType<typeof recordingIngest>) {
     embedder: signalEmbedder,
     vectors: idleVectorIndex,
     evalToken: '',
+    mcpToken: '',
     limitQuestions: {
       async consume() {
         return { allowed: true }

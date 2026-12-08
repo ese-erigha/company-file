@@ -25,4 +25,5 @@ export type ApiDeps = {
   vectors: VectorIndex
   limitQuestions: QuestionGate
   evalToken: string
+  mcpToken: string
 }
