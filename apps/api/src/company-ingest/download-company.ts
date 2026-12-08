@@ -28,7 +28,11 @@ export async function downloadCompany(input: {
   }
   try {
     const response = await container.fetch(new Request('http://ingest/parse', init))
-    if (!response.ok) return emptyParse('The ingest container returned an error.')
+    if (!response.ok) {
+      const detail = (await response.text()).slice(0, 200)
+      const reason = detail === '' ? `The ingest container returned ${response.status}.` : `The ingest container returned ${response.status}. ${detail}`
+      return emptyParse(reason)
+    }
     return (await response.json()) as ParseBody
   } finally {
     await container.destroy().catch(() => undefined)
