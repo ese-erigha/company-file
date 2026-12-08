@@ -67,12 +67,14 @@ export function useAdminCompanies() {
     }
   }, [])
 
-  async function startPending(token: string) {
-    const pending = state.companies.filter((company) => company.status === COMPANY_STATUS.PENDING)
-    if (pending.length === 0) return
+  async function startRemaining(token: string) {
+    const remaining = state.companies.filter(
+      (company) => company.status === COMPANY_STATUS.PENDING || company.status === COMPANY_STATUS.FAILED,
+    )
+    if (remaining.length === 0) return
     setState((current) => ({ ...current, isStartingPending: true, error: null }))
     let failure: unknown = null
-    for (const company of pending) {
+    for (const company of remaining) {
       try {
         await retryCompany(token, company.id)
       } catch (error) {
@@ -105,5 +107,5 @@ export function useAdminCompanies() {
     }
   }
 
-  return { state, load, add, retry, startPending, refresh }
+  return { state, load, add, retry, startRemaining, refresh }
 }

@@ -8,6 +8,10 @@ import { applyParseResult } from './apply-parse-result.ts'
 import { downloadCompany } from './download-company.ts'
 import { INGEST_STEP } from './ingest-steps.ts'
 
+const DOWNLOAD_ATTEMPTS = 120
+const DOWNLOAD_RETRY_DELAY = '30 seconds'
+const DOWNLOAD_TIMEOUT = '15 minutes'
+
 const STORE_STATUS = {
   missing: 'missing',
   failed: 'failed',
@@ -26,7 +30,11 @@ export class CompanyIngest extends WorkflowEntrypoint<ApiEnv, CompanyIngestParam
   async run(event: WorkflowEvent<CompanyIngestParams>, step: WorkflowStep): Promise<void> {
     const companyId = event.payload.companyId
     try {
-      const stored = await step.do(INGEST_STEP.downloadAndStore, () => storeCompany(this.env, companyId))
+      const downloadStep = {
+        retries: { limit: DOWNLOAD_ATTEMPTS, delay: DOWNLOAD_RETRY_DELAY, backoff: 'constant' as const },
+        timeout: DOWNLOAD_TIMEOUT,
+      }
+      const stored = await step.do(INGEST_STEP.downloadAndStore, downloadStep, () => storeCompany(this.env, companyId))
       if (stored.status !== STORE_STATUS.stored) return
       const upsertedAt = await step.do(INGEST_STEP.upsertVectors, () => {
         const deps = depsFromEnv(this.env)

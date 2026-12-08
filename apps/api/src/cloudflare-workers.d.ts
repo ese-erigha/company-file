@@ -17,8 +17,18 @@ declare module 'cloudflare:workers' {
     instanceId: string
   }
 
-  export type WorkflowStep = {
+  export type WorkflowStepConfig = {
+    retries?: {
+      limit: number
+      delay: number | string
+      backoff?: 'constant' | 'linear' | 'exponential'
+    }
+    timeout?: number | string
+  }
+
+  export interface WorkflowStep {
     do<T>(name: string, callback: () => Promise<T>): Promise<T>
+    do<T>(name: string, config: WorkflowStepConfig, callback: () => Promise<T>): Promise<T>
   }
 
   export class WorkflowEntrypoint<Env = unknown, Params = unknown> {

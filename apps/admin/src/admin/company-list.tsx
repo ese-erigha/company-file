@@ -13,7 +13,9 @@ type CompanyListProps = {
 }
 
 export function CompanyList({ companies, retryingId, isStartingPending, onRetry, onStartPending }: CompanyListProps) {
-  const pendingCount = companies.filter((company) => company.status === COMPANY_STATUS.PENDING).length
+  const remainingCount = companies.filter(
+    (company) => company.status === COMPANY_STATUS.PENDING || company.status === COMPANY_STATUS.FAILED,
+  ).length
 
   return (
     <section aria-labelledby="company-list-title" className="mt-10">
@@ -25,10 +27,10 @@ export function CompanyList({ companies, retryingId, isStartingPending, onRetry,
           variant={BUTTON_VARIANT.SECONDARY}
           size={BUTTON_SIZE.SM}
           isPending={isStartingPending}
-          disabled={pendingCount === 0}
+          disabled={remainingCount === 0}
           onClick={onStartPending}
         >
-          {ADMIN_TEXT.START_PENDING}
+          {ADMIN_TEXT.START_REMAINING}
         </Button>
       </div>
       {companies.length === 0 ? (

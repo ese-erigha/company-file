@@ -50,7 +50,7 @@ export function AdminScreen() {
             retryingId={admin.state.retryingId}
             isStartingPending={admin.state.isStartingPending}
             onRetry={(companyId) => void admin.retry(token, companyId)}
-            onStartPending={() => void admin.startPending(token)}
+            onStartPending={() => void admin.startRemaining(token)}
           />
         </>
       ) : null}
