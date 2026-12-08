@@ -66,9 +66,8 @@ describe('admin companies', () => {
     const first = await postCompany(app, 'New Filing Inc.', 'New Filing')
     const second = await postCompany(app, 'Other Filing Inc.', 'Other Filing')
     const created = (await first.json()) as { status: string; commonName: string }
-    const listed = await app.request('http://localhost/api/v1/admin/companies', {
-      headers: { Authorization: `Bearer ${TOKEN}` },
-    })
+    const listInit = { headers: { Authorization: `Bearer ${TOKEN}` } }
+    const listed = await app.request('http://localhost/api/v1/admin/companies', listInit)
     const list = (await listed.json()) as { companies: { status: string }[] }
 
     assert.equal(first.status, 201)
@@ -84,29 +83,29 @@ describe('admin companies', () => {
     const app = appWith(ingest)
     await postCompany(app, 'New Filing Inc.', 'New Filing')
     ingest.finish()
-    const retry = await app.request('http://localhost/api/v1/admin/companies/new-filing/retries', {
+    const body = '{}'
+    const init = {
       method: 'POST',
       headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
-      body: '{}',
-    })
-    const body = (await retry.json()) as { status: string }
-    const blocked = await app.request('http://localhost/api/v1/admin/companies/new-filing/retries', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
-      body: '{}',
-    })
+      body,
+    }
+    const retry = await app.request('http://localhost/api/v1/admin/companies/new-filing/retries', init)
+    const retryBody = (await retry.json()) as { status: string }
+    const blocked = await app.request('http://localhost/api/v1/admin/companies/new-filing/retries', init)
 
     assert.equal(retry.status, 200)
-    assert.equal(body.status, COMPANY_STATUS.pending)
+    assert.equal(retryBody.status, COMPANY_STATUS.pending)
     assert.equal(blocked.status, 200)
     assert.deepEqual(ingest.starts, ['new-filing', 'new-filing'])
   })
 })
 
 function postCompany(app: ReturnType<typeof createApp>, legalName: string, commonName: string) {
-  return app.request('http://localhost/api/v1/admin/companies', {
+  const body = JSON.stringify({ legalName, commonName })
+  const init = {
     method: 'POST',
     headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ legalName, commonName }),
-  })
+    body,
+  }
+  return app.request('http://localhost/api/v1/admin/companies', init)
 }

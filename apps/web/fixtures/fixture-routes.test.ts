@@ -32,14 +32,14 @@ function get(path: string): Promise<Response> {
 }
 
 function ask(companyId: string, question: string): Promise<Response> {
-  return answerRequest(
-    store(),
-    new Request(`http://fixture/companies/${companyId}/questions`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question }),
-    }),
-  )
+  const body = JSON.stringify({ question })
+  const init = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body,
+  }
+  const request = new Request(`http://fixture/companies/${companyId}/questions`, init)
+  return answerRequest(store(), request)
 }
 
 describe('fixture routes', () => {

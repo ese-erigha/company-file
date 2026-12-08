@@ -98,9 +98,11 @@ function readyApp(status: CompanyStatus = COMPANY_STATUS.ready, now: () => numbe
 }
 
 async function ask(app: ReturnType<typeof createApp>, question: string): Promise<Response> {
-  return app.request('http://localhost/api/v1/companies/apple-live/questions', {
+  const body = JSON.stringify({ question })
+  const init = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': 'visitor-a' },
-    body: JSON.stringify({ question }),
-  })
+    body,
+  }
+  return app.request('http://localhost/api/v1/companies/apple-live/questions', init)
 }

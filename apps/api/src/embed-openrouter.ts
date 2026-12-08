@@ -11,18 +11,20 @@ export async function embedWithOpenRouter(input: {
   apiKey: string
   fetchImpl: typeof fetch
 }): Promise<number[]> {
-  const response = await input.fetchImpl('https://openrouter.ai/api/v1/embeddings', {
+  const payload = JSON.stringify({
+    model: EMBEDDING_MODEL_ID,
+    input: input.text,
+    input_type: input.inputType,
+  })
+  const init = {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${input.apiKey}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      model: EMBEDDING_MODEL_ID,
-      input: input.text,
-      input_type: input.inputType,
-    }),
-  })
+    body: payload,
+  }
+  const response = await input.fetchImpl('https://openrouter.ai/api/v1/embeddings', init)
   if (!response.ok) throw new Error('The embedding request failed.')
   const body = (await response.json()) as EmbeddingResponse
   const vector = body.data?.[0]?.embedding

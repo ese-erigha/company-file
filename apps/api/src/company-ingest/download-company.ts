@@ -15,19 +15,19 @@ export async function downloadCompany(input: {
 }): Promise<ParseBody> {
   if (input.email.trim() === '') return emptyParse('SEC_CONTACT_EMAIL is required.')
   const container = containerFor(input.namespace, input.company.id)
+  const body = JSON.stringify({
+    companyId: input.company.id,
+    legalName: input.company.legalName,
+    commonName: input.company.commonName,
+    email: input.email,
+  })
+  const init = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body,
+  }
   try {
-    const response = await container.fetch(
-      new Request('http://ingest/parse', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          companyId: input.company.id,
-          legalName: input.company.legalName,
-          commonName: input.company.commonName,
-          email: input.email,
-        }),
-      }),
-    )
+    const response = await container.fetch(new Request('http://ingest/parse', init))
     if (!response.ok) return emptyParse('The ingest container returned an error.')
     return (await response.json()) as ParseBody
   } finally {

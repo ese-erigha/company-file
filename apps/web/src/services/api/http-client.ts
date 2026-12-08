@@ -41,7 +41,8 @@ export class HttpClient {
   }
 
   async post<T>(path: string, body: unknown): Promise<T> {
-    const init: RequestInit = { method: HTTP_METHOD.POST, headers: JSON_HEADERS, body: JSON.stringify(body) }
+    const payload = JSON.stringify(body)
+    const init: RequestInit = { method: HTTP_METHOD.POST, headers: JSON_HEADERS, body: payload }
     const response = await this.request(path, init)
     return (await response.json()) as T
   }

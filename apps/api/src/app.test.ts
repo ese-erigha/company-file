@@ -71,9 +71,12 @@ describe('api app', () => {
 
   it('when the request comes from the web or admin origin, then CORS allows it, and a third origin gets none', async () => {
     const app = createApp(buildDeps())
-    const web = await app.request('http://localhost/health', { headers: { Origin: WEB_ORIGIN } })
-    const admin = await app.request('http://localhost/health', { headers: { Origin: ADMIN_ORIGIN } })
-    const other = await app.request('http://localhost/health', { headers: { Origin: 'https://other.example' } })
+    const webInit = { headers: { Origin: WEB_ORIGIN } }
+    const adminInit = { headers: { Origin: ADMIN_ORIGIN } }
+    const otherInit = { headers: { Origin: 'https://other.example' } }
+    const web = await app.request('http://localhost/health', webInit)
+    const admin = await app.request('http://localhost/health', adminInit)
+    const other = await app.request('http://localhost/health', otherInit)
     assert.equal(web.headers.get('access-control-allow-origin'), WEB_ORIGIN)
     assert.equal(admin.headers.get('access-control-allow-origin'), ADMIN_ORIGIN)
     assert.equal(other.headers.get('access-control-allow-origin'), null)

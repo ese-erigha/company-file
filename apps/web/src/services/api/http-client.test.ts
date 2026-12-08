@@ -6,7 +6,9 @@ import { ApiError, HttpClient, NETWORK_ERROR_CODE } from './http-client'
 const ORIGIN = 'https://api.example'
 
 function jsonResponse(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+  const payload = JSON.stringify(body)
+  const init = { status, headers: { 'content-type': 'application/json' } }
+  return new Response(payload, init)
 }
 
 describe('http client', () => {

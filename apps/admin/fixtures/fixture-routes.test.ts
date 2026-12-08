@@ -12,7 +12,9 @@ type ErrorBody = { error: { code: string; message: string } }
 function request(path: string, token: string | null, init?: RequestInit): Promise<Response> {
   const headers = new Headers(init?.headers)
   if (token !== null) headers.set('authorization', `Bearer ${token}`)
-  return answerRequest(new FixtureStore(), new Request(`http://fixture${path}`, { ...init, headers }))
+  const requestInit = { ...init, headers }
+  const fixtureRequest = new Request(`http://fixture${path}`, requestInit)
+  return answerRequest(new FixtureStore(), fixtureRequest)
 }
 
 describe('admin fixture routes', () => {
@@ -47,38 +49,34 @@ describe('admin fixture routes', () => {
 
   it('when a company is added, then the response is 201 and the row is pending', async () => {
     const store = new FixtureStore()
-    const response = await answerRequest(
-      store,
-      new Request('http://fixture/admin/companies', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${FIXTURE_ADMIN_TOKEN}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ legalName: 'New Filing Inc.', commonName: 'New Filing' }),
-      }),
-    )
+    const payload = JSON.stringify({ legalName: 'New Filing Inc.', commonName: 'New Filing' })
+    const init = {
+      method: 'POST',
+      headers: { authorization: `Bearer ${FIXTURE_ADMIN_TOKEN}`, 'content-type': 'application/json' },
+      body: payload,
+    }
+    const createRequest = new Request('http://fixture/admin/companies', init)
+    const response = await answerRequest(store, createRequest)
 
     const created = (await response.json()) as Company
     assert.equal(response.status, 201)
     assert.equal(created.status, COMPANY_STATUS.PENDING)
     assert.equal(created.failureReason, null)
-    const listed = await answerRequest(
-      store,
-      new Request('http://fixture/admin/companies', {
-        headers: { authorization: `Bearer ${FIXTURE_ADMIN_TOKEN}` },
-      }),
-    )
+    const listInit = { headers: { authorization: `Bearer ${FIXTURE_ADMIN_TOKEN}` } }
+    const listRequest = new Request('http://fixture/admin/companies', listInit)
+    const listed = await answerRequest(store, listRequest)
     const body = (await listed.json()) as CompaniesBody
     assert.equal(body.companies[0]?.id, created.id)
   })
 
   it('when a failed company is retried, then the row is pending', async () => {
     const store = new FixtureStore()
-    const response = await answerRequest(
-      store,
-      new Request('http://fixture/admin/companies/missing-filing/retries', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${FIXTURE_ADMIN_TOKEN}` },
-      }),
-    )
+    const init = {
+      method: 'POST',
+      headers: { authorization: `Bearer ${FIXTURE_ADMIN_TOKEN}` },
+    }
+    const retryRequest = new Request('http://fixture/admin/companies/missing-filing/retries', init)
+    const response = await answerRequest(store, retryRequest)
 
     const company = (await response.json()) as Company
     assert.equal(response.status, 200)

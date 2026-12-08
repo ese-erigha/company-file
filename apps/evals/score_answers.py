@@ -95,12 +95,9 @@ def ask_api(
 
 def post_question(origin: str, company_id: str, question: str) -> tuple[str, list[dict[str, str]]]:
     url = f"{origin}/api/v1/companies/{company_id}/questions"
-    request = urllib.request.Request(
-        url,
-        data=json.dumps({"question": question}).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    body = json.dumps({"question": question}).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             body = json.loads(response.read().decode("utf-8"))

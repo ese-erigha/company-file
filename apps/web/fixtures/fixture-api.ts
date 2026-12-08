@@ -40,10 +40,15 @@ async function toFetchRequest(request: IncomingMessage): Promise<Request> {
     if (typeof value === 'string') headers.set(key, value)
     if (Array.isArray(value)) headers.set(key, value.join(', '))
   }
-  if (method === 'GET' || method === 'HEAD') return new Request(url, { method, headers })
+  if (method === 'GET' || method === 'HEAD') {
+    const init = { method, headers }
+    return new Request(url, init)
+  }
   const parts: Buffer[] = []
   for await (const part of request) parts.push(part as Buffer)
-  return new Request(url, { method, headers, body: Buffer.concat(parts) })
+  const body = Buffer.concat(parts)
+  const init = { method, headers, body }
+  return new Request(url, init)
 }
 
 async function writeNodeResponse(response: ServerResponse, fixtureResponse: Response): Promise<void> {
