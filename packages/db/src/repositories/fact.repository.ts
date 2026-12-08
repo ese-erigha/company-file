@@ -1,10 +1,11 @@
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, getTableColumns, inArray } from 'drizzle-orm'
 
 import type { CompanyFileDatabase } from '../create-database.ts'
 import { runD1Batch, runSqliteTransaction } from '../run-sqlite-transaction.ts'
 import { fact, type FactRecord, type NewFactRecord } from '../schema/fact.ts'
 
-const FACT_INSERT_BATCH = 20
+const D1_MAX_BOUND_PARAMETERS = 100
+export const FACT_INSERT_BATCH = Math.floor(D1_MAX_BOUND_PARAMETERS / Object.keys(getTableColumns(fact)).length)
 
 export class FactRepository {
   private readonly database: CompanyFileDatabase
