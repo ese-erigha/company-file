@@ -38,6 +38,23 @@ describe('company repository', () => {
     assert.equal(matches[0]?.status, COMPANY_STATUS.pending)
   })
 
+  it('when the query is part of a common name, then that company matches', async () => {
+    const companies = new CompanyRepository(openMemoryDatabase())
+
+    const matches = await companies.findByName('mic')
+
+    assert.equal(matches.length, 1)
+    assert.equal(matches[0]?.commonName, 'Microsoft')
+  })
+
+  it('when the query matches no name, then the result is empty', async () => {
+    const companies = new CompanyRepository(openMemoryDatabase())
+
+    const matches = await companies.findByName('stripe')
+
+    assert.deepEqual(matches, [])
+  })
+
   it('when a pending company is marked ready, then the ready list includes it', async () => {
     const companies = new CompanyRepository(openMemoryDatabase())
 

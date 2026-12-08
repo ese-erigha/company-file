@@ -31,11 +31,11 @@ export class CompanyRepository {
   }
 
   async findByName(name: string): Promise<CompanyRecord[]> {
-    const needle = name.trim().toLowerCase()
-    return this.database
-      .select()
-      .from(company)
-      .where(or(sql`lower(${company.legalName}) = ${needle}`, sql`lower(${company.commonName}) = ${needle}`))
+    const pattern = namePattern(name)
+    if (pattern === null) return []
+    const legalName = sql`lower(${company.legalName}) LIKE ${pattern} ESCAPE '\\'`
+    const commonName = sql`lower(${company.commonName}) LIKE ${pattern} ESCAPE '\\'`
+    return this.database.select().from(company).where(or(legalName, commonName))
   }
 
   async listReady(): Promise<CompanyRecord[]> {
@@ -72,6 +72,13 @@ export class CompanyRepository {
       .where(eq(company.id, input.id))
     return this.get(input.id)
   }
+}
+
+function namePattern(name: string): string | null {
+  const needle = name.trim().toLowerCase()
+  if (needle === '') return null
+  const escaped = needle.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_')
+  return `%${escaped}%`
 }
 
 function statusValues(input: SetCompanyStatusInput): {

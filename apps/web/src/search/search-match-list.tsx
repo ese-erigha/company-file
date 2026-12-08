@@ -5,16 +5,17 @@ import { SEARCH_TEXT } from './search.constants'
 
 type SearchMatchListProps = { companies: Company[] }
 
-/** The choice that stays on the home screen when a search matches more than one company. */
+/** The companies that match the text in the search box. */
 export function SearchMatchList({ companies }: SearchMatchListProps) {
-  if (companies.length < 2) return null
+  if (companies.length === 0) return null
+  const title = companies.length === 1 ? SEARCH_TEXT.MATCH_ONE_TITLE : SEARCH_TEXT.MATCH_TITLE
 
   return (
     <section aria-labelledby="match-title" className="mt-8">
       <h2 id="match-title" className="px-1 text-[13px] font-semibold tracking-wide text-mute uppercase">
-        {SEARCH_TEXT.MATCH_TITLE}
+        {title}
       </h2>
-      <p className="mt-2 px-1 text-sm text-mute">{SEARCH_TEXT.MATCH_HINT}</p>
+      {companies.length > 1 ? <p className="mt-2 px-1 text-sm text-mute">{SEARCH_TEXT.MATCH_HINT}</p> : null}
       <ul className="mt-3 grid gap-3">
         {companies.map((company) => (
           <li key={company.id}>

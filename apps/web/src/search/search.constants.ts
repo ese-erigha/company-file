@@ -9,6 +9,7 @@ export const SEARCH_TEXT = {
   READY_TITLE: 'Ready companies',
   READY_EMPTY: 'No company is ready.',
   READY_FAILED: 'The company list could not load.',
+  MATCH_ONE_TITLE: 'Matching company',
   MATCH_TITLE: 'Choose a company',
   MATCH_HINT: 'More than one company matches. Pick one.',
 } as const
