@@ -36,12 +36,14 @@ def download_and_parse(
 
 
 def download_with_client(company_id: str, payload: dict[str, object], sec: SecClient) -> ParseBody:
-    tickers = json.loads(sec.get(TICKER_URL))
-    if not isinstance(tickers, dict):
-        return failed(company_id, "The SEC company list is not a JSON object.")
-    cik = cik_for_names(
-        tickers, text_field(payload, "legalName"), text_field(payload, "commonName")
-    )
+    cik = pad_cik(text_field(payload, "cik"))
+    if cik is None:
+        tickers = json.loads(sec.get(TICKER_URL))
+        if not isinstance(tickers, dict):
+            return failed(company_id, "The SEC company list is not a JSON object.")
+        cik = cik_for_names(
+            tickers, text_field(payload, "legalName"), text_field(payload, "commonName")
+        )
     if cik is None:
         return failed(company_id, "The SEC company list has no match for this name.")
     submissions = json.loads(sec.get(SUBMISSIONS_URL.format(cik=cik)))

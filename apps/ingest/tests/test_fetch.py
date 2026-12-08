@@ -44,6 +44,41 @@ def test_when_the_name_is_unknown_then_there_is_no_cik() -> None:
     assert cik_for_names(TICKERS, "Stripe", "Stripe") is None
 
 
+def test_when_the_payload_has_a_cik_then_the_ticker_list_is_not_read() -> None:
+    seen: list[str] = []
+
+    def transport(url: str) -> str | bytes:
+        seen.append(url)
+        if url.endswith("CIK0000034088.json"):
+            recent = {
+                "form": ["10-K", "10-Q", "ARS"],
+                "accessionNumber": ["0001-26-000001", "0001-26-000002", "0001-26-000003"],
+                "primaryDocument": ["k.htm", "q.htm", "ars.pdf"],
+                "filingDate": ["2026-02-18", "2026-08-03", "2026-04-08"],
+            }
+            return json.dumps({"filings": {"recent": recent}})
+        if "companyfacts" in url:
+            return json.dumps({"facts": {}})
+        if url.endswith("ars.pdf"):
+            return pdf_bytes()
+        if url.endswith(".htm"):
+            return "<p>Item 1A. Risk Factors</p><p>Supply risk.</p>"
+        raise AssertionError(url)
+
+    client = SecClient("ada@example.com", transport, sleep=lambda _seconds: None, now=lambda: 1.0)
+    request_payload = {
+        "companyId": "exxon-mobil",
+        "legalName": "ExxonMobil Holdings Corp",
+        "commonName": "Exxon Mobil",
+        "cik": "0000034088",
+    }
+    body = download_and_parse(request_payload, "ada@example.com", client)
+
+    assert "company_tickers.json" not in "".join(seen)
+    assert body["ok"] is True
+    assert body["cik"] == "0000034088"
+
+
 def test_when_filings_exist_then_the_newest_form_is_chosen() -> None:
     recent = {
         "form": ["10-K", "10-Q", "10-K"],

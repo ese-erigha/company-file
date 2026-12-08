@@ -20,6 +20,7 @@ export async function downloadCompany(input: {
     companyId: input.company.id,
     legalName: input.company.legalName,
     commonName: input.company.commonName,
+    cik: input.company.cik,
     email: input.email,
   }
   const body = JSON.stringify(payload)
