@@ -61,14 +61,27 @@ export class CompanyRepository {
   }
 
   async setCik(id: string, cik: string, updatedAt: number): Promise<void> {
-    await this.database.update(company).set({ cik, updatedAt }).where(eq(company.id, id))
+    const values = { cik, updatedAt }
+    await this.database.update(company).set(values).where(eq(company.id, id))
   }
 
   async setStatus(input: SetCompanyStatusInput): Promise<CompanyRecord | undefined> {
     await this.database
       .update(company)
-      .set({ status: input.status, failureReason: input.failureReason, updatedAt: input.updatedAt })
+      .set(statusValues(input))
       .where(eq(company.id, input.id))
     return this.get(input.id)
+  }
+}
+
+function statusValues(input: SetCompanyStatusInput): {
+  status: CompanyStatus
+  failureReason: string
+  updatedAt: number
+} {
+  return {
+    status: input.status,
+    failureReason: input.failureReason,
+    updatedAt: input.updatedAt,
   }
 }

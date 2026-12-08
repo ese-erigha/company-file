@@ -37,10 +37,10 @@ class HealthHandler(BaseHTTPRequestHandler):
         try:
             payload = json.loads(raw.decode("utf-8"))
         except json.JSONDecodeError:
-            self._json(400, {"ok": False, "failureReason": "The request body is not JSON."})
+            self._json(400, invalid_json_body())
             return
         if not isinstance(payload, dict):
-            self._json(400, {"ok": False, "failureReason": "The request body is not JSON."})
+            self._json(400, invalid_json_body())
             return
         self._json(200, HealthHandler.parser(payload))
 
@@ -58,6 +58,10 @@ class HealthHandler(BaseHTTPRequestHandler):
         self.end_headers()
         if body:
             self.wfile.write(body)
+
+
+def invalid_json_body() -> dict[str, object]:
+    return {"ok": False, "failureReason": "The request body is not JSON."}
 
 
 def main() -> None:

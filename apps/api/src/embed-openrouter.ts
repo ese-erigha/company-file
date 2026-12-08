@@ -11,11 +11,12 @@ export async function embedWithOpenRouter(input: {
   apiKey: string
   fetchImpl: typeof fetch
 }): Promise<number[]> {
-  const payload = JSON.stringify({
+  const embeddingRequest = {
     model: EMBEDDING_MODEL_ID,
     input: input.text,
     input_type: input.inputType,
-  })
+  }
+  const payload = JSON.stringify(embeddingRequest)
   const init = {
     method: 'POST',
     headers: {
@@ -35,6 +36,7 @@ export async function embedWithOpenRouter(input: {
 export function embedderFromKey(apiKey: string | undefined, fetchImpl: typeof fetch): Embedder {
   return async (text, inputType) => {
     if (apiKey === undefined || apiKey.trim() === '') throw new Error('OPENROUTER_API_KEY is required.')
-    return embedWithOpenRouter({ text, inputType, apiKey, fetchImpl })
+    const embeddingInput = { text, inputType, apiKey, fetchImpl }
+    return embedWithOpenRouter(embeddingInput)
   }
 }

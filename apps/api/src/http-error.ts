@@ -19,7 +19,9 @@ export class RequestError extends Error {
 export function handleErrors(c: Context, error: unknown): Response {
   if (error instanceof RequestError) {
     if (error.retryAfterSeconds !== undefined) c.header('Retry-After', String(error.retryAfterSeconds))
-    return c.json({ error: { code: error.code, message: error.message } }, error.status)
+    const errorBody = { error: { code: error.code, message: error.message } }
+    return c.json(errorBody, error.status)
   }
-  return c.json({ error: { code: ERROR_CODE.internal, message: 'Something went wrong.' } }, 500)
+  const errorBody = { error: { code: ERROR_CODE.internal, message: 'Something went wrong.' } }
+  return c.json(errorBody, 500)
 }

@@ -1,6 +1,8 @@
 import { cloudflare } from '@cloudflare/vite-plugin'
 import { defineConfig } from 'vite'
 
-export default defineConfig({
+const config = {
   plugins: [cloudflare()],
-})
+}
+
+export default defineConfig(config)

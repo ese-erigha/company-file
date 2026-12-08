@@ -24,9 +24,11 @@ export function useCompany(companyId: string | undefined): CompanyState {
     async function load() {
       try {
         const company = await readCompany(id)
-        if (isCurrent) setState({ company, isLoading: false, error: null })
+        const loadedState = { company, isLoading: false, error: null }
+        if (isCurrent) setState(loadedState)
       } catch (failure) {
-        if (isCurrent) setState({ company: null, isLoading: false, error: asApiError(failure) })
+        const failedState = { company: null, isLoading: false, error: asApiError(failure) }
+        if (isCurrent) setState(failedState)
       }
     }
 

@@ -11,12 +11,15 @@ describe('question limit', () => {
     const start = 1_700_000_000_000
     let latestAllowed = false
     for (let count = 0; count < QUESTION_HOURLY_LIMIT; count += 1) {
-      const decision = await consumeQuestionLimit({ store, now: start })
+      const allowedInput = { store, now: start }
+      const decision = await consumeQuestionLimit(allowedInput)
       latestAllowed = decision.allowed
     }
 
-    const blocked = await consumeQuestionLimit({ store, now: start })
-    const nextHour = await consumeQuestionLimit({ store, now: start + QUESTION_WINDOW_MS })
+    const blockedInput = { store, now: start }
+    const nextHourInput = { store, now: start + QUESTION_WINDOW_MS }
+    const blocked = await consumeQuestionLimit(blockedInput)
+    const nextHour = await consumeQuestionLimit(nextHourInput)
 
     assert.equal(latestAllowed, true)
     assert.equal(blocked.allowed, false)

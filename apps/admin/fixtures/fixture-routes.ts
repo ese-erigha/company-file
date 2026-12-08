@@ -17,7 +17,10 @@ export async function answerRequest(store: FixtureStore, request: Request): Prom
 async function route(store: FixtureStore, request: Request): Promise<Response> {
   const url = new URL(request.url)
   const { pathname } = url
-  if (request.method === 'GET' && pathname === COMPANIES_PATH) return jsonResponse(200, { companies: store.list() })
+  if (request.method === 'GET' && pathname === COMPANIES_PATH) {
+    const body = { companies: store.list() }
+    return jsonResponse(200, body)
+  }
   if (request.method === 'POST' && pathname === COMPANIES_PATH) return create(store, request)
   if (request.method === 'POST') {
     const companyId = readRetryId(pathname)

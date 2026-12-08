@@ -49,11 +49,12 @@ describe('chunk repository', () => {
     ])
     await chunks.replaceForCompany('meta', [chunkRow('meta-html', 'meta', FILE_TYPE.html, 'Supply risk at Meta.')])
 
-    const rows = await chunks.searchKeywords({
+    const keywordInput = {
       companyId: 'apple',
       fileType: FILE_TYPE.html,
       query: 'supply risk',
-    })
+    }
+    const rows = await chunks.searchKeywords(keywordInput)
 
     assert.deepEqual(
       rows.map((row) => row.id),

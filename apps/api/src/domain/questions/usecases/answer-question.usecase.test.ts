@@ -51,13 +51,14 @@ describe('answer question', () => {
     await facts.replaceForCompany('apple', [revenue('2023-09-30', '383285000000'), revenue('2024-09-28', '391035000000')])
     const search = searchOf([])
 
-    const body = await answerQuestion({
+    const questionInput = {
       company,
       question: 'How much did they take in last year?',
       facts,
       search,
       embedder: signalEmbedder,
-    })
+    }
+    const body = await answerQuestion(questionInput)
 
     assert.equal(body.route, ROUTE.figure)
     assert.equal(search.calls.length, 0)
@@ -80,13 +81,14 @@ describe('answer question', () => {
     }
     const search = searchOf([chunk])
 
-    const body = await answerQuestion({
+    const questionInput = {
       company,
       question,
       facts: new FactRepository(openMemoryDatabase()),
       search,
       embedder: signalEmbedder,
-    })
+    }
+    const body = await answerQuestion(questionInput)
 
     assert.equal(question.includes('Item 1A'), false)
     assert.equal(body.route, ROUTE.html)
@@ -97,13 +99,14 @@ describe('answer question', () => {
 
   it('when the passage search is empty, then the answer is the refuse sentence and has no number', async () => {
     const search = searchOf([])
-    const body = await answerQuestion({
+    const questionInput = {
       company,
       question: 'What risks does the company face?',
       facts: new FactRepository(openMemoryDatabase()),
       search,
       embedder: signalEmbedder,
-    })
+    }
+    const body = await answerQuestion(questionInput)
 
     assert.equal(body.route, ROUTE.refuse)
     assert.equal(body.answer, STOP_SENTENCE.refuse)
@@ -116,13 +119,14 @@ describe('answer question', () => {
     await facts.replaceForCompany('apple', [revenue('2024-09-28', '391035000000')])
     const search = searchOf([])
 
-    const body = await answerQuestion({
+    const questionInput = {
       company,
       question: 'What was revenue in 1999?',
       facts,
       search,
       embedder: signalEmbedder,
-    })
+    }
+    const body = await answerQuestion(questionInput)
 
     assert.equal(search.calls.length, 0)
     assert.equal(body.route, ROUTE.refuse)

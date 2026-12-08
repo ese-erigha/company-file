@@ -68,48 +68,47 @@ def test_when_an_archive_url_is_built_then_the_cik_and_accession_have_no_padding
 
 
 def test_when_the_email_is_blank_then_the_download_fails_before_the_network() -> None:
-    body = download_and_parse({"companyId": "apple", "legalName": "Apple Inc."}, "  ")
+    request_payload: dict[str, object] = {"companyId": "apple", "legalName": "Apple Inc."}
+    body = download_and_parse(request_payload, "  ")
 
     assert body["ok"] is False
     assert body["failureReason"] == "SEC_CONTACT_EMAIL is required."
 
 
 def test_when_the_sec_files_are_present_then_the_parse_body_is_ready() -> None:
-    pages = {
-        "https://www.sec.gov/files/company_tickers.json": json.dumps(TICKERS),
-        "https://data.sec.gov/submissions/CIK0000320193.json": json.dumps(
-            {
-                "filings": {
-                    "recent": {
-                        "form": ["10-K", "10-Q", "ARS"],
-                        "accessionNumber": ["0001-25-000001", "0001-25-000002", "0001-25-000003"],
-                        "primaryDocument": ["k.htm", "q.htm", "ars.pdf"],
-                        "filingDate": ["2025-11-01", "2025-08-01", "2025-11-01"],
-                    }
-                }
+    submissions = {
+        "filings": {
+            "recent": {
+                "form": ["10-K", "10-Q", "ARS"],
+                "accessionNumber": ["0001-25-000001", "0001-25-000002", "0001-25-000003"],
+                "primaryDocument": ["k.htm", "q.htm", "ars.pdf"],
+                "filingDate": ["2025-11-01", "2025-08-01", "2025-11-01"],
             }
-        ),
-        "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json": json.dumps(
-            {
-                "facts": {
-                    "us-gaap": {
-                        "Revenues": {
-                            "units": {
-                                "USD": [
-                                    {
-                                        "end": "2025-09-27",
-                                        "val": 100,
-                                        "form": "10-K",
-                                        "filed": "2025-11-01",
-                                        "fp": "FY",
-                                    }
-                                ]
+        }
+    }
+    company_facts = {
+        "facts": {
+            "us-gaap": {
+                "Revenues": {
+                    "units": {
+                        "USD": [
+                            {
+                                "end": "2025-09-27",
+                                "val": 100,
+                                "form": "10-K",
+                                "filed": "2025-11-01",
+                                "fp": "FY",
                             }
-                        }
+                        ]
                     }
                 }
             }
-        ),
+        }
+    }
+    pages: dict[str, str | bytes] = {
+        "https://www.sec.gov/files/company_tickers.json": json.dumps(TICKERS),
+        "https://data.sec.gov/submissions/CIK0000320193.json": json.dumps(submissions),
+        "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json": json.dumps(company_facts),
         "https://www.sec.gov/Archives/edgar/data/320193/000125000001/k.htm": (
             "<p>Item 1. Business</p><p>Devices.</p>"
             "<p>Item 1A. Risk Factors</p><p>Supply risk.</p>"
@@ -127,11 +126,12 @@ def test_when_the_sec_files_are_present_then_the_parse_body_is_ready() -> None:
         return pages[url]
 
     client = SecClient("ada@example.com", transport, sleep=lambda _seconds: None, now=lambda: 1.0)
-    body = download_and_parse(
-        {"companyId": "apple", "legalName": "Apple Inc.", "commonName": "Apple"},
-        "ada@example.com",
-        client,
-    )
+    request_payload: dict[str, object] = {
+        "companyId": "apple",
+        "legalName": "Apple Inc.",
+        "commonName": "Apple",
+    }
+    body = download_and_parse(request_payload, "ada@example.com", client)
 
     assert body["ok"] is True
     assert body["cik"] == "0000320193"
@@ -154,7 +154,8 @@ def test_when_parse_is_posted_then_the_handler_returns_the_parser_body() -> None
     thread.start()
     port = server.server_address[1]
     try:
-        request_body = json.dumps({"companyId": "apple", "legalName": "Apple Inc."}).encode("utf-8")
+        request_payload = {"companyId": "apple", "legalName": "Apple Inc."}
+        request_body = json.dumps(request_payload).encode("utf-8")
         with urlopen(f"http://127.0.0.1:{port}/parse", data=request_body) as response:
             body = json.loads(response.read().decode("utf-8"))
             status = response.status

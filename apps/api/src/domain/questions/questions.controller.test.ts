@@ -70,15 +70,18 @@ function readyApp(status: CompanyStatus = COMPANY_STATUS.ready, now: () => numbe
     vectors: idleVectorIndex,
     limitQuestions: {
       consume(_visitor, at) {
-        return consumeQuestionLimit({ store, now: at })
+        const limitInput = { store, now: at }
+        return consumeQuestionLimit(limitInput)
       },
     },
   }
   return {
     app: createApp(deps),
     prepare: async () => {
-      await companies.insertPending({ id: 'apple-live', legalName: 'Apple Inc.', commonName: 'Apple Live', updatedAt: 1 })
-      await companies.setStatus({ id: 'apple-live', status, failureReason: '', updatedAt: 2 })
+      const pendingCompany = { id: 'apple-live', legalName: 'Apple Inc.', commonName: 'Apple Live', updatedAt: 1 }
+      await companies.insertPending(pendingCompany)
+      const companyStatus = { id: 'apple-live', status, failureReason: '', updatedAt: 2 }
+      await companies.setStatus(companyStatus)
       await facts.replaceForCompany('apple-live', [
         {
           id: 'revenue-2024',
@@ -98,7 +101,8 @@ function readyApp(status: CompanyStatus = COMPANY_STATUS.ready, now: () => numbe
 }
 
 async function ask(app: ReturnType<typeof createApp>, question: string): Promise<Response> {
-  const body = JSON.stringify({ question })
+  const payload = { question }
+  const body = JSON.stringify(payload)
   const init = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': 'visitor-a' },

@@ -4,10 +4,13 @@ type SqliteClient = {
   transaction?: (work: () => void) => () => void
 }
 
+type BatchRunner = {
+  batch(statements: readonly unknown[]): Promise<unknown>
+}
+
 /** D1 rejects BEGIN. This sends the statements together. */
 export async function runD1Batch(database: CompanyFileDatabase, statements: unknown[]): Promise<void> {
-  const batch = database.batch.bind(database) as (queries: unknown[]) => Promise<unknown>
-  await batch(statements)
+  await (database as unknown as BatchRunner).batch(statements)
 }
 
 /** Runs a sync transaction on better-sqlite3. Returns false when the driver is D1. */

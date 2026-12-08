@@ -22,5 +22,6 @@ export async function createCompany(token: string, body: CreateCompanyBody): Pro
 
 /** Sets a failed company back to pending. */
 export async function retryCompany(token: string, companyId: string): Promise<Company> {
-  return getHttpClient().post<Company>(ADMIN_PATH.retries(companyId), {}, token)
+  const body = {}
+  return getHttpClient().post<Company>(ADMIN_PATH.retries(companyId), body, token)
 }

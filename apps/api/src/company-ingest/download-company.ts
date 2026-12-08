@@ -15,12 +15,13 @@ export async function downloadCompany(input: {
 }): Promise<ParseBody> {
   if (input.email.trim() === '') return emptyParse('SEC_CONTACT_EMAIL is required.')
   const container = containerFor(input.namespace, input.company.id)
-  const body = JSON.stringify({
+  const payload = {
     companyId: input.company.id,
     legalName: input.company.legalName,
     commonName: input.company.commonName,
     email: input.email,
-  })
+  }
+  const body = JSON.stringify(payload)
   const init = {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

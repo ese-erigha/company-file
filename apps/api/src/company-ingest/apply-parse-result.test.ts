@@ -43,22 +43,24 @@ describe('apply parse result', () => {
     const facts = new FactRepository(database)
     const chunks = new ChunkRepository(database)
 
-    const first = await applyParseResult({
+    const firstInput = {
       companies,
       facts,
       chunks,
       companyId: 'apple',
       parsed: READY,
       now: 1,
-    })
-    const second = await applyParseResult({
+    }
+    const secondInput = {
       companies,
       facts,
       chunks,
       companyId: 'apple',
       parsed: READY,
       now: 2,
-    })
+    }
+    const first = await applyParseResult(firstInput)
+    const second = await applyParseResult(secondInput)
 
     const row = await companies.get('apple')
     const stored = await facts.listByTags('apple', ['us-gaap:Revenues'])
@@ -75,7 +77,8 @@ describe('apply parse result', () => {
 
   it('when the parse has more facts than one insert batch, then every fact is stored', async () => {
     const database = openMemoryDatabase()
-    const facts = Array.from({ length: 25 }, (_, index) => ({
+    const factSpec = { length: 25 }
+    const facts = Array.from(factSpec, (_, index) => ({
       tag: 'us-gaap:Revenues',
       period: `2000-12-${String(index + 1).padStart(2, '0')}`,
       kind: FACT_KIND.annual,
@@ -86,14 +89,15 @@ describe('apply parse result', () => {
       archiveUrl: 'https://example.test/k.htm',
     }))
 
-    await applyParseResult({
+    const parseInput = {
       companies: new CompanyRepository(database),
       facts: new FactRepository(database),
       chunks: new ChunkRepository(database),
       companyId: 'apple',
       parsed: { ...READY, facts },
       now: 1,
-    })
+    }
+    await applyParseResult(parseInput)
 
     const stored = await new FactRepository(database).listByTags('apple', ['us-gaap:Revenues'])
     assert.equal(stored.length, 25)
@@ -102,14 +106,16 @@ describe('apply parse result', () => {
   it('when the annual report is missing, then the company is failed and the reason is stored', async () => {
     const companies = new CompanyRepository(openMemoryDatabase())
 
-    const status = await applyParseResult({
+    const missingReport = { ok: false, failureReason: 'The annual report PDF is missing.', cik: '', facts: [], chunks: [] }
+    const parseInput = {
       companies,
       facts: new FactRepository(openMemoryDatabase()),
       chunks: new ChunkRepository(openMemoryDatabase()),
       companyId: 'apple',
-      parsed: { ok: false, failureReason: 'The annual report PDF is missing.', cik: '', facts: [], chunks: [] },
+      parsed: missingReport,
       now: 1,
-    })
+    }
+    const status = await applyParseResult(parseInput)
 
     const row = await companies.get('apple')
     assert.equal(status, COMPANY_STATUS.failed)

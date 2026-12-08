@@ -18,12 +18,13 @@ export type PassageSearch = {
 export function passageSearch(chunks: ChunkRepository, embed: Embedder, vectors: VectorIndex): PassageSearch {
   return {
     async search(query: PassageQuery) {
-      const keyword = await chunks.searchKeywords({
+      const keywordInput = {
         companyId: query.companyId,
         fileType: query.fileType,
         query: query.question,
         limit: PASSAGE_LIMIT,
-      })
+      }
+      const keyword = await chunks.searchKeywords(keywordInput)
       const semantic = await semanticPassages(chunks, embed, vectors, query)
       const stored = await chunks.listByCompanyAndFileType(query.companyId, query.fileType)
       return orderPassages(query.question, query.fileType, mergePassages(keyword, semantic, PASSAGE_LIMIT), stored)
@@ -38,12 +39,13 @@ async function semanticPassages(
   query: PassageQuery,
 ): Promise<ChunkRecord[]> {
   const questionVector = await embed(query.question, EMBEDDING_INPUT_TYPE.query)
-  const ids = await queryChunkIds(vectors, {
+  const vectorQuery = {
     companyId: query.companyId,
     fileType: query.fileType,
     vector: questionVector,
     topK: PASSAGE_LIMIT,
-  })
+  }
+  const ids = await queryChunkIds(vectors, vectorQuery)
   if (ids.length === 0) return []
   const rows = await chunks.listByCompanyAndFileType(query.companyId, query.fileType)
   const byId = new Map(rows.map((row) => [row.id, row]))

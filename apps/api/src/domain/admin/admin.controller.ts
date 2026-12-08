@@ -20,28 +20,31 @@ export function adminController(deps: ApiDeps): Hono {
 
   admin.post('/companies', async (c) => {
     const names = readNames(await readJson(c))
-    const company = await createCompany({
+    const createInput = {
       companies: deps.companies,
       ingest: deps.ingest,
       legalName: names.legalName,
       commonName: names.commonName,
       now: deps.now(),
-    })
+    }
+    const company = await createCompany(createInput)
     return c.json(company, 201)
   })
 
   admin.get('/companies', async (c) => {
     const companies = await listCompanies(deps.companies)
-    return c.json({ companies })
+    const body = { companies }
+    return c.json(body)
   })
 
   admin.post('/companies/:id/retries', async (c) => {
-    const company = await retryCompany({
+    const retryInput = {
       companies: deps.companies,
       ingest: deps.ingest,
       companyId: c.req.param('id'),
       now: deps.now(),
-    })
+    }
+    const company = await retryCompany(retryInput)
     return c.json(company)
   })
 

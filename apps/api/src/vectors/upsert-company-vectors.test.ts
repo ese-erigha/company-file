@@ -9,7 +9,8 @@ import type { VectorIndex, VectorUpsert } from './vector-index.ts'
 import { upsertCompanyVectors } from './upsert-company-vectors.ts'
 import { waitForVectors } from './wait-for-vectors.ts'
 
-const WIDE = Array.from({ length: EMBEDDING_DIMENSION }, () => 0.1)
+const wideSpec = { length: EMBEDDING_DIMENSION }
+const WIDE = Array.from(wideSpec, () => 0.1)
 
 function recordingVectors(): VectorIndex & { deleted: string[][]; upserts: VectorUpsert[][] } {
   const deleted: string[][] = []
@@ -49,9 +50,9 @@ describe('upsert company vectors', () => {
     ])
     const vectors = recordingVectors()
 
-    const upsertedAt = await upsertCompanyVectors({
+    const vectorInput = {
       chunks,
-      embed: async (_text, inputType) => {
+      embed: async (_text: string, inputType: string) => {
         assert.equal(inputType, EMBEDDING_INPUT_TYPE.document)
         return WIDE
       },
@@ -59,7 +60,8 @@ describe('upsert company vectors', () => {
       companyId: 'microsoft',
       previousIds: ['microsoft:chunk:old'],
       now: () => '2026-12-08T01:00:00.000Z',
-    })
+    }
+    const upsertedAt = await upsertCompanyVectors(vectorInput)
 
     assert.equal(upsertedAt, '2026-12-08T01:00:00.000Z')
     assert.deepEqual(vectors.deleted, [['microsoft:chunk:old']])
@@ -86,13 +88,7 @@ describe('upsert company vectors', () => {
 
     await assert.rejects(
       () =>
-        upsertCompanyVectors({
-          chunks,
-          embed: async () => [1, 0, 0, 0],
-          vectors,
-          companyId: 'microsoft',
-          previousIds: ['microsoft:chunk:old'],
-        }),
+        upsertCompanyVectors(shortVectorInput(chunks, vectors)),
       /The embedding width does not match the index/,
     )
     assert.deepEqual(vectors.deleted, [])
@@ -116,3 +112,16 @@ describe('wait for vectors', () => {
     await waitForVectors(vectors, '2026-12-07T00:00:00.000Z')
   })
 })
+
+function shortVectorInput(
+  chunks: ChunkRepository,
+  vectors: VectorIndex,
+): Parameters<typeof upsertCompanyVectors>[0] {
+  return {
+    chunks,
+    embed: async () => [1, 0, 0, 0],
+    vectors,
+    companyId: 'microsoft',
+    previousIds: ['microsoft:chunk:old'],
+  }
+}

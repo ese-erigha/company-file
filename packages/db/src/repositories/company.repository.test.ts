@@ -41,18 +41,20 @@ describe('company repository', () => {
   it('when a pending company is marked ready, then the ready list includes it', async () => {
     const companies = new CompanyRepository(openMemoryDatabase())
 
-    await companies.insertPending({
+    const pendingCompany = {
       id: 'new-filing',
       legalName: 'New Filing Inc.',
       commonName: 'New Filing',
       updatedAt: 10,
-    })
-    await companies.setStatus({
+    }
+    await companies.insertPending(pendingCompany)
+    const readyStatus = {
       id: 'new-filing',
       status: COMPANY_STATUS.ready,
       failureReason: '',
       updatedAt: 11,
-    })
+    }
+    await companies.setStatus(readyStatus)
 
     const ready = await companies.listReady()
     assert.equal(ready.length, 1)

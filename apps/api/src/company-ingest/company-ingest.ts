@@ -28,35 +28,39 @@ export class CompanyIngest extends WorkflowEntrypoint<ApiEnv, CompanyIngestParam
     try {
       const stored = await step.do(INGEST_STEP.downloadAndStore, () => storeCompany(this.env, companyId))
       if (stored.status !== STORE_STATUS.stored) return
-      const upsertedAt = await step.do(INGEST_STEP.upsertVectors, () =>
-        upsertCompanyVectors({
-          chunks: depsFromEnv(this.env).chunks,
-          embed: depsFromEnv(this.env).embedder,
-          vectors: this.env.CHUNK_VECTORS,
+      const upsertedAt = await step.do(INGEST_STEP.upsertVectors, () => {
+        const deps = depsFromEnv(this.env)
+        const vectorInput = {
+          chunks: deps.chunks,
+          embed: deps.embedder,
+          vectors: deps.vectors,
           companyId,
           previousIds: stored.previousIds,
-        }),
-      )
+        }
+        return upsertCompanyVectors(vectorInput)
+      })
       if (upsertedAt !== null) {
-        await step.do(INGEST_STEP.waitForVectors, () => waitForVectors(this.env.CHUNK_VECTORS, upsertedAt))
+        await step.do(INGEST_STEP.waitForVectors, () => waitForVectors(depsFromEnv(this.env).vectors, upsertedAt))
       }
       await step.do(INGEST_STEP.markReady, async () => {
-        await depsFromEnv(this.env).companies.setStatus({
+        const readyStatus = {
           id: companyId,
           status: COMPANY_STATUS.ready,
           failureReason: '',
           updatedAt: Date.now(),
-        })
+        }
+        await depsFromEnv(this.env).companies.setStatus(readyStatus)
         return COMPANY_STATUS.ready
       })
     } catch (error) {
       const message = error instanceof Error ? error.message : 'The download failed.'
-      await depsFromEnv(this.env).companies.setStatus({
+      const failedStatus = {
         id: companyId,
         status: COMPANY_STATUS.failed,
         failureReason: message.slice(0, 500),
         updatedAt: Date.now(),
-      })
+      }
+      await depsFromEnv(this.env).companies.setStatus(failedStatus)
     }
   }
 }
@@ -66,12 +70,13 @@ async function storeCompany(env: ApiEnv, companyId: string): Promise<StoredCompa
   const row = await deps.companies.get(companyId)
   if (row === undefined) return { status: STORE_STATUS.missing, previousIds: [] }
   const previousIds = (await deps.chunks.listByCompany(companyId)).map((chunk) => chunk.id)
-  const parsed = await downloadCompany({
+  const downloadInput = {
     namespace: env.INGEST,
     company: row,
     email: env.SEC_CONTACT_EMAIL ?? '',
-  })
-  const outcome = await applyParseResult({
+  }
+  const parsed = await downloadCompany(downloadInput)
+  const parseInput = {
     companies: deps.companies,
     facts: deps.facts,
     chunks: deps.chunks,
@@ -79,7 +84,8 @@ async function storeCompany(env: ApiEnv, companyId: string): Promise<StoredCompa
     parsed,
     now: Date.now(),
     markReady: false,
-  })
+  }
+  const outcome = await applyParseResult(parseInput)
   if (outcome === COMPANY_STATUS.failed) return { status: STORE_STATUS.failed, previousIds: [] }
   return { status: STORE_STATUS.stored, previousIds }
 }

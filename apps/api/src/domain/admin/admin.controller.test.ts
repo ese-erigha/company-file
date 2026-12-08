@@ -101,7 +101,8 @@ describe('admin companies', () => {
 })
 
 function postCompany(app: ReturnType<typeof createApp>, legalName: string, commonName: string) {
-  const body = JSON.stringify({ legalName, commonName })
+  const companyNames = { legalName, commonName }
+  const body = JSON.stringify(companyNames)
   const init = {
     method: 'POST',
     headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },

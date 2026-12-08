@@ -22,6 +22,16 @@ export type VectorIndex = {
   query(vector: number[], options: VectorQuery): Promise<{ matches?: VectorMatch[] }>
 }
 
+// Each arrow calls the binding method. A detached binding method throws in the Worker.
+export function vectorIndexFromBinding(binding: VectorIndex): VectorIndex {
+  return {
+    upsert: (vectors) => binding.upsert(vectors),
+    deleteByIds: (ids) => binding.deleteByIds(ids),
+    describe: () => binding.describe(),
+    query: (vector, options) => binding.query(vector, options),
+  }
+}
+
 export const idleVectorIndex: VectorIndex = {
   async upsert() {
     return undefined

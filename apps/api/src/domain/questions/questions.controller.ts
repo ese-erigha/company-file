@@ -32,13 +32,14 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
       const message = company.failureReason === '' ? STOP_SENTENCE.pending : company.failureReason
       throw new RequestError(409, ERROR_CODE.conflict, message)
     }
-    const body = await answerQuestion({
+    const questionInput = {
       company,
       question,
       facts: deps.facts,
       search: passageSearch(deps.chunks, deps.embedder, deps.vectors),
       embedder: deps.embedder,
-    })
+    }
+    const body = await answerQuestion(questionInput)
     return c.json(body)
   })
 }

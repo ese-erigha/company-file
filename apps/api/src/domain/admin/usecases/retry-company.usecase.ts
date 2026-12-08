@@ -17,12 +17,13 @@ export async function retryCompany(input: {
   }
   const started = await input.ingest.start(existing.id)
   if (!started) return toCompanyJson(existing)
-  const updated = await input.companies.setStatus({
+  const processingStatus = {
     id: input.companyId,
     status: COMPANY_STATUS.processing,
     failureReason: '',
     updatedAt: input.now,
-  })
+  }
+  const updated = await input.companies.setStatus(processingStatus)
   if (updated === undefined) {
     throw new RequestError(404, ERROR_CODE.notFound, 'This company does not exist.')
   }

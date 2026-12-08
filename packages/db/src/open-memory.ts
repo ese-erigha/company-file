@@ -13,5 +13,6 @@ export function openMemoryDatabase(): CompanyFileDatabase {
     .filter((name) => name.endsWith('.sql'))
     .sort()
   for (const name of files) sqlite.exec(readFileSync(new URL(name, directory), 'utf8'))
-  return drizzle(sqlite, { schema }) as unknown as CompanyFileDatabase
+  const options = { schema }
+  return drizzle(sqlite, options) as unknown as CompanyFileDatabase
 }

@@ -32,7 +32,8 @@ function get(path: string): Promise<Response> {
 }
 
 function ask(companyId: string, question: string): Promise<Response> {
-  const body = JSON.stringify({ question })
+  const payload = { question }
+  const body = JSON.stringify(payload)
   const init = {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

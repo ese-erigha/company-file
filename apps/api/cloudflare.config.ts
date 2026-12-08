@@ -4,14 +4,38 @@ import * as entrypoint from './src/index.ts' with { type: 'cf-worker' }
 const WEB_ORIGIN = 'https://company-file-staging-web.ese-erigha.workers.dev'
 const ADMIN_ORIGIN = 'https://company-file-staging-admin.ese-erigha.workers.dev'
 
-const ingestContainer = defineContainer({
+const containerImage = { dockerfile: '../ingest/Dockerfile' }
+const containerOptions = {
   name: 'company-file-staging-ingest',
-  image: { dockerfile: '../ingest/Dockerfile' },
-  instanceType: 'standard-2',
+  image: containerImage,
+  instanceType: 'standard-2' as const,
   maxInstances: 2,
-})
+}
+const ingestContainer = defineContainer(containerOptions)
 
-export default defineConfig({
+const companyIngestExport = { name: 'company-file-staging-company-ingest' }
+const questionLimiterExport = { storage: 'sqlite' as const }
+const ingestContainerExport = { storage: 'sqlite' as const, container: ingestContainer }
+const databaseBinding = {
+  id: '8de5aff9-0c37-45f5-83dd-09eaadcdfe82',
+  name: 'company-file-staging-db',
+}
+const ingestWorkflowBinding = {
+  name: 'company-file-staging-company-ingest',
+  worker: 'company-file-staging-api',
+  exportName: 'CompanyIngest',
+}
+const questionLimiterBinding = {
+  worker: 'company-file-staging-api',
+  exportName: 'QuestionLimiter',
+}
+const ingestBinding = {
+  worker: 'company-file-staging-api',
+  exportName: 'IngestContainer',
+}
+const vectorBinding = { name: 'company-file-staging-chunks' }
+
+const config = {
   containers: [ingestContainer],
   worker: {
     name: 'company-file-staging-api',
@@ -20,31 +44,20 @@ export default defineConfig({
     workersDev: true,
     observability: { enabled: true },
     exports: {
-      CompanyIngest: exports.workflow({ name: 'company-file-staging-company-ingest' }),
-      QuestionLimiter: exports.durableObject({ storage: 'sqlite' }),
-      IngestContainer: exports.durableObject({ storage: 'sqlite', container: ingestContainer }),
+      CompanyIngest: exports.workflow(companyIngestExport),
+      QuestionLimiter: exports.durableObject(questionLimiterExport),
+      IngestContainer: exports.durableObject(ingestContainerExport),
     },
     env: {
-      DB: bindings.d1({
-        id: '8de5aff9-0c37-45f5-83dd-09eaadcdfe82',
-        name: 'company-file-staging-db',
-      }),
-      COMPANY_INGEST: bindings.workflow({
-        name: 'company-file-staging-company-ingest',
-        worker: 'company-file-staging-api',
-        exportName: 'CompanyIngest',
-      }),
-      QUESTION_LIMITER: bindings.durableObject({
-        worker: 'company-file-staging-api',
-        exportName: 'QuestionLimiter',
-      }),
-      INGEST: bindings.durableObject({
-        worker: 'company-file-staging-api',
-        exportName: 'IngestContainer',
-      }),
-      CHUNK_VECTORS: bindings.vectorize({ name: 'company-file-staging-chunks' }),
+      DB: bindings.d1(databaseBinding),
+      COMPANY_INGEST: bindings.workflow(ingestWorkflowBinding),
+      QUESTION_LIMITER: bindings.durableObject(questionLimiterBinding),
+      INGEST: bindings.durableObject(ingestBinding),
+      CHUNK_VECTORS: bindings.vectorize(vectorBinding),
       WEB_ORIGIN: bindings.text(WEB_ORIGIN),
       ADMIN_ORIGIN: bindings.text(ADMIN_ORIGIN),
     },
   },
-})
+}
+
+export default defineConfig(config)

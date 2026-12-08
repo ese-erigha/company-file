@@ -56,6 +56,10 @@ A controller parses the request and calls one use case. A use case decides, then
 
 `packages/domain` owns the closed sets, the limits, the model ids, and the stop sentences. Its package name is `company-file-domain`. Do not copy those sets into a TypeScript app. Use the const object from that package. Do not write a member as a string literal. Do not add a TypeScript enum. A comparison, a return, and an assignment all use the constant. A set that exists only in one file gets a const object in that file. A workflow step name is a constant. A Python app keeps one constants module with the same values.
 
+Call a Workers binding method on its object. Do not pass `fetch`, `batch`, `upsert`, or another binding method into a function. A detached method throws `Illegal invocation`.
+
+Create an object in a variable, then pass that variable into the function. Do not write an object literal in the argument list.
+
 ## REST
 
 The public prefix is `/api/v1`. `/health` stays at the root. JSON fields are camelCase. An error body is `{ "error": { "code", "message" } }`.

@@ -30,7 +30,7 @@ export function CitationPanel({ citations, isLoading }: CitationPanelProps) {
       </h2>
       {isLoading ? (
         <div aria-hidden className="space-y-3">
-          {Array.from({ length: CITATION_SKELETON_COUNT }, (_, position) => (
+          {Array.from(citationSkeletonSpec(), (_, position) => (
             <Skeleton key={position} className="h-32 rounded-2xl" />
           ))}
         </div>
@@ -49,4 +49,8 @@ export function CitationPanel({ citations, isLoading }: CitationPanelProps) {
       ) : null}
     </aside>
   )
+}
+
+function citationSkeletonSpec(): { length: number } {
+  return { length: CITATION_SKELETON_COUNT }
 }

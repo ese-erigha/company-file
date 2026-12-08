@@ -12,20 +12,22 @@ export async function createCompany(input: {
   now: number
 }): Promise<CompanyJson> {
   const id = await nextCompanyId(input.companies, input.commonName, input.now)
-  const row = await input.companies.insertPending({
+  const pendingCompany = {
     id,
     legalName: input.legalName,
     commonName: input.commonName,
     updatedAt: input.now,
-  })
+  }
+  const row = await input.companies.insertPending(pendingCompany)
   const started = await input.ingest.start(row.id)
   if (!started) return toCompanyJson(row)
-  const processing = await input.companies.setStatus({
+  const processingStatus = {
     id: row.id,
     status: COMPANY_STATUS.processing,
     failureReason: '',
     updatedAt: input.now,
-  })
+  }
+  const processing = await input.companies.setStatus(processingStatus)
   return toCompanyJson(processing ?? row)
 }
 

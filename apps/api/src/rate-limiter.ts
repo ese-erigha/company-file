@@ -4,12 +4,13 @@ import { consumeQuestionLimit, type RateLimitDecision } from './question-limit.t
 
 export class QuestionLimiter extends DurableObject<Record<string, unknown>> {
   async consume(now: number): Promise<RateLimitDecision> {
-    return consumeQuestionLimit({
+    const limitInput = {
       store: {
-        get: (key) => this.ctx.storage.get<number>(key),
-        put: (key, value) => this.ctx.storage.put(key, value),
+        get: (key: string) => this.ctx.storage.get<number>(key),
+        put: (key: string, value: number) => this.ctx.storage.put(key, value),
       },
       now,
-    })
+    }
+    return consumeQuestionLimit(limitInput)
   }
 }

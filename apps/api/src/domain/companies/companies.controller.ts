@@ -11,10 +11,12 @@ export function companiesController(deps: ApiDeps): Hono {
     const name = c.req.query('name')
     if (name === undefined) {
       const companies = await listReadyCompanies(deps.companies)
-      return c.json({ companies })
+      const body = { companies }
+      return c.json(body)
     }
     const companies = await findCompaniesByName(deps.companies, name)
-    return c.json({ companies })
+    const body = { companies }
+    return c.json(body)
   })
 
   routes.get('/:id', async (c) => {

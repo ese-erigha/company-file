@@ -13,15 +13,17 @@ describe('openrouter embeddings', () => {
       url = String(input)
       const body = JSON.parse(String(init?.body)) as { model: string }
       model = body.model
-      return Response.json({ data: [{ embedding: [0.25, 0.5, 0.75] }] })
+      const embeddingBody = { data: [{ embedding: [0.25, 0.5, 0.75] }] }
+      return Response.json(embeddingBody)
     }
 
-    const vector = await embedWithOpenRouter({
+    const embeddingInput = {
       text: 'revenue',
       inputType: EMBEDDING_INPUT_TYPE.document,
       apiKey: 'test-key',
       fetchImpl,
-    })
+    }
+    const vector = await embedWithOpenRouter(embeddingInput)
 
     assert.equal(model, EMBEDDING_MODEL_ID)
     assert.equal(url, 'https://openrouter.ai/api/v1/embeddings')
@@ -29,7 +31,10 @@ describe('openrouter embeddings', () => {
   })
 
   it('when the embeddings key is missing, then the embedder throws', async () => {
-    const embed = embedderFromKey('', fetch)
+    const fetchImpl: typeof fetch = async () => {
+      throw new Error('fetch was called')
+    }
+    const embed = embedderFromKey('', fetchImpl)
 
     await assert.rejects(() => embed('revenue', EMBEDDING_INPUT_TYPE.query), /OPENROUTER_API_KEY is required/)
   })

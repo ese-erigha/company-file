@@ -165,18 +165,17 @@ def result_body(
         return failed(result.company_id, result.failure_reason, cik)
     facts: list[dict[str, str]] = []
     for draft in result.facts:
-        facts.append(
-            {
-                "tag": draft.tag,
-                "period": draft.period,
-                "kind": draft.kind,
-                "unit": draft.unit,
-                "value": draft.value,
-                "form": draft.form,
-                "filingDate": draft.filing_date,
-                "archiveUrl": ten_q_url if draft.form == Form.ten_q else ten_k_url,
-            }
-        )
+        fact = {
+            "tag": draft.tag,
+            "period": draft.period,
+            "kind": draft.kind,
+            "unit": draft.unit,
+            "value": draft.value,
+            "form": draft.form,
+            "filingDate": draft.filing_date,
+            "archiveUrl": ten_q_url if draft.form == Form.ten_q else ten_k_url,
+        }
+        facts.append(fact)
     chunks: list[dict[str, str]] = []
     pdf_count = 0
     for chunk in result.chunks:
@@ -195,16 +194,15 @@ def result_body(
             text = chunk.text[:MAX_HTML_CHARS]
             filing_date = ten_k_date
             url = ten_k_url
-        chunks.append(
-            {
-                "fileType": chunk.file_type,
-                "form": chunk.form,
-                "filingDate": filing_date,
-                "location": chunk.location,
-                "text": text,
-                "archiveUrl": url,
-            }
-        )
+        passage = {
+            "fileType": chunk.file_type,
+            "form": chunk.form,
+            "filingDate": filing_date,
+            "location": chunk.location,
+            "text": text,
+            "archiveUrl": url,
+        }
+        chunks.append(passage)
     return {"ok": True, "failureReason": "", "cik": cik, "facts": facts, "chunks": chunks}
 
 
@@ -212,13 +210,11 @@ def network_transport(email: str) -> Callable[[str], bytes]:
     user_agent = f"Company File {email}"
 
     def transport(url: str) -> bytes:
-        request = Request(
-            url,
-            headers={
-                "User-Agent": user_agent,
-                "Accept": "application/json,text/html,application/pdf,*/*",
-            },
-        )
+        headers = {
+            "User-Agent": user_agent,
+            "Accept": "application/json,text/html,application/pdf,*/*",
+        }
+        request = Request(url, headers=headers)
         with urlopen(request, timeout=120) as response:
             data = response.read()
         if not isinstance(data, bytes):

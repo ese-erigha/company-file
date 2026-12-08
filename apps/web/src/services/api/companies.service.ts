@@ -12,7 +12,8 @@ export async function listReadyCompanies(): Promise<Company[]> {
 
 /** Finds companies whose legal name or common name matches the query. */
 export async function findCompaniesByName(name: string): Promise<Company[]> {
-  const query = new URLSearchParams({ name })
+  const queryInput = { name }
+  const query = new URLSearchParams(queryInput)
   const response = await getHttpClient().get<CompaniesResponse>(`${COMPANY_PATH.LIST}?${query.toString()}`)
   return response.companies
 }

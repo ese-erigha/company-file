@@ -14,24 +14,26 @@ export async function applyParseResult(input: {
 }): Promise<typeof COMPANY_STATUS.ready | typeof COMPANY_STATUS.failed> {
   if (!input.parsed.ok) {
     const reason = input.parsed.failureReason === '' ? 'The download failed.' : input.parsed.failureReason
-    await input.companies.setStatus({
+    const failedStatus = {
       id: input.companyId,
       status: COMPANY_STATUS.failed,
       failureReason: reason,
       updatedAt: input.now,
-    })
+    }
+    await input.companies.setStatus(failedStatus)
     return COMPANY_STATUS.failed
   }
   await input.companies.setCik(input.companyId, input.parsed.cik, input.now)
   await input.facts.replaceForCompany(input.companyId, factRows(input.companyId, input.parsed))
   await input.chunks.replaceForCompany(input.companyId, chunkRows(input.companyId, input.parsed))
   if (input.markReady === false) return COMPANY_STATUS.ready
-  await input.companies.setStatus({
+  const readyStatus = {
     id: input.companyId,
     status: COMPANY_STATUS.ready,
     failureReason: '',
     updatedAt: input.now,
-  })
+  }
+  await input.companies.setStatus(readyStatus)
   return COMPANY_STATUS.ready
 }
 

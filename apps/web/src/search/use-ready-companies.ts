@@ -22,9 +22,11 @@ export function useReadyCompanies(): ReadyCompaniesState {
     async function load() {
       try {
         const companies = await listReadyCompanies()
-        if (isCurrent) setState({ companies, isLoading: false, error: null })
+        const loadedState = { companies, isLoading: false, error: null }
+        if (isCurrent) setState(loadedState)
       } catch (failure) {
-        if (isCurrent) setState({ companies: [], isLoading: false, error: asApiError(failure) })
+        const failedState = { companies: [], isLoading: false, error: asApiError(failure) }
+        if (isCurrent) setState(failedState)
       }
     }
 

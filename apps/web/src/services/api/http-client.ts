@@ -36,7 +36,8 @@ export class HttpClient {
   }
 
   async get<T>(path: string): Promise<T> {
-    const response = await this.request(path, { method: HTTP_METHOD.GET })
+    const init = { method: HTTP_METHOD.GET }
+    const response = await this.request(path, init)
     return (await response.json()) as T
   }
 
@@ -57,17 +58,19 @@ export class HttpClient {
 /** Reads the error envelope: `{ error: { code, message } }`. */
 async function toApiError(response: Response): Promise<ApiError> {
   const envelope = await readEnvelope(response)
-  return new ApiError({
+  const detail = {
     code: envelope?.code ?? INTERNAL_CODE,
     message: envelope?.message ?? fallbackMessage(response),
     status: response.status,
-  })
+  }
+  return new ApiError(detail)
 }
 
 /** Gives every failure the shape of an ApiError, so a component reads one type. */
 export function asApiError(failure: unknown): ApiError {
   if (failure instanceof ApiError) return failure
-  return new ApiError(networkFailure(), { cause: failure })
+  const options = { cause: failure }
+  return new ApiError(networkFailure(), options)
 }
 
 async function send(url: string, init: RequestInit): Promise<Response> {
@@ -75,7 +78,8 @@ async function send(url: string, init: RequestInit): Promise<Response> {
     return await fetch(url, init)
   } catch (cause) {
     if (isAbortError(cause)) throw cause
-    throw new ApiError(networkFailure(), { cause })
+    const options = { cause }
+    throw new ApiError(networkFailure(), options)
   }
 }
 

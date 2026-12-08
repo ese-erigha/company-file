@@ -93,8 +93,10 @@ def test_when_a_pdf_page_has_no_text_layer_then_that_page_is_skipped() -> None:
 
 
 def test_when_the_ars_is_missing_then_that_company_fails_and_the_next_company_still_runs() -> None:
-    missing = CompanyFiles("missing", TEN_K, TEN_Q, None, {}, "2024-11-01")
-    present = CompanyFiles("present", TEN_K, TEN_Q, blank_pdf(), {}, "2024-11-01")
+    missing_facts: dict[str, object] = {}
+    present_facts: dict[str, object] = {}
+    missing = CompanyFiles("missing", TEN_K, TEN_Q, None, missing_facts, "2024-11-01")
+    present = CompanyFiles("present", TEN_K, TEN_Q, blank_pdf(), present_facts, "2024-11-01")
 
     results = ingest_companies([missing, present])
 

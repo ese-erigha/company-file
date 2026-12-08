@@ -25,7 +25,8 @@ function revenueFact(index: number): NewFactRecord {
 
 describe('fact repository', () => {
   it('when a fact insert is full, then the bound parameters stay within the D1 limit', () => {
-    const rows = Array.from({ length: FACT_INSERT_BATCH }, (_, index) => revenueFact(index))
+    const fullBatch = { length: FACT_INSERT_BATCH }
+    const rows = Array.from(fullBatch, (_, index) => revenueFact(index))
     const statement = openMemoryDatabase().insert(fact).values(rows).toSQL()
     const columnCount = Object.keys(getTableColumns(fact)).length
 
@@ -35,7 +36,8 @@ describe('fact repository', () => {
 
   it('when a company has more facts than one insert can bind, then every fact is stored', async () => {
     const facts = new FactRepository(openMemoryDatabase())
-    const rows = Array.from({ length: FACT_INSERT_BATCH + 1 }, (_, index) => revenueFact(index))
+    const overflowBatch = { length: FACT_INSERT_BATCH + 1 }
+    const rows = Array.from(overflowBatch, (_, index) => revenueFact(index))
 
     await facts.replaceForCompany('microsoft', rows)
 

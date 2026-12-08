@@ -21,12 +21,13 @@ export async function upsertCompanyVectors(input: {
     if (values.length !== EMBEDDING_DIMENSION) {
       throw new Error('The embedding width does not match the index.')
     }
-    upserts.push({
+    const upsert = {
       id: row.id,
       values,
       namespace: input.companyId,
       metadata: { fileType: row.fileType, form: row.form },
-    })
+    }
+    upserts.push(upsert)
   }
   await deleteIds(input.vectors, input.previousIds)
   const upsertedAt = (input.now ?? (() => new Date().toISOString()))()

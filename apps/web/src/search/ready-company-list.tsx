@@ -19,7 +19,7 @@ export function ReadyCompanyList({ companies, isLoading, hasFailed }: ReadyCompa
       </h2>
       {isLoading ? (
         <div aria-hidden className="mt-3 grid gap-3 sm:grid-cols-2">
-          {Array.from({ length: READY_SKELETON_COUNT }, (_, position) => (
+          {Array.from(readySkeletonSpec(), (_, position) => (
             <Skeleton key={position} className="h-[70px] rounded-2xl" />
           ))}
         </div>
@@ -40,4 +40,8 @@ export function ReadyCompanyList({ companies, isLoading, hasFailed }: ReadyCompa
       ) : null}
     </section>
   )
+}
+
+function readySkeletonSpec(): { length: number } {
+  return { length: READY_SKELETON_COUNT }
 }

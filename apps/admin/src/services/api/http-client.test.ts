@@ -16,7 +16,8 @@ describe('http client', () => {
     let authorization: string | null = null
     t.mock.method(globalThis, 'fetch', async (_url: string, init?: RequestInit) => {
       authorization = new Headers(init?.headers).get('authorization')
-      return jsonResponse(200, { companies: [] })
+      const body = { companies: [] }
+      return jsonResponse(200, body)
     })
     const client = new HttpClient(ORIGIN)
 

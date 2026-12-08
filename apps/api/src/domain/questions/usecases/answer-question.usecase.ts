@@ -15,7 +15,8 @@ export async function answerQuestion(input: {
 }): Promise<AnswerBody> {
   const route = await routeQuestion(input.question, input.embedder)
   if (route === ROUTE.figure) {
-    return answerFigure({ facts: input.facts, companyId: input.company.id, question: input.question })
+    const figureInput = { facts: input.facts, companyId: input.company.id, question: input.question }
+    return answerFigure(figureInput)
   }
   if (route === ROUTE.html || route === ROUTE.pdf) {
     return answerFromPassages(input, route)
@@ -32,11 +33,12 @@ async function answerFromPassages(
   route: typeof ROUTE.html | typeof ROUTE.pdf,
 ): Promise<AnswerBody> {
   const fileType: FileType = route === ROUTE.pdf ? FILE_TYPE.pdf : FILE_TYPE.html
-  const passages = await input.search.search({
+  const searchInput = {
     companyId: input.company.id,
     fileType,
     question: input.question,
-  })
+  }
+  const passages = await input.search.search(searchInput)
   const first = passages[0]
   if (first === undefined) return refuseAnswer()
   const citation = citationFromChunk(first)

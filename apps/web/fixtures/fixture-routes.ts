@@ -32,10 +32,14 @@ async function route(store: FixtureStore, request: Request): Promise<Response> {
 }
 
 function listOrSearch(store: FixtureStore, url: URL): Response {
-  if (!url.searchParams.has('name')) return jsonResponse(200, { companies: store.listReady() })
+  if (!url.searchParams.has('name')) {
+    const body = { companies: store.listReady() }
+    return jsonResponse(200, body)
+  }
   const companies = store.findByName(url.searchParams.get('name') ?? '')
   if (companies.length === 0) return errorResponse(404, 'not_found', STOP_TEXT.UNKNOWN)
-  return jsonResponse(200, { companies })
+  const body = { companies }
+  return jsonResponse(200, body)
 }
 
 function oneCompany(store: FixtureStore, companyId: string): Response {

@@ -4,5 +4,6 @@ import { COMPANY_PATH } from './endpoints'
 
 /** Asks one question about one company. */
 export async function askCompanyQuestion(companyId: string, question: string): Promise<Answer> {
-  return getHttpClient().post<Answer>(COMPANY_PATH.questions(companyId), { question })
+  const body = { question }
+  return getHttpClient().post<Answer>(COMPANY_PATH.questions(companyId), body)
 }

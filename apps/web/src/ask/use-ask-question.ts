@@ -18,12 +18,15 @@ export function useAskQuestion(companyId: string) {
   const [state, setState] = useState<AskState>(IDLE)
 
   async function ask(question: string) {
-    setState({ question, answer: null, isPending: true, error: null })
+    const pendingState = { question, answer: null, isPending: true, error: null }
+    setState(pendingState)
     try {
       const answer = await askCompanyQuestion(companyId, question)
-      setState({ question, answer, isPending: false, error: null })
+      const readyState = { question, answer, isPending: false, error: null }
+      setState(readyState)
     } catch (failure) {
-      setState({ question, answer: null, isPending: false, error: asApiError(failure) })
+      const failedState = { question, answer: null, isPending: false, error: asApiError(failure) }
+      setState(failedState)
     }
   }
 

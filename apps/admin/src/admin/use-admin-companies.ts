@@ -45,7 +45,8 @@ export function useAdminCompanies() {
   async function add(token: string, legalName: string, commonName: string): Promise<boolean> {
     setState((current) => ({ ...current, isSaving: true, error: null }))
     try {
-      await createCompany(token, { legalName, commonName })
+      const companyNames = { legalName, commonName }
+      await createCompany(token, companyNames)
       const companies = await listCompanies(token)
       setState((current) => ({ ...current, companies, isSaving: false, error: null, hasLoaded: true }))
       return true

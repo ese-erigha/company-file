@@ -9,7 +9,7 @@ import {
 import type { ApiDeps } from './api-deps.ts'
 import { embedderFromKey } from './embed-openrouter.ts'
 import type { RateLimitDecision } from './question-limit.ts'
-import type { VectorIndex } from './vectors/vector-index.ts'
+import { vectorIndexFromBinding, type VectorIndex } from './vectors/vector-index.ts'
 
 export type ApiEnv = {
   DB: Parameters<typeof createDatabase>[0]
@@ -41,12 +41,14 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
     now: () => Date.now(),
     ingest: {
       async start(companyId: string) {
-        await env.COMPANY_INGEST.create({ params: { companyId } })
+        const workflowInput = { params: { companyId } }
+        await env.COMPANY_INGEST.create(workflowInput)
         return true
       },
     },
-    embedder: embedderFromKey(env.OPENROUTER_API_KEY, fetch),
-    vectors: env.CHUNK_VECTORS,
+    // A direct call keeps the Workers fetch receiver. Passing fetch itself throws.
+    embedder: embedderFromKey(env.OPENROUTER_API_KEY, (input, init) => fetch(input, init)),
+    vectors: vectorIndexFromBinding(env.CHUNK_VECTORS),
     limitQuestions: {
       async consume(visitor, now) {
         const id = env.QUESTION_LIMITER.idFromName(visitor)

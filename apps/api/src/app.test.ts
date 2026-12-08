@@ -48,7 +48,8 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
     vectors: idleVectorIndex,
     limitQuestions: {
       consume(_visitor, now) {
-        return consumeQuestionLimit({ store, now })
+        const limitInput = { store, now }
+        return consumeQuestionLimit(limitInput)
       },
     },
   }
@@ -58,7 +59,8 @@ describe('api app', () => {
   it('when health is requested, then the body is ok', async () => {
     const response = await createApp(buildDeps()).request('http://localhost/health')
     assert.equal(response.status, 200)
-    assert.deepEqual(await response.json(), { ok: true })
+    const health = { ok: true }
+    assert.deepEqual(await response.json(), health)
   })
 
   it('when the path is an unknown api route, then the response is the error envelope', async () => {

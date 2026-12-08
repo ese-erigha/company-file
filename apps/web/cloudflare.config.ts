@@ -1,10 +1,12 @@
 import { defineConfig } from 'cf/config'
 
-export default defineConfig({
+const config = {
   worker: {
     name: 'company-file-staging-web',
     compatibilityDate: '2026-11-11',
-    assets: { notFoundHandling: 'single-page-application' },
+    assets: { notFoundHandling: 'single-page-application' as const },
     workersDev: true,
   },
-})
+}
+
+export default defineConfig(config)

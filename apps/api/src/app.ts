@@ -22,7 +22,10 @@ export function createApp(deps: ApiDeps): Hono {
   })
 
   app.onError((error, c) => handleErrors(c, error))
-  app.get('/health', (c) => c.json({ ok: true }))
+  app.get('/health', (c) => {
+    const body = { ok: true }
+    return c.json(body)
+  })
   app.route('/api/v1/admin', adminController(deps))
   app.route('/api/v1/companies', companiesController(deps))
   app.all('/api/v1/*', () => {

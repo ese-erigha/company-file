@@ -6,6 +6,7 @@ export function useScrollToTop(): void {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    const position = { top: 0, behavior: 'instant' as const }
+    window.scrollTo(position)
   }, [pathname])
 }

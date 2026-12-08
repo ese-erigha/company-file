@@ -49,7 +49,8 @@ describe('admin fixture routes', () => {
 
   it('when a company is added, then the response is 201 and the row is pending', async () => {
     const store = new FixtureStore()
-    const payload = JSON.stringify({ legalName: 'New Filing Inc.', commonName: 'New Filing' })
+    const companyNames = { legalName: 'New Filing Inc.', commonName: 'New Filing' }
+    const payload = JSON.stringify(companyNames)
     const init = {
       method: 'POST',
       headers: { authorization: `Bearer ${FIXTURE_ADMIN_TOKEN}`, 'content-type': 'application/json' },

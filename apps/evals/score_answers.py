@@ -45,7 +45,8 @@ def report(questions: list[Question], answers: list[Answer], latencies: list[int
     pdf_questions = 0
     pdf_hits = 0
     for question in questions:
-        answer = by_id.get(question["id"], {})
+        missing: dict[str, object] = {}
+        answer = by_id.get(question["id"], missing)
         route = str(answer.get("route", ""))
         citations = citations_of(answer)
         if route == question["route"]:
@@ -87,15 +88,20 @@ def ask_api(
         route, citations = post_question(origin, company_id, question["question"])
         elapsed = int((time.perf_counter() - started) * 1000)
         latencies.append(elapsed)
-        answers.append(
-            {"id": question["id"], "route": route, "citations": citations, "latencyMs": elapsed}
-        )
+        answer_row = {
+            "id": question["id"],
+            "route": route,
+            "citations": citations,
+            "latencyMs": elapsed,
+        }
+        answers.append(answer_row)
     return answers, latencies
 
 
 def post_question(origin: str, company_id: str, question: str) -> tuple[str, list[dict[str, str]]]:
     url = f"{origin}/api/v1/companies/{company_id}/questions"
-    body = json.dumps({"question": question}).encode("utf-8")
+    payload = {"question": question}
+    body = json.dumps(payload).encode("utf-8")
     headers = {"Content-Type": "application/json"}
     request = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
