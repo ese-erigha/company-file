@@ -4,8 +4,12 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY pyproject.toml ./
 # pypdf imports at startup. fonttools decodes CFF Type1 fonts in the annual report.
-RUN pip install --no-cache-dir "pypdf>=5.1.0" "fonttools>=4.55.0"
+# The CPU torch wheel is smaller than the default GPU wheel. GLiNER finds the names.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+ && pip install --no-cache-dir "pypdf>=5.1.0" "fonttools>=4.55.0" "gliner>=0.2.16"
 COPY src /app/src
 ENV PYTHONPATH=/app/src
+ENV HF_HOME=/opt/hf
+RUN python -c "from ingest.entity_spans import load_model; load_model()"
 EXPOSE 8080
 CMD ["python", "-m", "ingest.health"]

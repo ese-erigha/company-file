@@ -1,5 +1,5 @@
 from ingest.closed_sets import EntityType
-from ingest.entity_spans import Span, keep_exact_spans
+from ingest.entity_spans import Span, keep_exact_spans, propose_spans
 
 
 def test_when_the_name_is_not_in_the_passage_then_the_span_is_dropped() -> None:
@@ -16,3 +16,7 @@ def test_when_the_passage_contains_the_name_then_the_span_is_kept() -> None:
     assert len(kept) == 1
     assert kept[0].name == "Apple Inc."
     assert kept[0].entity_type == EntityType.product
+
+
+def test_when_the_passage_is_blank_then_no_span_is_proposed() -> None:
+    assert propose_spans("   ") == []
