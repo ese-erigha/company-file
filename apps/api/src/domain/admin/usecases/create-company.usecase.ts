@@ -1,3 +1,4 @@
+import { COMPANY_STATUS } from 'company-file-domain'
 import type { CompanyRepository } from 'db'
 
 import type { IngestStarter } from '../../../api-deps.ts'
@@ -17,8 +18,15 @@ export async function createCompany(input: {
     commonName: input.commonName,
     updatedAt: input.now,
   })
-  await input.ingest.start(row.id)
-  return toCompanyJson(row)
+  const started = await input.ingest.start(row.id)
+  if (!started) return toCompanyJson(row)
+  const processing = await input.companies.setStatus({
+    id: row.id,
+    status: COMPANY_STATUS.processing,
+    failureReason: '',
+    updatedAt: input.now,
+  })
+  return toCompanyJson(processing ?? row)
 }
 
 async function nextCompanyId(companies: CompanyRepository, commonName: string, now: number): Promise<string> {

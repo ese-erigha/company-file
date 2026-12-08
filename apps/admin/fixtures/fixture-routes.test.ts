@@ -69,7 +69,7 @@ describe('admin fixture routes', () => {
     assert.equal(body.companies[0]?.id, created.id)
   })
 
-  it('when a pending company is started, then the row stays pending', async () => {
+  it('when a pending company is started, then the row is processing', async () => {
     const store = new FixtureStore()
     const init = {
       method: 'POST',
@@ -80,11 +80,11 @@ describe('admin fixture routes', () => {
 
     const company = (await response.json()) as Company
     assert.equal(response.status, 200)
-    assert.equal(company.status, COMPANY_STATUS.PENDING)
+    assert.equal(company.status, COMPANY_STATUS.PROCESSING)
     assert.equal(company.failureReason, null)
   })
 
-  it('when a failed company is retried, then the row is pending', async () => {
+  it('when a failed company is retried, then the row is processing', async () => {
     const store = new FixtureStore()
     const init = {
       method: 'POST',
@@ -95,7 +95,7 @@ describe('admin fixture routes', () => {
 
     const company = (await response.json()) as Company
     assert.equal(response.status, 200)
-    assert.equal(company.status, COMPANY_STATUS.PENDING)
+    assert.equal(company.status, COMPANY_STATUS.PROCESSING)
     assert.equal(company.failureReason, null)
   })
 })

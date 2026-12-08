@@ -60,7 +60,7 @@ describe('admin companies', () => {
     assert.equal(body.error.code, 'unauthorized')
   })
 
-  it('when a company is created, then the response is 201 and pending before any download, and a second start does not run again', async () => {
+  it('when a company is created, then the response is 201 and processing before the download ends, and a second start does not run again', async () => {
     const ingest = recordingIngest()
     const app = appWith(ingest)
     const first = await postCompany(app, 'New Filing Inc.', 'New Filing')
@@ -71,14 +71,14 @@ describe('admin companies', () => {
     const list = (await listed.json()) as { companies: { status: string }[] }
 
     assert.equal(first.status, 201)
-    assert.equal(created.status, COMPANY_STATUS.pending)
+    assert.equal(created.status, COMPANY_STATUS.processing)
     assert.equal(ingest.downloaded, false)
     assert.deepEqual(ingest.starts, ['new-filing'])
     assert.equal(second.status, 201)
     assert.equal(list.companies.length, 17)
   })
 
-  it('when retry runs while idle, then the company is pending and a workflow starts', async () => {
+  it('when retry runs while idle, then the company is processing and a workflow starts', async () => {
     const ingest = recordingIngest()
     const app = appWith(ingest)
     await postCompany(app, 'New Filing Inc.', 'New Filing')
@@ -94,7 +94,7 @@ describe('admin companies', () => {
     const blocked = await app.request('http://localhost/api/v1/admin/companies/new-filing/retries', init)
 
     assert.equal(retry.status, 200)
-    assert.equal(retryBody.status, COMPANY_STATUS.pending)
+    assert.equal(retryBody.status, COMPANY_STATUS.processing)
     assert.equal(blocked.status, 200)
     assert.deepEqual(ingest.starts, ['new-filing', 'new-filing'])
   })

@@ -1,5 +1,6 @@
 export const STOP_TEXT = {
   NOT_READY: 'This company is not ready.',
+  PROCESSING: 'This company is still downloading.',
   UNKNOWN: 'This company is private or unknown.',
   REFUSE: 'The stored files do not contain the answer.',
 } as const

@@ -27,6 +27,10 @@ describe('companyStopText', () => {
     assert.equal(companyStopText(company(COMPANY_STATUS.PENDING, null)), STOP_TEXT.NOT_READY)
   })
 
+  it('when the company is processing, then the stop says the download is still running', () => {
+    assert.equal(companyStopText(company(COMPANY_STATUS.PROCESSING, null)), STOP_TEXT.PROCESSING)
+  })
+
   it('when the company failed with a reason, then the stop is that reason', () => {
     assert.equal(companyStopText(company(COMPANY_STATUS.FAILED, 'The glossy annual report is missing.')), 'The glossy annual report is missing.')
   })

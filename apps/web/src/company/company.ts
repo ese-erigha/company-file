@@ -1,5 +1,6 @@
 export const COMPANY_STATUS = {
   PENDING: 'pending',
+  PROCESSING: 'processing',
   READY: 'ready',
   FAILED: 'failed',
 } as const

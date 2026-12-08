@@ -16,6 +16,7 @@ export type Form = (typeof FORM)[keyof typeof FORM]
 
 export const COMPANY_STATUS = {
   pending: 'pending',
+  processing: 'processing',
   ready: 'ready',
   failed: 'failed',
 } as const

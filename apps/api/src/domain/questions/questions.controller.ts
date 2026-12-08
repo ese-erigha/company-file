@@ -25,6 +25,9 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
     if (!decision.allowed) {
       throw new RequestError(429, ERROR_CODE.rateLimited, 'Too many questions this hour.', decision.retryAfterSeconds)
     }
+    if (company.status === COMPANY_STATUS.processing) {
+      throw new RequestError(409, ERROR_CODE.conflict, STOP_SENTENCE.processing)
+    }
     if (company.status !== COMPANY_STATUS.ready) {
       const message = company.failureReason === '' ? STOP_SENTENCE.pending : company.failureReason
       throw new RequestError(409, ERROR_CODE.conflict, message)

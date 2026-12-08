@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import type { Company } from '../company/company'
 import { asApiError, type ApiError } from '../services/api/http-client'
@@ -55,6 +55,15 @@ export function useAdminCompanies() {
     }
   }
 
+  const refresh = useCallback(async (token: string) => {
+    try {
+      const companies = await listCompanies(token)
+      setState((current) => ({ ...current, companies, error: null, hasLoaded: true }))
+    } catch (failure) {
+      setState((current) => ({ ...current, error: asApiError(failure) }))
+    }
+  }, [])
+
   async function retry(token: string, companyId: string) {
     setState((current) => ({ ...current, retryingId: companyId, error: null }))
     try {
@@ -66,5 +75,5 @@ export function useAdminCompanies() {
     }
   }
 
-  return { state, load, add, retry }
+  return { state, load, add, retry, refresh }
 }

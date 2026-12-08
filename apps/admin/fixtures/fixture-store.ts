@@ -52,7 +52,7 @@ export class FixtureStore {
   retry(companyId: string): Company {
     const company = this.companies.find((item) => item.id === companyId)
     if (!company) throw new FixtureRequestError(404, 'not_found', COMPANY_MISSING_MESSAGE)
-    company.status = COMPANY_STATUS.PENDING
+    company.status = COMPANY_STATUS.PROCESSING
     company.failureReason = null
     company.updatedAt = this.tick()
     return company

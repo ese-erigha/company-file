@@ -50,6 +50,14 @@ export class CompanyIngest extends WorkflowEntrypoint<ApiEnv, CompanyIngestParam
         })
         return COMPANY_STATUS.ready
       })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'The download failed.'
+      await depsFromEnv(this.env).companies.setStatus({
+        id: companyId,
+        status: COMPANY_STATUS.failed,
+        failureReason: message.slice(0, 500),
+        updatedAt: Date.now(),
+      })
     } finally {
       ingestLock.finish()
     }

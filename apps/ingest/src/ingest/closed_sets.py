@@ -3,6 +3,7 @@
 
 class CompanyStatus:
     pending = "pending"
+    processing = "processing"
     ready = "ready"
     failed = "failed"
 

@@ -6,9 +6,10 @@ import { BUTTON_SIZE, BUTTON_VARIANT } from '../ui/button.constants'
 import { ADMIN_TEXT } from './admin.constants'
 import { CompanyStatusPill } from './company-status-pill'
 
-function rowAction(status: CompanyStatus): string | null {
-  if (status === COMPANY_STATUS.PENDING) return ADMIN_TEXT.START
-  if (status === COMPANY_STATUS.FAILED) return ADMIN_TEXT.RETRY
+function rowAction(status: CompanyStatus): { label: string; disabled: boolean } | null {
+  if (status === COMPANY_STATUS.PENDING) return { label: ADMIN_TEXT.START, disabled: false }
+  if (status === COMPANY_STATUS.PROCESSING) return { label: ADMIN_TEXT.PROCESSING, disabled: true }
+  if (status === COMPANY_STATUS.FAILED) return { label: ADMIN_TEXT.RETRY, disabled: false }
   return null
 }
 
@@ -44,11 +45,12 @@ export function CompanyRow({ company, isRetrying, onRetry }: CompanyRowProps) {
           <Button
             variant={BUTTON_VARIANT.SECONDARY}
             size={BUTTON_SIZE.SM}
-            isPending={isRetrying}
+            disabled={action.disabled}
+            isPending={isRetrying || action.disabled}
             onClick={() => onRetry(company.id)}
           >
-            {isRetrying ? null : <RowActionIcon status={company.status} />}
-            {action}
+            {isRetrying || action.disabled ? null : <RowActionIcon status={company.status} />}
+            {action.label}
           </Button>
         )}
       </div>

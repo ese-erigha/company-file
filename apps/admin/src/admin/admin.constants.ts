@@ -9,7 +9,10 @@ export const ADMIN_TEXT = {
   ADD_TITLE: 'Add a company',
   LIST_TITLE: 'Every company',
   START: 'Start',
+  PROCESSING: 'Processing',
   RETRY: 'Retry',
   EMPTY: 'No company is stored.',
   REASON: 'Failure reason',
 } as const
+
+export const COMPANY_POLL_MS = 4000
