@@ -6,7 +6,7 @@ COPY pyproject.toml ./
 # pypdf imports at startup. fonttools decodes CFF Type1 fonts in the annual report.
 # The CPU torch wheel is smaller than the default GPU wheel. GLiNER finds the names.
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
- && pip install --no-cache-dir "pypdf>=5.1.0" "fonttools>=4.55.0" "gliner>=0.2.16" "tiktoken>=0.8.0"
+ && pip install --no-cache-dir "pypdf>=5.1.0" "fonttools>=4.55.0" "gliner>=0.2.16" "tiktoken>=0.8.0" "sentencepiece>=0.2.0" "transformers>=4.51.3,<5"
 COPY src /app/src
 ENV PYTHONPATH=/app/src
 ENV HF_HOME=/opt/hf
