@@ -79,6 +79,7 @@ function readyApp(
     adminOrigin: 'https://admin.example',
     now,
     ingest: { async start() { return false } },
+    ingestQueue: { async start() { return true } },
     embedder: signalEmbedder,
     vectors: idleVectorIndex,
     evalToken,

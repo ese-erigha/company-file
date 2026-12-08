@@ -45,6 +45,7 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
     adminOrigin: ADMIN_ORIGIN,
     now: () => 50,
     ingest,
+    ingestQueue: { async start() { return true } },
     embedder: signalEmbedder,
     vectors: idleVectorIndex,
     evalToken: '',

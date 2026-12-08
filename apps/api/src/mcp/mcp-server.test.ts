@@ -156,6 +156,7 @@ function depsWithToken(mcpToken: string): ApiDeps {
     adminOrigin: 'https://admin.example',
     now: () => 1,
     ingest: { async start() { return false } },
+    ingestQueue: { async start() { return true } },
     embedder: signalEmbedder,
     vectors: idleVectorIndex,
     limitQuestions: { async consume() { return { allowed: true } } },

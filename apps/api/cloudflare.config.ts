@@ -16,6 +16,7 @@ const ingestContainer = defineContainer(containerOptions)
 const dailyCheck = triggers.scheduled({ schedule: '0 11 * * *' })
 
 const companyIngestExport = { name: 'company-file-staging-company-ingest' }
+const ingestQueueExport = { name: 'company-file-staging-ingest-queue' }
 const questionLimiterExport = { storage: 'sqlite' as const }
 const ingestContainerExport = { storage: 'sqlite' as const, container: ingestContainer }
 const databaseBinding = {
@@ -26,6 +27,11 @@ const ingestWorkflowBinding = {
   name: 'company-file-staging-company-ingest',
   worker: 'company-file-staging-api',
   exportName: 'CompanyIngest',
+}
+const ingestQueueBinding = {
+  name: 'company-file-staging-ingest-queue',
+  worker: 'company-file-staging-api',
+  exportName: 'IngestQueue',
 }
 const questionLimiterBinding = {
   worker: 'company-file-staging-api',
@@ -48,12 +54,14 @@ const config = {
     triggers: [dailyCheck],
     exports: {
       CompanyIngest: exports.workflow(companyIngestExport),
+      IngestQueue: exports.workflow(ingestQueueExport),
       QuestionLimiter: exports.durableObject(questionLimiterExport),
       IngestContainer: exports.durableObject(ingestContainerExport),
     },
     env: {
       DB: bindings.d1(databaseBinding),
       COMPANY_INGEST: bindings.workflow(ingestWorkflowBinding),
+      INGEST_QUEUE: bindings.workflow(ingestQueueBinding),
       QUESTION_LIMITER: bindings.durableObject(questionLimiterBinding),
       INGEST: bindings.durableObject(ingestBinding),
       CHUNK_VECTORS: bindings.vectorize(vectorBinding),

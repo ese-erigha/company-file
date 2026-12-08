@@ -14,11 +14,13 @@ const config = {
     triggers: [dailyCheck],
     exports: {
       CompanyIngest: exports.workflow(companyIngestExport),
+      IngestQueue: exports.workflow(ingestQueueExport),
       QuestionLimiter: exports.durableObject(questionLimiterExport),
       IngestContainer: exports.durableObject(ingestContainerExport),
     },
     env: {
       COMPANY_INGEST: bindings.workflow(ingestWorkflowBinding),
+      INGEST_QUEUE: bindings.workflow(ingestQueueBinding),
       QUESTION_LIMITER: bindings.durableObject(questionLimiterBinding),
       INGEST: bindings.durableObject(ingestBinding),
     },

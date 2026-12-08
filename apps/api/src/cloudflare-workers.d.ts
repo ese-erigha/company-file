@@ -29,6 +29,7 @@ declare module 'cloudflare:workers' {
   export interface WorkflowStep {
     do<T>(name: string, callback: () => Promise<T>): Promise<T>
     do<T>(name: string, config: WorkflowStepConfig, callback: () => Promise<T>): Promise<T>
+    sleep(name: string, duration: string): Promise<void>
   }
 
   export class WorkflowEntrypoint<Env = unknown, Params = unknown> {
