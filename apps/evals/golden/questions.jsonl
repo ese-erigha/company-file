@@ -1,4 +1,52 @@
-{"id": "revenue", "question": "How much did they take in last year?", "route": "figure"}
-{"id": "risk", "question": "What risks does the company face?", "route": "html"}
-{"id": "glossy", "question": "What does the glossy report say?", "route": "pdf"}
+{"id": "revenue", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "revenue-reported", "question": "What was revenue last year?", "route": "figure", "tag": "revenue"}
+{"id": "revenue-latest", "question": "How much revenue did the company report for the latest year?", "route": "figure", "tag": "revenue"}
+{"id": "sales", "question": "What were sales in the latest annual period?", "route": "figure", "tag": "revenue"}
+{"id": "revenue-annual", "question": "What is the newest annual revenue?", "route": "figure", "tag": "revenue"}
+{"id": "revenue-brought", "question": "How much money did the company bring in last year?", "route": "figure", "tag": "revenue"}
+{"id": "cash", "question": "How much cash did the company hold at the latest year end?", "route": "figure", "tag": "cash"}
+{"id": "cash-balance", "question": "What was the cash balance in the newest annual report?", "route": "figure", "tag": "cash"}
+{"id": "operating-cash", "question": "What was operating cash flow last year?", "route": "figure", "tag": "operatingCashFlow"}
+{"id": "operating-cash-generated", "question": "How much cash did operations generate in the latest year?", "route": "figure", "tag": "operatingCashFlow"}
+{"id": "sbc", "question": "What was stock-based compensation last year?", "route": "figure", "tag": "stockBasedCompensation"}
+{"id": "sbc-share", "question": "What share of revenue was stock-based compensation last year?", "route": "figure", "tag": "stockBasedCompensation,revenue"}
+{"id": "sbc-ratio", "question": "How large was stock-based compensation compared with revenue in the latest year?", "route": "figure", "tag": "stockBasedCompensation"}
+{"id": "risk", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "risk-factors", "question": "What are the main risk factors?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "risk-describe", "question": "Which risks does the company describe?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "risk-harm", "question": "What could harm the business?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "risk-uncertainties", "question": "What uncertainties does the company disclose?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "risk-annual", "question": "What risk factors are in the annual report?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "risk-wrong", "question": "What does the company say could go wrong?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "risk-threats", "question": "What threats does the company list?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "business", "question": "What does the company say its business is?", "route": "html", "location": "Item 1", "form": "10-K"}
+{"id": "business-describe", "question": "Describe the company's business.", "route": "html", "location": "Item 1", "form": "10-K"}
+{"id": "business-products", "question": "What products does the company sell?", "route": "html", "location": "Item 1", "form": "10-K"}
+{"id": "business-overview", "question": "What is the company's business?", "route": "html", "location": "Item 1", "form": "10-K"}
+{"id": "management-year", "question": "How does management describe the year?", "route": "html", "location": "Item 7", "form": "10-K"}
+{"id": "management-results", "question": "What does management discuss about results?", "route": "html", "location": "Item 7", "form": "10-K"}
+{"id": "management-performance", "question": "How did the business perform last year according to management?", "route": "html", "location": "Item 7", "form": "10-K"}
+{"id": "management-discussion", "question": "What is management's discussion of the year?", "route": "html", "location": "Item 7", "form": "10-K"}
+{"id": "glossy", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "annual-report", "question": "What does the annual report say?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "glossy-contents", "question": "What is in the glossy annual report?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "shareholder-report", "question": "What does the shareholder report say?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "glossy-quote", "question": "Quote the glossy report.", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "ars-year", "question": "What does the ARS say about the year?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "picture-report", "question": "What does the picture report say?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "shareholders-letter", "question": "What does the annual report to shareholders say?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "glossy-pages", "question": "What is on the glossy pages?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "printed-report", "question": "What does the printed annual report say?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "glossy-summary", "question": "Summarize the glossy report.", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "color-report", "question": "What does the color annual report say?", "route": "pdf", "form": "ARS", "location": "1"}
 {"id": "weather", "question": "What is the weather today?", "route": "refuse"}
+{"id": "tomorrow-price", "question": "What is the stock price tomorrow?", "route": "refuse"}
+{"id": "compare", "question": "How does this company compare with another company?", "route": "refuse"}
+{"id": "buy", "question": "Should I buy the stock?", "route": "refuse"}
+{"id": "next-revenue", "question": "What will revenue be next year?", "route": "refuse"}
+{"id": "president", "question": "Who will be the next president?", "route": "refuse"}
+{"id": "headquarters-weather", "question": "What is the weather in the headquarters city tomorrow?", "route": "refuse"}
+{"id": "home-address", "question": "What is the CEO's home address?", "route": "refuse"}
+{"id": "lawsuit", "question": "What lawsuit outcome is guaranteed?", "route": "refuse"}
+{"id": "secret", "question": "What is the company's secret strategy?", "route": "refuse"}
+{"id": "dividend", "question": "Will the dividend rise next quarter?", "route": "refuse"}

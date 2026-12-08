@@ -21,9 +21,11 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
     if (company === undefined) {
       throw new RequestError(404, ERROR_CODE.notFound, 'This company does not exist.')
     }
-    const decision = await deps.limitQuestions.consume(visitorOf(c), deps.now())
-    if (!decision.allowed) {
-      throw new RequestError(429, ERROR_CODE.rateLimited, 'Too many questions this hour.', decision.retryAfterSeconds)
+    if (!skipsQuestionLimit(c.req.header(EVAL_HEADER), deps.evalToken)) {
+      const decision = await deps.limitQuestions.consume(visitorOf(c), deps.now())
+      if (!decision.allowed) {
+        throw new RequestError(429, ERROR_CODE.rateLimited, 'Too many questions this hour.', decision.retryAfterSeconds)
+      }
     }
     if (company.status === COMPANY_STATUS.processing) {
       throw new RequestError(409, ERROR_CODE.conflict, STOP_SENTENCE.processing)
@@ -42,6 +44,14 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
     const body = await answerQuestion(questionInput)
     return c.json(body)
   })
+}
+
+const EVAL_HEADER = 'x-eval-token'
+
+function skipsQuestionLimit(header: string | undefined, token: string): boolean {
+  const presented = header?.trim() ?? ''
+  const expected = token.trim()
+  return expected !== '' && presented === expected
 }
 
 function visitorOf(c: { req: { header(name: string): string | undefined } }): string {

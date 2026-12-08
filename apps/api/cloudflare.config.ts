@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineContainer, exports } from 'cf/config'
+import { bindings, defineConfig, defineContainer, exports, triggers } from 'cf/config'
 import * as entrypoint from './src/index.ts' with { type: 'cf-worker' }
 
 const WEB_ORIGIN = 'https://company-file-staging-web.ese-erigha.workers.dev'
@@ -12,6 +12,7 @@ const containerOptions = {
   maxInstances: 2,
 }
 const ingestContainer = defineContainer(containerOptions)
+const dailyCheck = triggers.scheduled({ schedule: '0 11 * * *' })
 
 const companyIngestExport = { name: 'company-file-staging-company-ingest' }
 const questionLimiterExport = { storage: 'sqlite' as const }
@@ -43,6 +44,7 @@ const config = {
     compatibilityDate: '2026-11-11',
     workersDev: true,
     observability: { enabled: true },
+    triggers: [dailyCheck],
     exports: {
       CompanyIngest: exports.workflow(companyIngestExport),
       QuestionLimiter: exports.durableObject(questionLimiterExport),

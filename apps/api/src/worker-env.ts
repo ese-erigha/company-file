@@ -27,6 +27,7 @@ export type ApiEnv = {
   ADMIN_TOKEN: string
   OPENROUTER_API_KEY?: string
   SEC_CONTACT_EMAIL?: string
+  EVAL_TOKEN?: string
 }
 
 export function depsFromEnv(env: ApiEnv): ApiDeps {
@@ -49,6 +50,7 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
     // A direct call keeps the Workers fetch receiver. Passing fetch itself throws.
     embedder: embedderFromKey(env.OPENROUTER_API_KEY, (input, init) => fetch(input, init)),
     vectors: vectorIndexFromBinding(env.CHUNK_VECTORS),
+    evalToken: env.EVAL_TOKEN ?? '',
     limitQuestions: {
       async consume(visitor, now) {
         const id = env.QUESTION_LIMITER.idFromName(visitor)

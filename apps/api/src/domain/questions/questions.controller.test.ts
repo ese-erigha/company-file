@@ -50,9 +50,21 @@ describe('question route', () => {
     assert.equal(blocked.status, 429)
     assert.equal(nextHour.status, 200)
   })
+
+  it('when the eval token matches, then the hourly cap does not apply', async () => {
+    const harness = readyApp(COMPANY_STATUS.ready, () => 1_700_000_000_000, 'eval-token', 'closed')
+    await harness.prepare()
+    const response = await ask(harness.app, 'How much did they take in last year?', 'eval-token')
+    assert.equal(response.status, 200)
+  })
 })
 
-function readyApp(status: CompanyStatus = COMPANY_STATUS.ready, now: () => number = () => 1_700_000_000_000) {
+function readyApp(
+  status: CompanyStatus = COMPANY_STATUS.ready,
+  now: () => number = () => 1_700_000_000_000,
+  evalToken = '',
+  limit: 'open' | 'closed' = 'open',
+) {
   const database = openMemoryDatabase()
   const companies = new CompanyRepository(database)
   const facts = new FactRepository(database)
@@ -68,8 +80,13 @@ function readyApp(status: CompanyStatus = COMPANY_STATUS.ready, now: () => numbe
     ingest: { async start() { return false } },
     embedder: signalEmbedder,
     vectors: idleVectorIndex,
+    evalToken,
     limitQuestions: {
       consume(_visitor, at) {
+        if (limit === 'closed') {
+          const refusal = { allowed: false as const, retryAfterSeconds: 60 }
+          return Promise.resolve(refusal)
+        }
         const limitInput = { store, now: at }
         return consumeQuestionLimit(limitInput)
       },
@@ -100,13 +117,14 @@ function readyApp(status: CompanyStatus = COMPANY_STATUS.ready, now: () => numbe
   }
 }
 
-async function ask(app: ReturnType<typeof createApp>, question: string): Promise<Response> {
+async function ask(app: ReturnType<typeof createApp>, question: string, evalToken = ''): Promise<Response> {
   const payload = { question }
   const body = JSON.stringify(payload)
-  const init = {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': 'visitor-a' },
-    body,
+  const headers = {
+    'Content-Type': 'application/json',
+    'cf-connecting-ip': 'visitor-a',
+    'x-eval-token': evalToken,
   }
+  const init = { method: 'POST', headers, body }
   return app.request('http://localhost/api/v1/companies/apple-live/questions', init)
 }
