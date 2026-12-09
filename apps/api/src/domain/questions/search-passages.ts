@@ -15,7 +15,14 @@ export type PassageSearch = {
   search(query: PassageQuery): Promise<ChunkRecord[]>
 }
 
-export function passageSearch(chunks: ChunkRepository, embed: Embedder, vectors: VectorIndex): PassageSearch {
+export type Reranker = (question: string, passages: ChunkRecord[]) => Promise<ChunkRecord[]>
+
+export function passageSearch(
+  chunks: ChunkRepository,
+  embed: Embedder,
+  vectors: VectorIndex,
+  rerank?: Reranker,
+): PassageSearch {
   return {
     async search(query: PassageQuery) {
       const keywordInput = {
@@ -27,9 +34,35 @@ export function passageSearch(chunks: ChunkRepository, embed: Embedder, vectors:
       const keyword = await chunks.searchKeywords(keywordInput)
       const semantic = await semanticPassages(chunks, embed, vectors, query)
       const stored = await chunks.listByCompanyAndFileType(query.companyId, query.fileType)
-      return orderPassages(query.question, query.fileType, mergePassages(keyword, semantic, PASSAGE_LIMIT), stored)
+      const merged = mergePassages(keyword, semantic, PASSAGE_LIMIT)
+      const prepared = await rerankMerged(query.question, query.fileType, merged, stored, rerank)
+      return prepared
     },
   }
+}
+
+export async function rerankMerged(
+  question: string,
+  fileType: FileType,
+  merged: ChunkRecord[],
+  stored: ChunkRecord[],
+  rerank?: Reranker,
+): Promise<ChunkRecord[]> {
+  const reranked = rerank === undefined || merged.length < 2 ? merged : await rerank(question, merged)
+  return orderPassages(question, fileType, reranked, stored)
+}
+
+export function applyRerankOrder(passages: ChunkRecord[], indexes: number[]): ChunkRecord[] {
+  const ordered: ChunkRecord[] = []
+  for (const index of indexes) {
+    const row = passages[index]
+    if (row !== undefined && !ordered.includes(row)) ordered.push(row)
+  }
+  if (ordered.length === 0) return passages
+  for (const row of passages) {
+    if (!ordered.includes(row)) ordered.push(row)
+  }
+  return ordered
 }
 
 async function semanticPassages(

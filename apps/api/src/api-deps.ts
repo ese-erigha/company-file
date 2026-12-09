@@ -1,6 +1,8 @@
 import type { Embedder } from 'db'
 import type { ChunkRepository, CompanyRepository, EntityRepository, FactRepository } from 'db'
 
+import type { Reranker } from './domain/questions/search-passages.ts'
+import type { AnswerWriter } from './domain/questions/usecases/answer-question.usecase.ts'
 import type { RateLimitDecision } from './question-limit.ts'
 import type { VectorIndex } from './vectors/vector-index.ts'
 
@@ -27,6 +29,8 @@ export type ApiDeps = {
   now: () => number
   ingest: IngestStarter
   ingestQueue: IngestQueueStarter
+  reranker: Reranker
+  writer: AnswerWriter
   embedder: Embedder
   vectors: VectorIndex
   limitQuestions: QuestionGate

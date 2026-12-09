@@ -28,6 +28,6 @@ export {
   ROUTE_MIN_SIMILARITY,
   SEC_MAX_REQUESTS_PER_SECOND,
 } from './limits.ts'
-export { ANSWER_MODEL_ID, EMBEDDING_DIMENSION, EMBEDDING_INPUT_TYPE, EMBEDDING_MODEL_ID, ENTITY_MODEL_ID, FIGURE_TAGS } from './models.ts'
+export { ANSWER_MODEL_ID, EMBEDDING_DIMENSION, EMBEDDING_INPUT_TYPE, EMBEDDING_MODEL_ID, ENTITY_MODEL_ID, FIGURE_TAGS, RERANK_MODEL_ID } from './models.ts'
 export type { EmbeddingInputType } from './models.ts'
 export { STOP_SENTENCE } from './sentences.ts'

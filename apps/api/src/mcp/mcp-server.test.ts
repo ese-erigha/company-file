@@ -158,6 +158,8 @@ function depsWithToken(mcpToken: string): ApiDeps {
     ingest: { async start() { return false } },
     ingestQueue: { async start() { return true } },
     embedder: signalEmbedder,
+    reranker: async (_question, passages) => passages,
+    writer: { async write(request) { return request.draft } },
     vectors: idleVectorIndex,
     limitQuestions: { async consume() { return { allowed: true } } },
     evalToken: '',

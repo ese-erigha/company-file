@@ -253,7 +253,17 @@ Start this stage only when a printed eval shows the gap.
 
 Do not start this stage to try the tool.
 
-## 9. Rules that hold in every stage
+## 9. The answer sentence
+
+### Stage 20. One sentence from the tool result
+
+The screen returns the stored quote, cut at 500 characters. This stage calls the answer model. It does not wait on the printed gap in stage 19.
+
+- **Build:** Call `anthropic/claude-haiku-5.5` for a figure, an HTML answer, a PDF answer, and a graph answer. Set temperature to 0. Turn thinking off. Put the answer rules before the passages. A refuse result skips the call and keeps the refuse sentence. The citations stay.
+- **Local check:** A test proves the sentence is the model response and the citations are unchanged. A refuse result makes no model call.
+- **Staging check:** An HTML answer is one sentence. The citation still quotes the filing.
+
+## 10. Rules that hold in every stage
 
 - A public search does not start ingest.
 - A figure value comes from the fact table. The model does not choose it or the period.

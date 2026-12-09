@@ -8,7 +8,7 @@ import type { Hono } from 'hono'
 
 import type { ApiDeps } from '../../api-deps.ts'
 import { RequestError } from '../../http-error.ts'
-import { answerQuestion } from './usecases/answer-question.usecase.ts'
+import { answerQuestion, finishAnswer } from './usecases/answer-question.usecase.ts'
 import { passageSearch } from './search-passages.ts'
 
 export function registerQuestions(routes: Hono, deps: ApiDeps): void {
@@ -34,7 +34,7 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
       const message = company.failureReason === '' ? STOP_SENTENCE.pending : company.failureReason
       throw new RequestError(409, ERROR_CODE.conflict, message)
     }
-    const search = passageSearch(deps.chunks, deps.embedder, deps.vectors)
+    const search = passageSearch(deps.chunks, deps.embedder, deps.vectors, deps.reranker)
     const graph = async () => {
       const mentions = await deps.entities.listByCompany(company.id)
       const chunks = await deps.chunks.listByCompany(company.id)
@@ -48,7 +48,8 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
       embedder: deps.embedder,
       graph,
     }
-    const body = await answerQuestion(questionInput)
+    const draft = await answerQuestion(questionInput)
+    const body = await finishAnswer(draft, question, deps.writer)
     return c.json(body)
   })
 }
