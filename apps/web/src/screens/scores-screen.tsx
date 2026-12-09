@@ -1,3 +1,4 @@
+import { emphasizeNumbers } from '../scores/emphasize-numbers'
 import { QuestionList } from '../scores/question-list'
 import { SCORES_TEXT } from '../scores/scores.constants'
 import { useScores } from '../scores/use-scores'
@@ -19,8 +20,8 @@ export function ScoresScreen() {
       {scores.error ? <ErrorMessage className="mt-8" message={readErrorText(scores.error)} /> : null}
       {published ? (
         <div className="mt-4">
-          <p className="text-sm leading-6 text-mute">{published.about}</p>
-          <p className="mt-3 text-sm leading-6 text-mute">{published.split}</p>
+          <p className="text-sm leading-6 text-mute">{emphasizeNumbers(published.about)}</p>
+          <p className="mt-3 text-sm leading-6 text-mute">{emphasizeNumbers(published.split)}</p>
           <ul className="mt-4 space-y-3">
             {published.scores
               .filter((score) => score.group === 'main')
