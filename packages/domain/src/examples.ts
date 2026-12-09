@@ -18,6 +18,9 @@ export const ROUTE_EXAMPLES = {
   [ROUTE.pdf]: [
     'What does the glossy annual report say about the year?',
     'What does the glossy report say?',
+    'What does the shareholder report say?',
+    'What does the picture report say?',
+    'What does the ARS say about the year?',
   ],
   [ROUTE.refuse]: [
     'How does this company compare with another company?',

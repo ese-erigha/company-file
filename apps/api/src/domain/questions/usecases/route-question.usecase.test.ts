@@ -22,4 +22,9 @@ describe('route question', () => {
     assert.equal(second, ROUTE.html)
     assert.equal(calls - afterFirst, 1)
   })
+
+  it('when the question names a shareholder report, then the route is pdf', async () => {
+    const route = await routeQuestion('What does the shareholder report say?', signalEmbedder)
+    assert.equal(route, ROUTE.pdf)
+  })
 })
