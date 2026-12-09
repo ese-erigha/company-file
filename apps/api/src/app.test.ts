@@ -62,6 +62,22 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
 }
 
 describe('api app', () => {
+  it('when the scores are requested, then the body lists recall and the FinanceBench footnote', async () => {
+    const response = await createApp(buildDeps()).request('http://localhost/api/v1/evals')
+    const body = (await response.json()) as {
+      subject: string
+      scores: { id: string; value: number }[]
+      financebench: { hits: number; total: number }
+    }
+
+    assert.equal(response.status, 200)
+    assert.equal(body.subject, 'Microsoft golden questions')
+    assert.equal(body.scores.find((score) => score.id === 'recall')?.value, 0.679)
+    assert.equal(body.scores.some((score) => score.id === 'precision'), true)
+    assert.equal(body.financebench.hits, 4)
+    assert.equal(body.financebench.total, 36)
+  })
+
   it('when health is requested, then the body is ok', async () => {
     const response = await createApp(buildDeps()).request('http://localhost/health')
     assert.equal(response.status, 200)

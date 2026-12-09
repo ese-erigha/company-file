@@ -1,8 +1,10 @@
+import { publishedScores } from '../../api/src/domain/evals/published-scores.ts'
 import { STOP_TEXT } from '../src/company/company.constants.ts'
 import { FixtureRequestError, FixtureStore } from './fixture-store.ts'
 import { errorResponse, jsonResponse } from './send-response.ts'
 
 const COMPANIES_PATH = '/companies'
+const EVALS_PATH = '/evals'
 
 /** Answers one public /api/v1 request from the fixture store. */
 export async function answerRequest(store: FixtureStore, request: Request): Promise<Response> {
@@ -19,6 +21,7 @@ async function route(store: FixtureStore, request: Request): Promise<Response> {
   const { pathname } = url
   const method = request.method
 
+  if (method === 'GET' && pathname === EVALS_PATH) return jsonResponse(200, publishedScores())
   if (method === 'GET' && pathname === COMPANIES_PATH) return listOrSearch(store, url)
   if (method === 'GET') {
     const companyId = readCompanyId(pathname, '')

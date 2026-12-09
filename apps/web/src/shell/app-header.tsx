@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import { AppLogo } from './app-logo'
-import { HOME_PATH } from './navigation.constants'
+import { HOME_PATH, SCORES_PATH } from './navigation.constants'
 import { SHELL_TEXT } from './shell.constants'
 
 export function AppHeader() {
@@ -16,7 +16,9 @@ export function AppHeader() {
           <AppLogo className="size-7" />
           <span className="text-[17px] font-semibold tracking-[-0.02em] text-ink">{SHELL_TEXT.NAME}</span>
         </Link>
-        <p className="hidden text-[13px] text-mute sm:block">{SHELL_TEXT.TAGLINE}</p>
+        <Link to={SCORES_PATH} className="text-[13px] text-mute">
+          {SHELL_TEXT.SCORES}
+        </Link>
       </div>
     </header>
   )
