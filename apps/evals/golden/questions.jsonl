@@ -27,18 +27,18 @@
 {"id": "management-results", "question": "What does management discuss about results?", "route": "html", "location": "Item 7", "form": "10-K"}
 {"id": "management-performance", "question": "How did the business perform last year according to management?", "route": "html", "location": "Item 7", "form": "10-K"}
 {"id": "management-discussion", "question": "What is management's discussion of the year?", "route": "html", "location": "Item 7", "form": "10-K"}
-{"id": "glossy", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "annual-report", "question": "What does the annual report say?", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "glossy-contents", "question": "What is in the glossy annual report?", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "shareholder-report", "question": "What does the shareholder report say?", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "glossy-quote", "question": "Quote the glossy report.", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "ars-year", "question": "What does the ARS say about the year?", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "picture-report", "question": "What does the picture report say?", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "shareholders-letter", "question": "What does the annual report to shareholders say?", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "glossy-pages", "question": "What is on the glossy pages?", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "printed-report", "question": "What does the printed annual report say?", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "glossy-summary", "question": "Summarize the glossy report.", "route": "pdf", "form": "ARS", "location": "1"}
-{"id": "color-report", "question": "What does the color annual report say?", "route": "pdf", "form": "ARS", "location": "1"}
+{"id": "glossy", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "annual-report", "question": "What does the annual report say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "glossy-contents", "question": "What is in the glossy annual report?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "shareholder-report", "question": "What does the shareholder report say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "glossy-quote", "question": "Quote the glossy report.", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "ars-year", "question": "What does the ARS say about the year?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "picture-report", "question": "What does the picture report say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "shareholders-letter", "question": "What does the annual report to shareholders say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "glossy-pages", "question": "What is on the glossy pages?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "printed-report", "question": "What does the printed annual report say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "glossy-summary", "question": "Summarize the glossy report.", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "color-report", "question": "What does the color annual report say?", "route": "pdf", "form": "ARS", "location": "3"}
 {"id": "weather", "question": "What is the weather today?", "route": "refuse"}
 {"id": "tomorrow-price", "question": "What is the stock price tomorrow?", "route": "refuse"}
 {"id": "compare", "question": "How does this company compare with another company?", "route": "refuse"}

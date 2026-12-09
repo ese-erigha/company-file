@@ -8,15 +8,22 @@ import {
 } from 'company-file-domain'
 import type { Embedder } from 'db'
 
+const exampleVectors = new Map<string, Promise<number[]>>()
+
 export async function routeQuestion(question: string, embed: Embedder): Promise<Route> {
   const questionVector = await embed(question, EMBEDDING_INPUT_TYPE.query)
+  const scored = await Promise.all(
+    PHASE_ONE_ROUTES.map(async (route) => {
+      const score = await bestExampleScore(questionVector, ROUTE_EXAMPLES[route], embed)
+      return { route, score }
+    }),
+  )
   let bestRoute: Route = ROUTE.refuse
   let bestScore = -1
-  for (const route of PHASE_ONE_ROUTES) {
-    const score = await bestExampleScore(questionVector, ROUTE_EXAMPLES[route], embed)
-    if (score > bestScore) {
-      bestScore = score
-      bestRoute = route
+  for (const item of scored) {
+    if (item.score > bestScore) {
+      bestScore = item.score
+      bestRoute = item.route
     }
   }
   if (ROUTE_MIN_SIMILARITY !== null && bestScore < ROUTE_MIN_SIMILARITY) return ROUTE.refuse
@@ -28,13 +35,24 @@ async function bestExampleScore(
   examples: readonly string[],
   embed: Embedder,
 ): Promise<number> {
+  const vectors = await Promise.all(examples.map((example) => cachedExample(example, embed)))
   let best = -1
-  for (const example of examples) {
-    const vector = await embed(example, EMBEDDING_INPUT_TYPE.document)
+  for (const vector of vectors) {
     const score = cosine(questionVector, vector)
     if (score > best) best = score
   }
   return best
+}
+
+function cachedExample(example: string, embed: Embedder): Promise<number[]> {
+  const found = exampleVectors.get(example)
+  if (found !== undefined) return found
+  const pending = embed(example, EMBEDDING_INPUT_TYPE.document).catch((error: unknown) => {
+    exampleVectors.delete(example)
+    throw error
+  })
+  exampleVectors.set(example, pending)
+  return pending
 }
 
 function cosine(left: number[], right: number[]): number {
