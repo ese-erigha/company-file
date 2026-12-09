@@ -115,7 +115,7 @@ def test_when_responses_are_passed_then_the_command_prints_the_counts(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     path = tmp_path / "responses.jsonl"
-    path.write_text("\n".join(scored_row(answer) for answer in ANSWERS), encoding="utf-8")
+    path.write_text(golden_responses(), encoding="utf-8")
     missing = tmp_path / "no-baseline.json"
 
     with pytest.raises(SystemExit) as caught:
@@ -135,7 +135,7 @@ def test_when_the_saved_scores_hold_then_the_command_passes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     path = tmp_path / "responses.jsonl"
-    path.write_text("\n".join(scored_row(answer) for answer in ANSWERS), encoding="utf-8")
+    path.write_text(golden_responses(), encoding="utf-8")
     baseline = tmp_path / "baseline.json"
     saved = {name: 0.0 for name in FLAT}
     baseline.write_text(json.dumps(saved), encoding="utf-8")
@@ -145,6 +145,20 @@ def test_when_the_saved_scores_hold_then_the_command_passes(
 
     assert caught.value.code == 0
     assert capsys.readouterr().err == ""
+
+
+def golden_responses() -> str:
+    rows: list[Answer] = []
+    for answer in ANSWERS:
+        row = dict(answer)
+        if answer["id"] != "glossy":
+            rows.append(row)
+            continue
+        citations = [dict(citation) for citation in answer["citations"]]
+        citations[0]["location"] = "3"
+        row["citations"] = citations
+        rows.append(row)
+    return "\n".join(scored_row(row) for row in rows)
 
 
 def scored_row(answer: Answer) -> str:
