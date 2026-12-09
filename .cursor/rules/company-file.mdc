@@ -75,7 +75,7 @@ The public prefix is `/api/v1`. `/health` stays at the root. JSON fields are cam
 
 ## Repo policy
 
-- Do not commit secrets. Logs omit `ADMIN_TOKEN`, `OPENROUTER_API_KEY`, `EVAL_TOKEN`, `MCP_TOKEN`, and the visitor IP. The eval preview sends `EVAL_TOKEN` and `OPENROUTER_API_KEY` from GitHub Actions secrets.
+- Do not commit secrets. Logs omit `ADMIN_TOKEN`, `OPENROUTER_API_KEY`, `EVAL_TOKEN`, `MCP_TOKEN`, and the visitor IP. The eval preview sends `EVAL_TOKEN` and `OPENROUTER_API_KEY` from GitHub Actions secrets. `MCP_PUBLIC_TOKEN` is the public MCP bearer. The README shows it. Do not publish `MCP_TOKEN`. Do not commit `.env.var`.
 - **Do not commit or push** unless the user asks in that message.
 - **Do not deploy.** A push to `develop` deploys. Forbidden unless the user asks: `cf deploy`, `git push`.
 - Do not mention another product in rules, skills, comments, or workflow names.

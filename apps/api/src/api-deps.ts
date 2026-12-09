@@ -36,4 +36,5 @@ export type ApiDeps = {
   limitQuestions: QuestionGate
   evalToken: string
   mcpToken: string
+  mcpPublicToken: string
 }

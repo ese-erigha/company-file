@@ -35,6 +35,7 @@ export type ApiEnv = {
   SEC_CONTACT_EMAIL?: string
   EVAL_TOKEN?: string
   MCP_TOKEN?: string
+  MCP_PUBLIC_TOKEN?: string
 }
 
 export function depsFromEnv(env: ApiEnv): ApiDeps {
@@ -69,6 +70,7 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
     vectors: vectorIndexFromBinding(env.CHUNK_VECTORS),
     evalToken: env.EVAL_TOKEN ?? '',
     mcpToken: env.MCP_TOKEN ?? '',
+    mcpPublicToken: env.MCP_PUBLIC_TOKEN ?? '',
     limitQuestions: {
       async consume(visitor, now) {
         const id = env.QUESTION_LIMITER.idFromName(visitor)

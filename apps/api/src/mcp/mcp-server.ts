@@ -46,19 +46,17 @@ type ToolCall = {
 }
 
 const NO_COMPANIES: McpCompany[] = []
+const MCP_PUBLIC_BUCKET = 'mcp-public'
+const TOKEN_MISSING = 'The MCP token is not set.'
+const TOKEN_WRONG = 'The MCP token is wrong.'
+
+type McpAccess = 'operator' | 'public'
 
 export function registerMcp(app: Hono, deps: ApiDeps): void {
   app.post('/mcp', async (c) => {
-    if (deps.mcpToken.trim() === '') {
-      throw new RequestError(401, ERROR_CODE.unauthorized, 'The MCP token is not set.')
-    }
-    const header = c.req.header('Authorization')
-    if (header !== `Bearer ${deps.mcpToken}`) {
-      const refusal = toolResult(refuseAnswer(), NO_COMPANIES)
-      const response = rpcResult(null, refusal)
-      return c.json(response)
-    }
+    const access = readMcpAccess(c.req.header('Authorization'), deps)
     const payload = await readRpc(c)
+    if (access === 'public' && payload.method === 'tools/call') await consumePublicCall(deps)
     const search = passageSearch(deps.chunks, deps.embedder, deps.vectors, deps.reranker)
     const call = {
       companies: deps.companies,
@@ -151,6 +149,23 @@ async function readyCompany(companies: CompanyRepository, args: Record<string, u
   const company = await companies.get(textField(args, 'companyId'))
   if (company === undefined || company.status !== COMPANY_STATUS.ready) return undefined
   return company
+}
+
+function readMcpAccess(header: string | undefined, deps: ApiDeps): McpAccess {
+  const operator = deps.mcpToken.trim()
+  const publicToken = deps.mcpPublicToken.trim()
+  if (operator === '' && publicToken === '') {
+    throw new RequestError(401, ERROR_CODE.unauthorized, TOKEN_MISSING)
+  }
+  if (operator !== '' && header === `Bearer ${operator}`) return 'operator'
+  if (publicToken !== '' && header === `Bearer ${publicToken}`) return 'public'
+  throw new RequestError(401, ERROR_CODE.unauthorized, TOKEN_WRONG)
+}
+
+async function consumePublicCall(deps: ApiDeps): Promise<void> {
+  const decision = await deps.limitQuestions.consume(MCP_PUBLIC_BUCKET, deps.now())
+  if (decision.allowed) return
+  throw new RequestError(429, ERROR_CODE.rateLimited, 'Too many questions this hour.', decision.retryAfterSeconds)
 }
 
 function toolResult(body: AnswerBody, companies: McpCompany[]): McpToolResult {

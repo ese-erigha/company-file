@@ -86,6 +86,7 @@ function readyApp(
     vectors: idleVectorIndex,
     evalToken,
     mcpToken: '',
+    mcpPublicToken: '',
     limitQuestions: {
       consume(_visitor, at) {
         if (limit === 'closed') {

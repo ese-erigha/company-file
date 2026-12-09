@@ -225,7 +225,7 @@ On staging:
 
 ### Stage 17. MCP
 
-- **Build:** `apps/api/src/mcp/mcp-server.ts` with `get_company`, `get_figure`, `search_html`, and `search_pdf`. A missing `MCP_TOKEN` returns no citation. `get_figure` does not call a passage index.
+- **Build:** `apps/api/src/mcp/mcp-server.ts` with `get_company`, `get_figure`, `search_html`, and `search_pdf`. A wrong bearer returns 401. `MCP_PUBLIC_TOKEN` allows 30 tool calls an hour. `get_figure` does not call a passage index.
 - **Local check:** the tool results match the HTTP citations for one ready company.
 - **You, after the merge:** set `MCP_TOKEN` on the API Worker.
 - **Staging check:** a client calls `get_figure` and `search_html` and receives the same citations as the public API.

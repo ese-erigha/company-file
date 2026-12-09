@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { COMPANY_STATUS, FACT_KIND, FILE_TYPE, FORM, STOP_SENTENCE } from 'company-file-domain'
+import { COMPANY_STATUS, ERROR_CODE, FACT_KIND, FILE_TYPE, FORM } from 'company-file-domain'
 import {
   ChunkRepository,
   CompanyRepository,
@@ -111,17 +111,60 @@ describe('mcp tools', () => {
     assert.equal(tool.citations[0]?.location, 'Item 1A')
   })
 
-  it('when the token is missing, then the response has no citation', async () => {
+  it('when the bearer token is missing, then the response is unauthorized', async () => {
     const app = createApp(depsWithToken('mcp-secret'))
     const payload = { jsonrpc: '2.0', id: 1, method: 'tools/call' }
     const body = JSON.stringify(payload)
     const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }
     const response = await app.request('http://localhost/mcp', init)
-    const result = (await response.json()) as { result: { answer: string; citations: unknown[] } }
+    const result = (await response.json()) as { error: { code: string; message: string } }
+
+    assert.equal(response.status, 401)
+    assert.equal(result.error.code, ERROR_CODE.unauthorized)
+    assert.equal(result.error.message, 'The MCP token is wrong.')
+  })
+
+  it('when the public token lists tools, then the limiter is not called', async () => {
+    const limit = recordingLimit(true)
+    const app = createApp(depsWithToken('mcp-secret', { mcpPublicToken: 'public-secret', limitQuestions: limit.gate }))
+    const response = await postMcp(app, 'public-secret', 'tools/list')
 
     assert.equal(response.status, 200)
-    assert.equal(result.result.answer, STOP_SENTENCE.refuse)
-    assert.deepEqual(result.result.citations, [])
+    assert.deepEqual(limit.visitors, [])
+  })
+
+  it('when the public token calls a tool under the cap, then the tool runs', async () => {
+    const limit = recordingLimit(true)
+    const app = createApp(depsWithToken('mcp-secret', { mcpPublicToken: 'public-secret', limitQuestions: limit.gate }))
+    const params = { name: 'get_company', arguments: { name: 'Apple' } }
+    const response = await postMcp(app, 'public-secret', 'tools/call', params)
+    const result = (await response.json()) as { result: { route: string } }
+
+    assert.equal(response.status, 200)
+    assert.equal(result.result.route, 'company')
+    assert.deepEqual(limit.visitors, ['mcp-public'])
+  })
+
+  it('when the public token is over the hourly cap, then the response is 429', async () => {
+    const limit = recordingLimit(false)
+    const app = createApp(depsWithToken('mcp-secret', { mcpPublicToken: 'public-secret', limitQuestions: limit.gate }))
+    const params = { name: 'get_company', arguments: { name: 'Apple' } }
+    const response = await postMcp(app, 'public-secret', 'tools/call', params)
+    const result = (await response.json()) as { error: { code: string } }
+
+    assert.equal(response.status, 429)
+    assert.equal(result.error.code, ERROR_CODE.rateLimited)
+    assert.equal(response.headers.get('Retry-After'), '60')
+  })
+
+  it('when the operator token calls a tool, then the limiter is not called', async () => {
+    const limit = recordingLimit(true)
+    const app = createApp(depsWithToken('mcp-secret', { mcpPublicToken: 'public-secret', limitQuestions: limit.gate }))
+    const params = { name: 'get_company', arguments: { name: 'Apple' } }
+    const response = await postMcp(app, 'mcp-secret', 'tools/call', params)
+
+    assert.equal(response.status, 200)
+    assert.deepEqual(limit.visitors, [])
   })
 
   it('when the secret is missing, then the tool route is rejected and health stays up', async () => {
@@ -144,7 +187,34 @@ async function readyCompany(database: ReturnType<typeof openMemoryDatabase>): Pr
   return companies
 }
 
-function depsWithToken(mcpToken: string): ApiDeps {
+function postMcp(app: ReturnType<typeof createApp>, token: string, method: string, params?: unknown) {
+  const payload = { jsonrpc: '2.0', id: 1, method, params }
+  const init = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  }
+  return app.request('http://localhost/mcp', init)
+}
+
+function recordingLimit(allowed: boolean): { gate: ApiDeps['limitQuestions']; visitors: string[] } {
+  const visitors: string[] = []
+  return {
+    visitors,
+    gate: {
+      async consume(visitor) {
+        visitors.push(visitor)
+        if (!allowed) return { allowed: false, retryAfterSeconds: 60 }
+        return { allowed: true }
+      },
+    },
+  }
+}
+
+function depsWithToken(
+  mcpToken: string,
+  options?: { mcpPublicToken?: string; limitQuestions?: ApiDeps['limitQuestions'] },
+): ApiDeps {
   const database = openMemoryDatabase()
   return {
     companies: new CompanyRepository(database),
@@ -161,8 +231,9 @@ function depsWithToken(mcpToken: string): ApiDeps {
     reranker: async (_question, passages) => passages,
     writer: { async write(request) { return request.draft } },
     vectors: idleVectorIndex,
-    limitQuestions: { async consume() { return { allowed: true } } },
     evalToken: '',
     mcpToken,
+    mcpPublicToken: options?.mcpPublicToken ?? '',
+    limitQuestions: options?.limitQuestions ?? { async consume() { return { allowed: true } } },
   }
 }

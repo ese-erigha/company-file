@@ -49,6 +49,7 @@ function appWith(ingest: ReturnType<typeof recordingIngest>) {
     vectors: idleVectorIndex,
     evalToken: '',
     mcpToken: '',
+    mcpPublicToken: '',
     limitQuestions: {
       async consume() {
         return { allowed: true }
@@ -152,6 +153,7 @@ function queueHarness() {
     vectors: idleVectorIndex,
     evalToken: '',
     mcpToken: '',
+    mcpPublicToken: '',
     limitQuestions: {
       async consume() {
         return { allowed: true }

@@ -235,11 +235,11 @@ The eval sends the header `x-eval-token`. A matching `EVAL_TOKEN` skips the hour
 
 MCP is a tool endpoint for an agent. It is `POST /mcp` on the API. The website does not use it.
 
-Set `MCP_TOKEN` on the API Worker. Send it on every call.
+The public token is `a64c2ff5d94c7d7b1ac1e71aba124a118869b16430a30425`. Send it as `Authorization: Bearer` and that value. Every caller of this token shares one cap of 30 tool calls an hour. `tools/list` and `initialize` do not count. A call over the cap returns 429.
 
 ```bash
 curl -s https://company-file-staging-api.ese-erigha.workers.dev/mcp \
-  -H "Authorization: Bearer $MCP_TOKEN" \
+  -H "Authorization: Bearer a64c2ff5d94c7d7b1ac1e71aba124a118869b16430a30425" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
@@ -265,7 +265,7 @@ Call `get_company` first. Use the returned id as `companyId` on the other tools.
 }
 ```
 
-A missing `MCP_TOKEN` on the Worker returns 401 and "The MCP token is not set." A missing or wrong `Authorization` header returns the stop sentence and no citation. The public site stays up. The token is not in this repo. Ask the operator for it.
+A missing or wrong bearer token returns 401 and "The MCP token is wrong." When both MCP secrets are empty, the response is 401 and "The MCP token is not set." The public site stays up. `MCP_TOKEN` is the operator token. It has no hourly cap. It is not in this repo.
 
 The graph hop is not its own MCP tool. The public question route runs that hop. `search_html` and `search_pdf` force one file type.
 
@@ -275,7 +275,8 @@ Do not commit a token. Logs omit `ADMIN_TOKEN`, `MCP_TOKEN`, `EVAL_TOKEN`, `OPEN
 
 - A visitor needs no token.
 - `ADMIN_TOKEN` protects `/api/v1/admin`. Send `Authorization: Bearer` and the token. The admin types it into the admin app. The admin build does not contain it. Set it on the API Worker.
-- `MCP_TOKEN` protects `POST /mcp`. Send `Authorization: Bearer` and the token. Set it on the API Worker.
+- `MCP_PUBLIC_TOKEN` is the public bearer above. It allows 30 tool calls an hour. Set the same value on the API Worker.
+- `MCP_TOKEN` is the operator bearer for `POST /mcp`. It has no hourly cap. Do not publish it. Set it on the API Worker.
 - `EVAL_TOKEN` protects the score command from the hourly cap. Send the header `x-eval-token`. Set the same value on the API Worker and in GitHub Actions.
 - `OPENROUTER_API_KEY` pays for embeddings, rerank, and the sentence. Visitors never send it. Set it on the API Worker.
 - `SEC_CONTACT_EMAIL` is the contact in the SEC User-Agent. Set it on the API Worker. A missing email stops a download.
