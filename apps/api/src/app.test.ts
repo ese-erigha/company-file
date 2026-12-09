@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 
 import { ERROR_CODE } from 'company-file-domain'
@@ -62,6 +64,50 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
 }
 
 describe('api app', () => {
+  it('when the scores are requested, then the body lists the counts and the golden questions', async () => {
+    const response = await createApp(buildDeps()).request('http://localhost/api/v1/evals')
+    const body = (await response.json()) as {
+      about: string
+      split: string
+      publishedOn?: string
+      subject?: string
+      scores: { id: string; label: string; detail: string; value: number }[]
+      questionsNote: string
+      questions: { id: string; question: string }[]
+      financebench: { hits: number; total: number; note: string }
+    }
+    const goldenPath = fileURLToPath(new URL('../../evals/golden/questions.jsonl', import.meta.url))
+    const lines = readFileSync(goldenPath, 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as { id: string; question: string })
+
+    const recall = body.scores.find((score) => score.id === 'recall')
+    assert.equal(response.status, 200)
+    assert.equal(body.subject, undefined)
+    assert.equal(body.publishedOn, undefined)
+    assert.equal(body.about.includes('about Microsoft'), true)
+    assert.equal(body.about.includes('do not name Microsoft'), true)
+    assert.equal(body.about.includes('passage'), false)
+    assert.equal(body.split.includes('one part of the yearly form'), true)
+    assert.equal(recall?.value, 0.679)
+    assert.equal(recall !== undefined && recall.label.includes('passage'), false)
+    assert.equal(recall !== undefined && recall.detail.includes('passage'), false)
+    assert.equal(body.questionsNote.includes('before this page'), true)
+    assert.equal(body.financebench.note.includes('passage'), false)
+    assert.equal(body.scores.some((score) => score.id === 'precision'), true)
+    assert.equal(body.financebench.hits, 4)
+    assert.equal(body.financebench.total, 36)
+    assert.deepEqual(
+      body.questions.map((question) => question.id),
+      lines.map((line) => line.id),
+    )
+    assert.deepEqual(
+      body.questions.map((question) => question.question),
+      lines.map((line) => line.question),
+    )
+  })
+
   it('when health is requested, then the body is ok', async () => {
     const response = await createApp(buildDeps()).request('http://localhost/health')
     assert.equal(response.status, 200)
