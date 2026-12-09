@@ -1,3 +1,4 @@
+import { QuestionList } from '../scores/question-list'
 import { SCORES_TEXT } from '../scores/scores.constants'
 import { useScores } from '../scores/use-scores'
 import { useDocumentTitle } from '../shell/use-document-title'
@@ -19,9 +20,7 @@ export function ScoresScreen() {
       {scores.error ? <ErrorMessage className="mt-8" message={readErrorText(scores.error)} /> : null}
       {published ? (
         <div className="mt-8">
-          <p className="text-sm text-mute">
-            {published.subject}. {published.publishedOn}.
-          </p>
+          <p className="text-sm text-mute">{published.subject}.</p>
           <ul className="mt-4 space-y-3">
             {published.scores
               .filter((score) => score.group === 'main')
@@ -58,6 +57,7 @@ export function ScoresScreen() {
               stopped.
             </p>
           </SurfaceCard>
+          <QuestionList questions={published.questions} />
         </div>
       ) : null}
     </div>

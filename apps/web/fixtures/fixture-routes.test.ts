@@ -44,10 +44,11 @@ function ask(companyId: string, question: string): Promise<Response> {
 }
 
 describe('fixture routes', () => {
-  it('when the scores are requested, then recall and the FinanceBench footnote are returned', async () => {
+  it('when the scores are requested, then the counts and the golden questions are returned', async () => {
     const response = await get('/evals')
     const body = (await response.json()) as {
       scores: { id: string; value: number }[]
+      questions: { question: string }[]
       financebench: { hits: number; total: number }
     }
 
@@ -55,6 +56,8 @@ describe('fixture routes', () => {
     assert.equal(body.scores.find((score) => score.id === 'recall')?.value, 0.679)
     assert.equal(body.financebench.hits, 4)
     assert.equal(body.financebench.total, 36)
+    assert.equal(body.questions.length, 55)
+    assert.equal(body.questions[0]?.question, 'How much did they take in last year?')
   })
 
   it('when the home list is requested, then only ready companies are returned', async () => {

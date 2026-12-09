@@ -1,3 +1,5 @@
+import { GOLDEN_QUESTIONS, type GoldenQuestion } from './golden-questions.ts'
+
 export type PublishedScore = {
   id: string
   group: 'main' | 'note'
@@ -16,9 +18,9 @@ export type FinanceBenchNote = {
 }
 
 export type PublishedScores = {
-  publishedOn: string
   subject: string
   scores: PublishedScore[]
+  questions: GoldenQuestion[]
   financebench: FinanceBenchNote
 }
 
@@ -70,5 +72,5 @@ export function publishedScores(): PublishedScores {
     },
   ]
   const financebench = { hits: 4, total: 36, refused: 14, accuracy: 0.111, note: FINANCEBENCH_NOTE }
-  return { publishedOn: '9 December 2026', subject: 'Microsoft golden questions', scores, financebench }
+  return { subject: 'Microsoft golden questions', scores, questions: GOLDEN_QUESTIONS, financebench }
 }

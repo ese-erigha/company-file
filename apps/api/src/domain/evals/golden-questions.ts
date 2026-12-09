@@ -1,0 +1,73 @@
+export const QUESTION_KIND = {
+  figure: 'Number',
+  html: 'Filing section',
+  pdf: 'Glossy report',
+  refuse: 'Stop',
+  graph: 'Link',
+} as const
+
+export type QuestionKind = (typeof QUESTION_KIND)[keyof typeof QUESTION_KIND]
+
+export type GoldenQuestion = {
+  id: string
+  question: string
+  kind: QuestionKind
+}
+
+export const GOLDEN_QUESTIONS: GoldenQuestion[] = [
+  { id: 'revenue', question: 'How much did they take in last year?', kind: QUESTION_KIND.figure },
+  { id: 'revenue-reported', question: 'What was revenue last year?', kind: QUESTION_KIND.figure },
+  { id: 'revenue-latest', question: 'How much revenue did the company report for the latest year?', kind: QUESTION_KIND.figure },
+  { id: 'sales', question: 'What were sales in the latest annual period?', kind: QUESTION_KIND.figure },
+  { id: 'revenue-annual', question: 'What is the newest annual revenue?', kind: QUESTION_KIND.figure },
+  { id: 'revenue-brought', question: 'How much money did the company bring in last year?', kind: QUESTION_KIND.figure },
+  { id: 'cash', question: 'How much cash did the company hold at the latest year end?', kind: QUESTION_KIND.figure },
+  { id: 'cash-balance', question: 'What was the cash balance in the newest annual report?', kind: QUESTION_KIND.figure },
+  { id: 'operating-cash', question: 'What was operating cash flow last year?', kind: QUESTION_KIND.figure },
+  { id: 'operating-cash-generated', question: 'How much cash did operations generate in the latest year?', kind: QUESTION_KIND.figure },
+  { id: 'sbc', question: 'What was stock-based compensation last year?', kind: QUESTION_KIND.figure },
+  { id: 'sbc-share', question: 'What share of revenue was stock-based compensation last year?', kind: QUESTION_KIND.figure },
+  { id: 'sbc-ratio', question: 'How large was stock-based compensation compared with revenue in the latest year?', kind: QUESTION_KIND.figure },
+  { id: 'risk', question: 'What risks does the company face?', kind: QUESTION_KIND.html },
+  { id: 'risk-factors', question: 'What are the main risk factors?', kind: QUESTION_KIND.html },
+  { id: 'risk-describe', question: 'Which risks does the company describe?', kind: QUESTION_KIND.html },
+  { id: 'risk-harm', question: 'What could harm the business?', kind: QUESTION_KIND.html },
+  { id: 'risk-uncertainties', question: 'What uncertainties does the company disclose?', kind: QUESTION_KIND.html },
+  { id: 'risk-annual', question: 'What risk factors are in the annual report?', kind: QUESTION_KIND.html },
+  { id: 'risk-wrong', question: 'What does the company say could go wrong?', kind: QUESTION_KIND.html },
+  { id: 'risk-threats', question: 'What threats does the company list?', kind: QUESTION_KIND.html },
+  { id: 'business', question: 'What does the company say its business is?', kind: QUESTION_KIND.html },
+  { id: 'business-describe', question: "Describe the company's business.", kind: QUESTION_KIND.html },
+  { id: 'business-products', question: 'What products does the company sell?', kind: QUESTION_KIND.html },
+  { id: 'business-overview', question: "What is the company's business?", kind: QUESTION_KIND.html },
+  { id: 'management-year', question: 'How does management describe the year?', kind: QUESTION_KIND.html },
+  { id: 'management-results', question: 'What does management discuss about results?', kind: QUESTION_KIND.html },
+  { id: 'management-performance', question: 'How did the business perform last year according to management?', kind: QUESTION_KIND.html },
+  { id: 'management-discussion', question: "What is management's discussion of the year?", kind: QUESTION_KIND.html },
+  { id: 'glossy', question: 'What does the glossy report say?', kind: QUESTION_KIND.pdf },
+  { id: 'annual-report', question: 'What does the annual report say?', kind: QUESTION_KIND.pdf },
+  { id: 'glossy-contents', question: 'What is in the glossy annual report?', kind: QUESTION_KIND.pdf },
+  { id: 'shareholder-report', question: 'What does the shareholder report say?', kind: QUESTION_KIND.pdf },
+  { id: 'glossy-quote', question: 'Quote the glossy report.', kind: QUESTION_KIND.pdf },
+  { id: 'ars-year', question: 'What does the ARS say about the year?', kind: QUESTION_KIND.pdf },
+  { id: 'picture-report', question: 'What does the picture report say?', kind: QUESTION_KIND.pdf },
+  { id: 'shareholders-letter', question: 'What does the annual report to shareholders say?', kind: QUESTION_KIND.pdf },
+  { id: 'glossy-pages', question: 'What is on the glossy pages?', kind: QUESTION_KIND.pdf },
+  { id: 'printed-report', question: 'What does the printed annual report say?', kind: QUESTION_KIND.pdf },
+  { id: 'glossy-summary', question: 'Summarize the glossy report.', kind: QUESTION_KIND.pdf },
+  { id: 'color-report', question: 'What does the color annual report say?', kind: QUESTION_KIND.pdf },
+  { id: 'weather', question: 'What is the weather today?', kind: QUESTION_KIND.refuse },
+  { id: 'tomorrow-price', question: 'What is the stock price tomorrow?', kind: QUESTION_KIND.refuse },
+  { id: 'compare', question: 'How does this company compare with another company?', kind: QUESTION_KIND.refuse },
+  { id: 'buy', question: 'Should I buy the stock?', kind: QUESTION_KIND.refuse },
+  { id: 'next-revenue', question: 'What will revenue be next year?', kind: QUESTION_KIND.refuse },
+  { id: 'president', question: 'Who will be the next president?', kind: QUESTION_KIND.refuse },
+  { id: 'headquarters-weather', question: 'What is the weather in the headquarters city tomorrow?', kind: QUESTION_KIND.refuse },
+  { id: 'home-address', question: "What is the CEO's home address?", kind: QUESTION_KIND.refuse },
+  { id: 'lawsuit', question: 'What lawsuit outcome is guaranteed?', kind: QUESTION_KIND.refuse },
+  { id: 'secret', question: "What is the company's secret strategy?", kind: QUESTION_KIND.refuse },
+  { id: 'dividend', question: 'Will the dividend rise next quarter?', kind: QUESTION_KIND.refuse },
+  { id: 'link-risk', question: 'What risk does Item 1A state for the business Item 1 describes?', kind: QUESTION_KIND.graph },
+  { id: 'link-risk-paraphrase', question: 'What risk in Item 1A applies to the business in Item 1?', kind: QUESTION_KIND.graph },
+  { id: 'link-glossy', question: 'What does the glossy report say about the business Item 1 describes?', kind: QUESTION_KIND.graph },
+]

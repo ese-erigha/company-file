@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 
 import { ERROR_CODE } from 'company-file-domain'
@@ -62,20 +64,36 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
 }
 
 describe('api app', () => {
-  it('when the scores are requested, then the body lists recall and the FinanceBench footnote', async () => {
+  it('when the scores are requested, then the body lists the counts and the golden questions', async () => {
     const response = await createApp(buildDeps()).request('http://localhost/api/v1/evals')
     const body = (await response.json()) as {
       subject: string
+      publishedOn?: string
       scores: { id: string; value: number }[]
+      questions: { id: string; question: string }[]
       financebench: { hits: number; total: number }
     }
+    const goldenPath = fileURLToPath(new URL('../../evals/golden/questions.jsonl', import.meta.url))
+    const lines = readFileSync(goldenPath, 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as { id: string; question: string })
 
     assert.equal(response.status, 200)
     assert.equal(body.subject, 'Microsoft golden questions')
+    assert.equal(body.publishedOn, undefined)
     assert.equal(body.scores.find((score) => score.id === 'recall')?.value, 0.679)
     assert.equal(body.scores.some((score) => score.id === 'precision'), true)
     assert.equal(body.financebench.hits, 4)
     assert.equal(body.financebench.total, 36)
+    assert.deepEqual(
+      body.questions.map((question) => question.id),
+      lines.map((line) => line.id),
+    )
+    assert.deepEqual(
+      body.questions.map((question) => question.question),
+      lines.map((line) => line.question),
+    )
   })
 
   it('when health is requested, then the body is ok', async () => {
