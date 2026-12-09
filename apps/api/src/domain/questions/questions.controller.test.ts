@@ -5,6 +5,7 @@ import {
   COMPANY_STATUS,
   FACT_KIND,
   FORM,
+  QUESTION_GLOBAL_HOURLY_LIMIT,
   QUESTION_HOURLY_LIMIT,
   QUESTION_MAX_CHARS,
   QUESTION_WINDOW_MS,
@@ -51,6 +52,19 @@ describe('question route', () => {
     assert.equal(nextHour.status, 200)
   })
 
+  it('when the site has answered 100 questions this hour, then a new visitor gets 429', async () => {
+    const harness = readyApp()
+    await harness.prepare()
+    let status = 0
+    for (let count = 0; count < QUESTION_GLOBAL_HOURLY_LIMIT; count += 1) {
+      status = (await ask(harness.app, 'How much did they take in last year?', '', `visitor-${count}`)).status
+    }
+    const blocked = await ask(harness.app, 'How much did they take in last year?', '', 'visitor-new')
+
+    assert.equal(status, 200)
+    assert.equal(blocked.status, 429)
+  })
+
   it('when the eval token matches, then the hourly cap does not apply', async () => {
     const harness = readyApp(COMPANY_STATUS.ready, () => 1_700_000_000_000, 'eval-token', 'closed')
     await harness.prepare()
@@ -68,7 +82,7 @@ function readyApp(
   const database = openMemoryDatabase()
   const companies = new CompanyRepository(database)
   const facts = new FactRepository(database)
-  const store = memoryCountStore()
+  const buckets = new Map<string, ReturnType<typeof memoryCountStore>>()
   const deps: ApiDeps = {
     companies,
     facts,
@@ -88,12 +102,17 @@ function readyApp(
     mcpToken: '',
     mcpPublicToken: '',
     limitQuestions: {
-      consume(_visitor, at) {
+      consume(visitor, at, max) {
         if (limit === 'closed') {
           const refusal = { allowed: false as const, retryAfterSeconds: 60 }
           return Promise.resolve(refusal)
         }
-        const limitInput = { store, now: at }
+        let bucket = buckets.get(visitor)
+        if (bucket === undefined) {
+          bucket = memoryCountStore()
+          buckets.set(visitor, bucket)
+        }
+        const limitInput = { store: bucket, now: at, limit: max }
         return consumeQuestionLimit(limitInput)
       },
     },
@@ -123,12 +142,17 @@ function readyApp(
   }
 }
 
-async function ask(app: ReturnType<typeof createApp>, question: string, evalToken = ''): Promise<Response> {
+async function ask(
+  app: ReturnType<typeof createApp>,
+  question: string,
+  evalToken = '',
+  visitor = 'visitor-a',
+): Promise<Response> {
   const payload = { question }
   const body = JSON.stringify(payload)
   const headers = {
     'Content-Type': 'application/json',
-    'cf-connecting-ip': 'visitor-a',
+    'cf-connecting-ip': visitor,
     'x-eval-token': evalToken,
   }
   const init = { method: 'POST', headers, body }

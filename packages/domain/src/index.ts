@@ -22,6 +22,7 @@ export type { CompanyStatus, EntityType, ErrorCode, FactKind, Figure, FileType, 
 export { PHASE_ONE_ROUTES, ROUTE_EXAMPLES } from './examples.ts'
 export {
   PASSAGE_LIMIT,
+  QUESTION_GLOBAL_HOURLY_LIMIT,
   QUESTION_HOURLY_LIMIT,
   QUESTION_MAX_CHARS,
   QUESTION_WINDOW_MS,

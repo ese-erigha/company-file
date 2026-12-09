@@ -7,11 +7,16 @@ export type CountStore = {
 
 export type RateLimitDecision = { allowed: true } | { allowed: false; retryAfterSeconds: number }
 
-export async function consumeQuestionLimit(input: { store: CountStore; now: number }): Promise<RateLimitDecision> {
+export async function consumeQuestionLimit(input: {
+  store: CountStore
+  now: number
+  limit?: number
+}): Promise<RateLimitDecision> {
+  const max = input.limit ?? QUESTION_HOURLY_LIMIT
   const windowStart = input.now - (input.now % QUESTION_WINDOW_MS)
   const key = `questions:${windowStart}`
   const count = (await input.store.get(key)) ?? 0
-  if (count >= QUESTION_HOURLY_LIMIT) {
+  if (count >= max) {
     const retryAfterSeconds = Math.max(1, Math.ceil((windowStart + QUESTION_WINDOW_MS - input.now) / 1000))
     return { allowed: false, retryAfterSeconds }
   }

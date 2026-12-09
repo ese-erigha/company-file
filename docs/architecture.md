@@ -105,7 +105,7 @@ The domain package also holds the limits.
 
 - `SEC_MAX_REQUESTS_PER_SECOND` is 10.
 - `QUESTION_MAX_CHARS` is 1000.
-- `QUESTION_HOURLY_LIMIT` is 30. The window is one hour per visitor IP.
+- `QUESTION_HOURLY_LIMIT` is 30. The window is one hour per visitor IP. `QUESTION_GLOBAL_HOURLY_LIMIT` is 100 for the whole site in that same hour.
 - `PASSAGE_LIMIT` is 5. The eval counts a hit in the top 5. The answer path sends those 5 passages to the model.
 - `ROUTE_MIN_SIMILARITY`. The semantic router refuses a question under this score. Set the number from the golden file. Do not guess it.
 - The XBRL tag list for each figure. Add a tag when a stored filing uses it for that figure. The fact query reads the list. The model does not choose a tag.

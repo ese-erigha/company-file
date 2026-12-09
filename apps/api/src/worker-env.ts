@@ -24,7 +24,7 @@ export type ApiEnv = {
   }
   QUESTION_LIMITER: {
     idFromName(name: string): unknown
-    get(id: unknown): { consume(now: number): Promise<RateLimitDecision> }
+    get(id: unknown): { consume(now: number, limit?: number): Promise<RateLimitDecision> }
   }
   INGEST: Parameters<typeof getContainer>[0]
   CHUNK_VECTORS: VectorIndex
@@ -72,9 +72,9 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
     mcpToken: env.MCP_TOKEN ?? '',
     mcpPublicToken: env.MCP_PUBLIC_TOKEN ?? '',
     limitQuestions: {
-      async consume(visitor, now) {
+      async consume(visitor, now, limit) {
         const id = env.QUESTION_LIMITER.idFromName(visitor)
-        return env.QUESTION_LIMITER.get(id).consume(now)
+        return env.QUESTION_LIMITER.get(id).consume(now, limit)
       },
     },
   }

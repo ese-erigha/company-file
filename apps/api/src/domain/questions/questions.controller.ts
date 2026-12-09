@@ -1,6 +1,7 @@
 import {
   COMPANY_STATUS,
   ERROR_CODE,
+  QUESTION_GLOBAL_HOURLY_LIMIT,
   QUESTION_MAX_CHARS,
   STOP_SENTENCE,
 } from 'company-file-domain'
@@ -22,7 +23,7 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
       throw new RequestError(404, ERROR_CODE.notFound, 'This company does not exist.')
     }
     if (!skipsQuestionLimit(c.req.header(EVAL_HEADER), deps.evalToken)) {
-      const decision = await deps.limitQuestions.consume(visitorOf(c), deps.now())
+      const decision = await allowQuestion(deps, visitorOf(c))
       if (!decision.allowed) {
         throw new RequestError(429, ERROR_CODE.rateLimited, 'Too many questions this hour.', decision.retryAfterSeconds)
       }
@@ -55,6 +56,14 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
 }
 
 const EVAL_HEADER = 'x-eval-token'
+const SITE_QUESTION_BUCKET = 'questions-site'
+
+async function allowQuestion(deps: ApiDeps, visitor: string) {
+  const now = deps.now()
+  const personal = await deps.limitQuestions.consume(visitor, now)
+  if (!personal.allowed) return personal
+  return deps.limitQuestions.consume(SITE_QUESTION_BUCKET, now, QUESTION_GLOBAL_HOURLY_LIMIT)
+}
 
 function skipsQuestionLimit(header: string | undefined, token: string): boolean {
   const presented = header?.trim() ?? ''

@@ -15,7 +15,7 @@ export type IngestQueueStarter = {
 }
 
 export type QuestionGate = {
-  consume(visitor: string, now: number): Promise<RateLimitDecision>
+  consume(visitor: string, now: number, limit?: number): Promise<RateLimitDecision>
 }
 
 export type ApiDeps = {

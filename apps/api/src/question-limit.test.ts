@@ -25,4 +25,14 @@ describe('question limit', () => {
     assert.equal(blocked.allowed, false)
     assert.equal(nextHour.allowed, true)
   })
+
+  it('when the caller sets a smaller cap, then the next call after that cap is refused', async () => {
+    const store = memoryCountStore()
+    const now = 1_700_000_000_000
+    const first = await consumeQuestionLimit({ store, now, limit: 1 })
+    const second = await consumeQuestionLimit({ store, now, limit: 1 })
+
+    assert.equal(first.allowed, true)
+    assert.equal(second.allowed, false)
+  })
 })
