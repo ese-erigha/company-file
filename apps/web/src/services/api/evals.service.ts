@@ -17,8 +17,10 @@ export type GoldenQuestion = {
 }
 
 export type PublishedScores = {
-  subject: string
+  about: string
+  split: string
   scores: PublishedScore[]
+  questionsNote: string
   questions: GoldenQuestion[]
   financebench: {
     hits: number

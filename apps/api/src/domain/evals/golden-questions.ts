@@ -1,9 +1,9 @@
 export const QUESTION_KIND = {
-  figure: 'Number',
-  html: 'Filing section',
-  pdf: 'Glossy report',
-  refuse: 'Stop',
-  graph: 'Link',
+  figure: 'Dollar amount',
+  html: 'Yearly form',
+  pdf: 'Printed report',
+  refuse: 'No answer in the files',
+  graph: 'Link between two sections',
 } as const
 
 export type QuestionKind = (typeof QUESTION_KIND)[keyof typeof QUESTION_KIND]

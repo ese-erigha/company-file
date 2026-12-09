@@ -15,12 +15,12 @@ export function ScoresScreen() {
   return (
     <div className="mx-auto max-w-3xl pb-24">
       <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">{SCORES_TEXT.TITLE}</h1>
-      <p className="mt-2 text-sm text-mute">{SCORES_TEXT.LEAD}</p>
       {scores.isLoading ? <Skeleton className="mt-8 h-72 rounded-2xl" aria-label={SCORES_TEXT.LOADING} /> : null}
       {scores.error ? <ErrorMessage className="mt-8" message={readErrorText(scores.error)} /> : null}
       {published ? (
-        <div className="mt-8">
-          <p className="text-sm text-mute">{published.subject}.</p>
+        <div className="mt-4">
+          <p className="text-sm leading-6 text-mute">{published.about}</p>
+          <p className="mt-3 text-sm leading-6 text-mute">{published.split}</p>
           <ul className="mt-4 space-y-3">
             {published.scores
               .filter((score) => score.group === 'main')
@@ -53,11 +53,11 @@ export function ScoresScreen() {
           <SurfaceCard className="mt-4 px-4 py-4">
             <p className="text-sm text-mute">{published.financebench.note}</p>
             <p className="mt-2 text-sm text-ink">
-              {published.financebench.hits} of {published.financebench.total} matched. {published.financebench.refused}{' '}
-              stopped.
+              {published.financebench.hits} of {published.financebench.total} answers matched. The app refused{' '}
+              {published.financebench.refused}.
             </p>
           </SurfaceCard>
-          <QuestionList questions={published.questions} />
+          <QuestionList questions={published.questions} note={published.questionsNote} />
         </div>
       ) : null}
     </div>

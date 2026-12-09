@@ -67,11 +67,14 @@ describe('api app', () => {
   it('when the scores are requested, then the body lists the counts and the golden questions', async () => {
     const response = await createApp(buildDeps()).request('http://localhost/api/v1/evals')
     const body = (await response.json()) as {
-      subject: string
+      about: string
+      split: string
       publishedOn?: string
-      scores: { id: string; value: number }[]
+      subject?: string
+      scores: { id: string; label: string; detail: string; value: number }[]
+      questionsNote: string
       questions: { id: string; question: string }[]
-      financebench: { hits: number; total: number }
+      financebench: { hits: number; total: number; note: string }
     }
     const goldenPath = fileURLToPath(new URL('../../evals/golden/questions.jsonl', import.meta.url))
     const lines = readFileSync(goldenPath, 'utf8')
@@ -79,10 +82,19 @@ describe('api app', () => {
       .split('\n')
       .map((line) => JSON.parse(line) as { id: string; question: string })
 
+    const recall = body.scores.find((score) => score.id === 'recall')
     assert.equal(response.status, 200)
-    assert.equal(body.subject, 'Microsoft golden questions')
+    assert.equal(body.subject, undefined)
     assert.equal(body.publishedOn, undefined)
-    assert.equal(body.scores.find((score) => score.id === 'recall')?.value, 0.679)
+    assert.equal(body.about.includes('about Microsoft'), true)
+    assert.equal(body.about.includes('do not name Microsoft'), true)
+    assert.equal(body.about.includes('passage'), false)
+    assert.equal(body.split.includes('one part of the yearly form'), true)
+    assert.equal(recall?.value, 0.679)
+    assert.equal(recall !== undefined && recall.label.includes('passage'), false)
+    assert.equal(recall !== undefined && recall.detail.includes('passage'), false)
+    assert.equal(body.questionsNote.includes('before this page'), true)
+    assert.equal(body.financebench.note.includes('passage'), false)
     assert.equal(body.scores.some((score) => score.id === 'precision'), true)
     assert.equal(body.financebench.hits, 4)
     assert.equal(body.financebench.total, 36)
