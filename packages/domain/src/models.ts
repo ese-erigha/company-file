@@ -2,6 +2,8 @@ export const EMBEDDING_MODEL_ID = 'mongodb/voyage-4'
 
 export const ANSWER_MODEL_ID = 'anthropic/claude-haiku-5.5'
 
+export const RERANK_MODEL_ID = 'mongodb/rerank-3'
+
 /** Local name finder in the ingest container. OpenRouter does not host it. */
 export const ENTITY_MODEL_ID = 'urchade/gliner_large-v2.1'
 

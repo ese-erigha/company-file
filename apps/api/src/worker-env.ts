@@ -8,7 +8,9 @@ import {
 } from 'db'
 
 import type { ApiDeps } from './api-deps.ts'
+import { writerFromKey } from './answer-openrouter.ts'
 import { embedderFromKey } from './embed-openrouter.ts'
+import { rerankerFromKey } from './rerank-openrouter.ts'
 import type { RateLimitDecision } from './question-limit.ts'
 import { vectorIndexFromBinding, type VectorIndex } from './vectors/vector-index.ts'
 
@@ -62,6 +64,8 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
     },
     // A direct call keeps the Workers fetch receiver. Passing fetch itself throws.
     embedder: embedderFromKey(env.OPENROUTER_API_KEY, (input, init) => fetch(input, init)),
+    reranker: rerankerFromKey(env.OPENROUTER_API_KEY, (input, init) => fetch(input, init)),
+    writer: writerFromKey(env.OPENROUTER_API_KEY, (input, init) => fetch(input, init)),
     vectors: vectorIndexFromBinding(env.CHUNK_VECTORS),
     evalToken: env.EVAL_TOKEN ?? '',
     mcpToken: env.MCP_TOKEN ?? '',

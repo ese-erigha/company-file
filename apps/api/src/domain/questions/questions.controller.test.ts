@@ -81,6 +81,8 @@ function readyApp(
     ingest: { async start() { return false } },
     ingestQueue: { async start() { return true } },
     embedder: signalEmbedder,
+    reranker: async (_question, passages) => passages,
+    writer: { async write(request) { return request.draft } },
     vectors: idleVectorIndex,
     evalToken,
     mcpToken: '',

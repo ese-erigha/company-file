@@ -8,7 +8,8 @@ import type { AnswerBody, Citation } from '../domain/questions/answer-body.ts'
 import { answerFigure, refuseAnswer } from '../domain/questions/figure-answer.ts'
 import type { PassageSearch } from '../domain/questions/search-passages.ts'
 import { passageSearch } from '../domain/questions/search-passages.ts'
-import { searchAnswer } from '../domain/questions/usecases/answer-question.usecase.ts'
+import { finishAnswer, searchAnswer } from '../domain/questions/usecases/answer-question.usecase.ts'
+import type { AnswerWriter } from '../domain/questions/usecases/answer-question.usecase.ts'
 
 export const MCP_TOOL = {
   getCompany: 'get_company',
@@ -39,6 +40,7 @@ type ToolCall = {
   companies: CompanyRepository
   facts: FactRepository
   search: PassageSearch
+  writer?: AnswerWriter
   name: string
   args: Record<string, unknown>
 }
@@ -57,11 +59,12 @@ export function registerMcp(app: Hono, deps: ApiDeps): void {
       return c.json(response)
     }
     const payload = await readRpc(c)
-    const search = passageSearch(deps.chunks, deps.embedder, deps.vectors)
+    const search = passageSearch(deps.chunks, deps.embedder, deps.vectors, deps.reranker)
     const call = {
       companies: deps.companies,
       facts: deps.facts,
       search,
+      writer: deps.writer,
       id: payload.id,
       method: payload.method,
       params: payload.params,
@@ -83,6 +86,7 @@ async function dispatchMcp(input: {
   companies: CompanyRepository
   facts: FactRepository
   search: PassageSearch
+  writer?: AnswerWriter
   id: unknown
   method: string
   params: unknown
@@ -95,6 +99,7 @@ async function dispatchMcp(input: {
     companies: input.companies,
     facts: input.facts,
     search: input.search,
+    writer: input.writer,
     name: textField(params, 'name'),
     args: asRecord(params.arguments),
   }
@@ -123,7 +128,8 @@ async function getFigure(input: ToolCall): Promise<McpToolResult> {
     companyId: company.id,
     question: textField(input.args, 'question'),
   }
-  const body = await answerFigure(figureInput)
+  const draft = await answerFigure(figureInput)
+  const body = await finishAnswer(draft, figureInput.question, input.writer)
   return toolResult(body, NO_COMPANIES)
 }
 
@@ -136,7 +142,8 @@ async function searchFile(input: ToolCall, fileType: FileType): Promise<McpToolR
     fileType,
     search: input.search,
   }
-  const body = await searchAnswer(searchInput)
+  const draft = await searchAnswer(searchInput)
+  const body = await finishAnswer(draft, searchInput.question, input.writer)
   return toolResult(body, NO_COMPANIES)
 }
 

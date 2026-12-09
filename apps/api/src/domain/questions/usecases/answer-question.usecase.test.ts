@@ -7,7 +7,7 @@ import { FactRepository, type ChunkRecord, type CompanyRecord, type NewFactRecor
 import { openMemoryDatabase } from '../../../open-memory.ts'
 import { signalEmbedder } from '../../../signal-embedder.ts'
 import type { PassageQuery, PassageSearch } from '../search-passages.ts'
-import { answerQuestion } from './answer-question.usecase.ts'
+import { answerQuestion, finishAnswer, type AnswerWriter } from './answer-question.usecase.ts'
 
 const company: CompanyRecord = {
   id: 'apple',
@@ -130,6 +130,76 @@ describe('answer question', () => {
 
     assert.equal(search.calls.length, 0)
     assert.equal(body.route, ROUTE.refuse)
+    assert.equal(body.answer, STOP_SENTENCE.refuse)
+  })
+
+  it('when the writer returns a sentence, then the answer is that sentence and the citations stay', async () => {
+    const facts = new FactRepository(openMemoryDatabase())
+    await facts.replaceForCompany('apple', [revenue('2024-09-28', '391035000000')])
+    const search = searchOf([])
+    const writer: AnswerWriter = {
+      async write() {
+        return 'Revenue for the latest year was 391035000000 USD.'
+      },
+    }
+    const questionInput = {
+      company,
+      question: 'How much did they take in last year?',
+      facts,
+      search,
+      embedder: signalEmbedder,
+    }
+    const draft = await answerQuestion(questionInput)
+
+    const body = await finishAnswer(draft, questionInput.question, writer)
+
+    assert.equal(body.answer, 'Revenue for the latest year was 391035000000 USD.')
+    assert.equal(body.citations[0]?.value, draft.citations[0]?.value)
+    assert.equal(body.route, ROUTE.figure)
+  })
+
+  it('when the sentence drops the stored number, then the code sentence stays', async () => {
+    const facts = new FactRepository(openMemoryDatabase())
+    await facts.replaceForCompany('apple', [revenue('2024-09-28', '391035000000')])
+    const search = searchOf([])
+    const writer: AnswerWriter = {
+      async write() {
+        return 'Revenue for the latest year was about 391 billion dollars.'
+      },
+    }
+    const questionInput = {
+      company,
+      question: 'How much did they take in last year?',
+      facts,
+      search,
+      embedder: signalEmbedder,
+    }
+    const draft = await answerQuestion(questionInput)
+
+    const body = await finishAnswer(draft, questionInput.question, writer)
+
+    assert.equal(body.answer, draft.answer)
+    assert.equal(body.answer.includes('391035000000'), true)
+    assert.equal(body.citations[0]?.value, '391035000000')
+  })
+
+  it('when the route is refuse, then the writer is not called', async () => {
+    let calls = 0
+    const writer: AnswerWriter = {
+      async write() {
+        calls += 1
+        return 'This sentence must not be used.'
+      },
+    }
+    const refusal = {
+      answer: STOP_SENTENCE.refuse,
+      route: ROUTE.refuse,
+      citations: [],
+    }
+
+    const body = await finishAnswer(refusal, 'What is the weather today?', writer)
+
+    assert.equal(calls, 0)
     assert.equal(body.answer, STOP_SENTENCE.refuse)
   })
 })
