@@ -155,6 +155,14 @@ jobs:
           VIRTUAL_ENV: ${{ github.workspace }}/apps/evals/.venv
         run: uv run python score_answers.py
 
+      - name: Print the FinanceBench share
+        working-directory: apps/evals
+        env:
+          API_ORIGIN: ${{ steps.preview.outputs.origin }}
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          VIRTUAL_ENV: ${{ github.workspace }}/apps/evals/.venv
+        run: uv run python score_financebench.py
+
   delete-preview:
     if: github.event.action == 'closed'
     runs-on: ubuntu-latest

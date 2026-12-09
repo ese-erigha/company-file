@@ -249,7 +249,7 @@ On staging:
 Start this stage only when a printed eval shows the gap.
 
 - **Reranker.** The correct passage is in the list and the order is wrong. Call `mongodb/rerank-3`. Publish the top-5 count before the change and after it.
-- **FinanceBench.** Add it only after the golden file from stage 16 is stable. Publish the number that run prints.
+- **FinanceBench.** Add it only after the golden file from stage 16 is stable. `apps/evals/score_financebench.py` prints the share for stored companies. A low share does not fail the gate. Publish that number.
 
 Do not start this stage to try the tool.
 
