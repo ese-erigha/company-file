@@ -17,4 +17,26 @@ describe('readErrorText', () => {
 
     assert.equal(text, 'Company File could not reach the server. Check the connection and try again.')
   })
+
+  it('when the rate limit includes a wait, then the text names the minutes left', () => {
+    const detail = {
+      code: 'rate_limited',
+      message: 'Too many questions this hour.',
+      retryAfterSeconds: 18 * 60,
+    }
+    const text = readErrorText(detail)
+
+    assert.equal(text, 'Too many questions this hour. You can ask again in 18 minutes.')
+  })
+
+  it('when the wait is under one minute, then the text says one minute', () => {
+    const detail = {
+      code: 'rate_limited',
+      message: 'Too many questions this hour.',
+      retryAfterSeconds: 30,
+    }
+    const text = readErrorText(detail)
+
+    assert.equal(text, 'Too many questions this hour. You can ask again in 1 minute.')
+  })
 })

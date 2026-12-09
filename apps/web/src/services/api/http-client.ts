@@ -7,17 +7,20 @@ export type ApiErrorDetail = {
   code: ApiErrorCode
   message: string
   status: number
+  retryAfterSeconds?: number
 }
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode
   readonly status: number
+  readonly retryAfterSeconds?: number
 
   constructor(detail: ApiErrorDetail, options?: ErrorOptions) {
     super(detail.message, options)
     this.name = 'ApiError'
     this.code = detail.code
     this.status = detail.status
+    this.retryAfterSeconds = detail.retryAfterSeconds
   }
 }
 
@@ -62,8 +65,17 @@ async function toApiError(response: Response): Promise<ApiError> {
     code: envelope?.code ?? INTERNAL_CODE,
     message: envelope?.message ?? fallbackMessage(response),
     status: response.status,
+    retryAfterSeconds: retryAfterSeconds(response),
   }
   return new ApiError(detail)
+}
+
+function retryAfterSeconds(response: Response): number | undefined {
+  const header = response.headers.get('Retry-After')
+  if (header === null) return undefined
+  const seconds = Number.parseInt(header, 10)
+  if (!Number.isFinite(seconds) || seconds < 1) return undefined
+  return seconds
 }
 
 /** Gives every failure the shape of an ApiError, so a component reads one type. */
