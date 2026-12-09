@@ -158,6 +158,31 @@ describe('answer question', () => {
     assert.equal(body.route, ROUTE.figure)
   })
 
+  it('when the sentence drops the stored number, then the code sentence stays', async () => {
+    const facts = new FactRepository(openMemoryDatabase())
+    await facts.replaceForCompany('apple', [revenue('2024-09-28', '391035000000')])
+    const search = searchOf([])
+    const writer: AnswerWriter = {
+      async write() {
+        return 'Revenue for the latest year was about 391 billion dollars.'
+      },
+    }
+    const questionInput = {
+      company,
+      question: 'How much did they take in last year?',
+      facts,
+      search,
+      embedder: signalEmbedder,
+    }
+    const draft = await answerQuestion(questionInput)
+
+    const body = await finishAnswer(draft, questionInput.question, writer)
+
+    assert.equal(body.answer, draft.answer)
+    assert.equal(body.answer.includes('391035000000'), true)
+    assert.equal(body.citations[0]?.value, '391035000000')
+  })
+
   it('when the route is refuse, then the writer is not called', async () => {
     let calls = 0
     const writer: AnswerWriter = {

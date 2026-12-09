@@ -27,8 +27,17 @@ export async function finishAnswer(body: AnswerBody, question: string, writer?: 
     passages: body.citations.map((citation) => citation.quote),
   }
   const sentence = (await writer.write(request)).trim()
-  if (sentence === '') return body
+  if (sentence === '' || !keepsStoredValues(body, sentence)) return body
   return { answer: sentence, route: body.route, citations: body.citations }
+}
+
+function keepsStoredValues(body: AnswerBody, sentence: string): boolean {
+  if (body.route !== ROUTE.figure) return true
+  const values = body.citations.flatMap((citation) => {
+    const value = citation.value
+    return value === undefined || value === '' ? [] : [value]
+  })
+  return values.every((value) => sentence.includes(value))
 }
 
 export async function answerQuestion(input: {
