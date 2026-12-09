@@ -52,7 +52,7 @@ describe('question route', () => {
     assert.equal(nextHour.status, 200)
   })
 
-  it('when the site has answered 100 questions this hour, then a new visitor gets 429', async () => {
+  it('when the site has answered 200 questions this hour, then a new visitor gets 429', async () => {
     const harness = readyApp()
     await harness.prepare()
     let status = 0

@@ -4,7 +4,7 @@ export const QUESTION_MAX_CHARS = 1000
 
 export const QUESTION_HOURLY_LIMIT = 30
 
-export const QUESTION_GLOBAL_HOURLY_LIMIT = 100
+export const QUESTION_GLOBAL_HOURLY_LIMIT = 200
 
 export const QUESTION_WINDOW_MS = 60 * 60 * 1000
 

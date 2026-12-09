@@ -26,7 +26,7 @@ The public list shows ready companies only. A ready company has its files stored
 - A question over 1000 characters returns 400.
 - A company that is not ready returns 409.
 - More than 30 questions in one hour, from one IP, returns 429.
-- More than 100 questions in one hour, from the whole site, returns 429.
+- More than 200 questions in one hour, from the whole site, returns 429.
 
 The app does not invent a number. A dollar amount comes from the stored table.
 
