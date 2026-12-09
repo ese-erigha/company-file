@@ -11,7 +11,7 @@ The public site, the scores, and the API are on staging.
 
 ## What you do
 
-1. Type a company name. A common name, such as Apple, matches the legal name.
+1. Type a company name. A common name, such as Microsoft, matches the legal name.
 2. Ask one question in ordinary words. The limit is 1000 characters.
 3. Read the answer and the citations.
 
