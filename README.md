@@ -312,4 +312,4 @@ infra/migrations  SQL files
 docs              the longer map
 ```
 
-The longer notes are [docs/architecture.md](docs/architecture.md), [docs/how-search-works.md](docs/how-search-works.md), [docs/prd.md](docs/prd.md), and [docs/evals.md](docs/evals.md).
+The longer notes are [docs/architecture.md](docs/architecture.md), [docs/how-search-works.md](docs/how-search-works.md), and [docs/prd.md](docs/prd.md).
