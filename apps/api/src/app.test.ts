@@ -91,13 +91,13 @@ describe('api app', () => {
     assert.equal(body.about.includes('do not name Microsoft'), true)
     assert.equal(body.about.includes('passage'), false)
     assert.equal(body.split.includes('one part of the yearly form'), true)
-    assert.equal(recall?.value, 0.679)
+    assert.equal(recall?.value, 0.893)
     assert.equal(recall !== undefined && recall.label.includes('passage'), false)
     assert.equal(recall !== undefined && recall.detail.includes('passage'), false)
     assert.equal(body.questionsNote.includes('before this page'), true)
     assert.equal(body.financebench.note.includes('passage'), false)
     assert.equal(body.scores.some((score) => score.id === 'precision'), true)
-    assert.equal(body.financebench.hits, 4)
+    assert.equal(body.financebench.hits, 3)
     assert.equal(body.financebench.total, 36)
     assert.deepEqual(
       body.questions.map((question) => question.id),

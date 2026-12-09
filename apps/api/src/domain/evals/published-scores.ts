@@ -44,16 +44,16 @@ export function publishedScores(): PublishedScores {
       id: 'recall',
       group: 'main' as const,
       label: 'The right section was one of the five the app showed.',
-      headline: '19 of 28',
-      value: 0.679,
+      headline: '25 of 28',
+      value: 0.893,
       detail: 'The other four can be extra.',
     },
     {
       id: 'citationAccuracy',
       group: 'main' as const,
       label: 'The first section the app showed was the right one.',
-      headline: '15 of 28',
-      value: 0.536,
+      headline: '21 of 28',
+      value: 0.75,
       detail: 'These are the same 28 questions.',
     },
     {
@@ -68,10 +68,10 @@ export function publishedScores(): PublishedScores {
       id: 'precision',
       group: 'note' as const,
       label: 'Extra sections',
-      headline: '0.136',
-      value: 0.136,
+      headline: '0.179',
+      value: 0.179,
       detail:
-        'The app shows 5 sections. The test marks 1 as the right one. The best this count can be is 0.200. A result of 0.136 means the right section is usually in the five. The other four are extra.',
+        'The app shows 5 sections. The test marks 1 as the right one. The best this count can be is 0.200. A result of 0.179 means the right section is usually in the five. The other four are extra.',
     },
     {
       id: 'refusalAccuracy',
@@ -83,7 +83,7 @@ export function publishedScores(): PublishedScores {
         'This is the weak count. The test has 11 questions with no answer in the files. The app refused 4 of them.',
     },
   ]
-  const financebench = { hits: 4, total: 36, refused: 14, accuracy: 0.111, note: FINANCEBENCH_NOTE }
+  const financebench = { hits: 3, total: 36, refused: 14, accuracy: 0.083, note: FINANCEBENCH_NOTE }
   return {
     about: ABOUT,
     split: SPLIT,

@@ -53,8 +53,8 @@ describe('fixture routes', () => {
     }
 
     assert.equal(response.status, 200)
-    assert.equal(body.scores.find((score) => score.id === 'recall')?.value, 0.679)
-    assert.equal(body.financebench.hits, 4)
+    assert.equal(body.scores.find((score) => score.id === 'recall')?.value, 0.893)
+    assert.equal(body.financebench.hits, 3)
     assert.equal(body.financebench.total, 36)
     assert.equal(body.questions.length, 55)
     assert.equal(body.questions[0]?.question, 'How much did they take in last year?')

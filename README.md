@@ -199,16 +199,16 @@ https://github.com/ese-erigha/company-file/blob/develop/apps/evals/golden/questi
 
 Read the three large counts first.
 
-- 19 of 28. The right section was one of the five the app showed.
-- 15 of 28. The first section the app showed was the right one.
+- 25 of 28. The right section was one of the five the app showed.
+- 21 of 28. The first section the app showed was the right one.
 - 11 of 13. The number in the answer matched the stored number.
 
 Two counts need a sentence.
 
-- Extra sections, 0.136. The app shows 5 sections. The test marks 1 as the right one. The best this count can be is 0.200.
+- Extra sections, 0.179. The app shows 5 sections. The test marks 1 as the right one. The best this count can be is 0.200.
 - Refused to answer, 4 of 11. This is the weak count.
 
-FinanceBench is a public list of finance questions. Those questions name a year. This app stores the latest report. A miss is often a different year. The saved print matched 4 of 36 and refused 14.
+FinanceBench is a public list of finance questions. Those questions name a year. This app stores the latest report. A miss is often a different year. The saved print matched 3 of 36 and refused 14.
 
 Reprint the Microsoft check from the repo root. Set `EVAL_TOKEN` in the shell. Do not commit it.
 
