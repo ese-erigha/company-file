@@ -3,7 +3,9 @@ import { EVAL_PATH } from './endpoints'
 
 export type PublishedScore = {
   id: string
+  group: 'main' | 'note'
   label: string
+  headline: string
   value: number
   detail: string
 }

@@ -23,25 +23,40 @@ export function ScoresScreen() {
             {published.subject}. {published.publishedOn}.
           </p>
           <ul className="mt-4 space-y-3">
-            {published.scores.map((score) => (
-              <li key={score.id}>
-                <SurfaceCard className="flex items-baseline justify-between gap-4 px-4 py-3">
-                  <div>
-                    <p className="text-[15px] font-medium text-ink">{score.label}</p>
+            {published.scores
+              .filter((score) => score.group === 'main')
+              .map((score) => (
+                <li key={score.id}>
+                  <SurfaceCard className="px-4 py-4">
+                    <p className="text-2xl font-semibold text-ink">{score.headline}</p>
+                    <p className="mt-2 text-[15px] font-medium text-ink">{score.label}</p>
                     <p className="mt-1 text-sm text-mute">{score.detail}</p>
-                  </div>
-                  <p className="text-lg font-semibold text-ink">{score.value.toFixed(3)}</p>
-                </SurfaceCard>
-              </li>
-            ))}
+                  </SurfaceCard>
+                </li>
+              ))}
           </ul>
-          <SurfaceCard className="mt-6 px-4 py-4">
-            <p className="text-[15px] font-medium text-ink">{SCORES_TEXT.FINANCEBENCH}</p>
+          <h2 className="mt-10 text-[13px] font-semibold tracking-wide text-mute uppercase">{SCORES_TEXT.MORE}</h2>
+          <ul className="mt-4 space-y-3">
+            {published.scores
+              .filter((score) => score.group === 'note')
+              .map((score) => (
+                <li key={score.id}>
+                  <SurfaceCard className="px-4 py-4">
+                    <p className="text-[15px] font-medium text-ink">
+                      {score.label}. {score.headline}.
+                    </p>
+                    <p className="mt-2 text-sm text-mute">{score.detail}</p>
+                  </SurfaceCard>
+                </li>
+              ))}
+          </ul>
+          <h2 className="mt-10 text-[13px] font-semibold tracking-wide text-mute uppercase">{SCORES_TEXT.FINANCEBENCH}</h2>
+          <SurfaceCard className="mt-4 px-4 py-4">
+            <p className="text-sm text-mute">{published.financebench.note}</p>
             <p className="mt-2 text-sm text-ink">
-              {published.financebench.hits} {SCORES_TEXT.HITS} of {published.financebench.total}.{' '}
-              {published.financebench.refused} {SCORES_TEXT.REFUSED}. {published.financebench.accuracy.toFixed(3)}.
+              {published.financebench.hits} of {published.financebench.total} matched. {published.financebench.refused}{' '}
+              stopped.
             </p>
-            <p className="mt-2 text-sm text-mute">{published.financebench.note}</p>
           </SurfaceCard>
         </div>
       ) : null}

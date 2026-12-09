@@ -1,8 +1,7 @@
 export const SCORES_TEXT = {
   TITLE: 'Scores',
-  LEAD: 'The newest saved check on the Microsoft golden questions.',
-  FINANCEBENCH: 'FinanceBench',
-  HITS: 'hits',
-  REFUSED: 'refused',
+  LEAD: 'What a saved check can support, and what it cannot.',
+  MORE: 'Two scores that need a sentence',
+  FINANCEBENCH: 'A separate benchmark',
   LOADING: 'Loading scores',
 } as const

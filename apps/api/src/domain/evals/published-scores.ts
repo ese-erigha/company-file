@@ -1,6 +1,8 @@
 export type PublishedScore = {
   id: string
+  group: 'main' | 'note'
   label: string
+  headline: string
   value: number
   detail: string
 }
@@ -25,12 +27,48 @@ const FINANCEBENCH_NOTE =
 
 export function publishedScores(): PublishedScores {
   const scores = [
-    { id: 'recall', label: 'Recall', value: 0.679, detail: '19 of 28 passage questions' },
-    { id: 'precision', label: 'Precision', value: 0.136, detail: 'Share of the top 5 citations that match' },
-    { id: 'citationAccuracy', label: 'Citation accuracy', value: 0.536, detail: '15 of 28 passage questions' },
-    { id: 'refusalAccuracy', label: 'Refusal accuracy', value: 0.364, detail: '4 of 11 refuse questions' },
-    { id: 'figureAccuracy', label: 'Figure accuracy', value: 0.846, detail: '11 of 13 figure questions' },
+    {
+      id: 'recall',
+      group: 'main' as const,
+      label: 'The right passage is in the top 5',
+      headline: '19 of 28',
+      value: 0.679,
+      detail: 'Passage questions. The other passages in the list can be extra.',
+    },
+    {
+      id: 'citationAccuracy',
+      group: 'main' as const,
+      label: 'The first citation is the labeled passage',
+      headline: '15 of 28',
+      value: 0.536,
+      detail: 'Passage questions.',
+    },
+    {
+      id: 'figureAccuracy',
+      group: 'main' as const,
+      label: 'The stored number matches',
+      headline: '11 of 13',
+      value: 0.846,
+      detail: 'Figure questions. The number comes from the fact table.',
+    },
+    {
+      id: 'precision',
+      group: 'note' as const,
+      label: 'Precision',
+      headline: '0.136',
+      value: 0.136,
+      detail:
+        'The page shows 5 passages. The label allows 1. The best this score can be is 0.200. 0.136 means the right passage is usually in the list and the other four are extra.',
+    },
+    {
+      id: 'refusalAccuracy',
+      group: 'note' as const,
+      label: 'Refusal',
+      headline: '4 of 11',
+      value: 0.364,
+      detail: 'This is the weak check. The test marks 11 questions as questions to stop. The app stopped 4 of them.',
+    },
   ]
   const financebench = { hits: 4, total: 36, refused: 14, accuracy: 0.111, note: FINANCEBENCH_NOTE }
-  return { publishedOn: '2026-12-09', subject: 'Microsoft golden questions', scores, financebench }
+  return { publishedOn: '9 December 2026', subject: 'Microsoft golden questions', scores, financebench }
 }
