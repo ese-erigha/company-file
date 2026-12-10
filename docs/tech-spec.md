@@ -30,7 +30,7 @@ A private company, such as Stripe, has no annual filing. A search for that name 
 
 1. The home screen opens on a search box. The names of ready companies are on the screen. No answer is on the screen.
 2. The person types a common name, such as Apple, or the legal name, or clicks a ready name. One match opens the company page. Two matches stay on the home screen until the person picks one.
-3. The person types a question, or clicks an example. A question over 1,000 characters is rejected. A visitor over 30 questions in an hour is rejected.
+3. The person types a question, or clicks an example. A question over 1,000 characters is rejected. A visitor over 30 questions in an hour is rejected. The whole site over 200 questions in that hour is rejected.
 4. The app returns a short answer, the file type, the form, the filing date, the location, and the quote.
 
 The three example questions are:
@@ -200,4 +200,4 @@ Two changes wait for evidence.
 - It will not let the model write a database query over the raw number file.
 - It will not walk from one company to another.
 - It will not read a PDF page that has no text layer.
-- It will not accept a question over 1,000 characters, or more than 30 questions an hour from one visitor.
+- It will not accept a question over 1,000 characters, more than 30 questions an hour from one visitor, or more than 200 questions an hour from the whole site.

@@ -14,7 +14,7 @@ The three files are:
 - HTML for the latest 10-K and 10-Q. The 10-K sections are Item 1, Item 1A, and Item 7. The 10-Q sections are Item 2, and Item 1A when that item exists. Item 1 of a 10-Q is skipped.
 - PDF for the glossy annual report. The EDGAR form is ARS. Since 2023-01-11, that glossy report is filed as a PDF. A courtesy PDF of the 10-K is not a second source.
 
-The 15 companies live in one database table. A row holds the legal name, the common name, the CIK, and a status such as ready or failed. Search matches either name. There is no poll of every new filing. The SEC cap is 10 requests per second, and these companies file a few times a year. A visitor asks at most 30 questions an hour. A question is at most 1,000 characters.
+The 15 companies live in one database table. A row holds the legal name, the common name, the CIK, and a status such as ready or failed. Search matches either name. There is no poll of every new filing. The SEC cap is 10 requests per second, and these companies file a few times a year. A visitor asks at most 30 questions an hour. The whole site answers at most 200 questions in that hour. A question is at most 1,000 characters.
 
 ## What the person does
 
@@ -62,7 +62,7 @@ Claim a skill below only after the eval command prints a count for it. The posts
 - A scoped workflow. The task is one question about one public company. The success measure is the three printed counts.
 - A messy packet. JSON, HTML, and an ARS PDF stand in for the files a customer hands over.
 - Failure isolation. One bad company is marked failed. The command continues with the next row.
-- A rate limit. Ingest stays at or under 10 SEC requests per second and sends a User-Agent. A visitor stays at or under 30 questions an hour.
+- A rate limit. Ingest stays at or under 10 SEC requests per second and sends a User-Agent. A visitor stays at or under 30 questions an hour. The whole site stays at or under 200 questions in that hour.
 - A disagree rule. When a fact and the PDF disagree, the answer shows both and does not pick a winner.
 - A handoff. The README lists refuse cases, the disagree case, and the command that reprints the score.
 

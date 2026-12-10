@@ -141,7 +141,7 @@ mention:35  entity:3  chunk:12  page 9, ARS
 
 A shorter name matches a longer name when the longer name contains it as a whole word. "Apple" matches "Apple Inc." The match stays inside one company. When the start chunk has no names, or no other chunk shares one, the answer is "The stored files do not contain the answer."
 
-The client body has three fields. `route` is `graph`. `answer` is the Item 1A text, cut at 500 characters. `citations` is the start chunk, then the hop: Item 1A, Item 1, and page 9. Each citation has the form, the filing date, the location, and a quote. The running code does not call a model to write that sentence.
+The client body has three fields. `route` is `graph`. The draft answer is the Item 1A text, cut at 500 characters. The answer model then writes one short sentence from that tool result. A stop skips that call. `citations` is the start chunk, then the hop: Item 1A, Item 1, and page 9. Each citation has the form, the filing date, the location, and a quote.
 
 ## How a name is stored
 

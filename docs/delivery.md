@@ -182,7 +182,7 @@ The `test` job installs pnpm, Node 22, and uv. It runs `pnpm install --frozen-lo
 
 ### Stage 12. Public caps
 
-- **Build:** a question over 1,000 characters returns `400`. A visitor over 30 questions in an hour returns `429`. The hourly count lives in a Durable Object. The Workers rate-limit binding only allows a 10-second or a 60-second window.
+- **Build:** a question over 1,000 characters returns `400`. A visitor over 30 questions in an hour returns `429`. The whole site over 200 questions in that hour returns `429`. The hourly count lives in a Durable Object. The Workers rate-limit binding only allows a 10-second or a 60-second window.
 - **Local check:** question 31 in one hour returns `429`. Question 1 in the next hour returns `200`.
 - **Staging check:** a long paste returns `400`. The 31st question from one address returns `429`.
 

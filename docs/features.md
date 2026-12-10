@@ -39,7 +39,7 @@ This file lists each feature, its phase, and the check that proves it. [prd.md](
 - **F-7: Stop, refuse, and disagree.**
   - An empty search returns `refuse` and the refuse sentence.
   - A question nearest to a second-company example returns `refuse`.
-  - A question over 1,000 characters returns `400`. A visitor over 30 questions in an hour returns `429`.
+  - A question over 1,000 characters returns `400`. A visitor over 30 questions in an hour returns `429`. The whole site over 200 questions in that hour returns `429`.
   - When a stored fact and a PDF page state different numbers for the same period, the response shows both citations.
 - **F-8: Eval command.** `score_answers.py` prints the route hit count, the figure hit count, the HTML top-5 count, the PDF top-5 count, the median latency, and the token count.
   - The golden lines include paraphrases that omit the route word, and they exist before search is tuned.

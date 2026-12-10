@@ -96,7 +96,7 @@ The pairings are fixed.
 - File type: `json`, `html`, `pdf`.
 - Form: `10-K`, `10-Q`, `ARS`.
 - Company status: `pending`, `ready`, `failed`.
-- Route: `figure`, `html`, `pdf`, `refuse`, `graph`. The phase 1 router does not return `graph`.
+- Route: `figure`, `html`, `pdf`, `refuse`, `graph`. The router returns `graph` when a graph sample is the closest sample.
 - Fact kind: `annual`, `quarterly`.
 - Figure: `revenue`, `cash`, `operatingCashFlow`, `stockBasedCompensation`.
 - Entity type, from phase 4: `product`, `segment`, `subsidiary`, `officer`.
@@ -107,7 +107,7 @@ The domain package also holds the limits.
 - `QUESTION_MAX_CHARS` is 1000.
 - `QUESTION_HOURLY_LIMIT` is 30. The window is one hour per visitor IP. `QUESTION_GLOBAL_HOURLY_LIMIT` is 200 for the whole site in that same hour.
 - `PASSAGE_LIMIT` is 5. The eval counts a hit in the top 5. The answer path sends those 5 passages to the model.
-- `ROUTE_MIN_SIMILARITY`. The semantic router refuses a question under this score. Set the number from the golden file. Do not guess it.
+- `ROUTE_MIN_SIMILARITY` is empty. The closest sample wins. Set a floor from the golden file before a weak match must stop. Do not guess it.
 - The XBRL tag list for each figure. Add a tag when a stored filing uses it for that figure. The fact query reads the list. The model does not choose a tag.
 - `EMBEDDING_MODEL_ID` and `ANSWER_MODEL_ID`. Section 8 names the models. The ingest job and the API use the same embedding id.
 - The answer-model price and the embedding price. Leave each price unset until the vendor page states it. The eval command prints a dollar cost only when that price is set.
@@ -214,7 +214,7 @@ Use these status codes.
 - `409` when the company status is not `ready`.
 - `401` when the admin token or the MCP token is missing.
 - `400` for a bad request, including a question over 1,000 characters.
-- `429` when the visitor is over 30 questions in the current hour.
+- `429` when one visitor is over 30 questions in the current hour, or the whole site is over 200.
 - `500` for an unexpected failure.
 
 `GET` by name returns a `pending` or `failed` row. The body includes `status` and `failureReason`. The company page shows the stop and does not send a question.

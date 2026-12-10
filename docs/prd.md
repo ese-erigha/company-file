@@ -94,7 +94,7 @@ Leave these retrieval forms out of version 1. Add one only when a printed test s
 - **Scoped workflow.** The task is one question about one public company. The success measure is the three printed counts.
 - **Messy packet.** JSON, HTML, and an ARS PDF represent the files a customer hands over.
 - **Failure isolation.** The command marks one bad company `failed` and continues with the next row.
-- **Rate limit.** Ingest stays at or under 10 SEC requests per second and sends a User-Agent. A visitor stays at or under 30 questions an hour, and a question stays at or under 1,000 characters.
+- **Rate limit.** Ingest stays at or under 10 SEC requests per second and sends a User-Agent. A visitor stays at or under 30 questions an hour. The whole site stays at or under 200 questions in that hour. A question stays at or under 1,000 characters.
 - **Disagree rule.** When a fact and the PDF state different numbers for the same period, the answer shows both. The model does not pick a winner.
 - **Handoff.** The README lists the refuse cases, the disagree case, and the command that reprints the score.
 
@@ -323,7 +323,7 @@ Commit the command output. Phase 2 quotes those lines in the README.
 - A second run of the same filing does not duplicate facts or chunks.
 - Every SEC request sends `Company File <email>` as the User-Agent.
 - A question reads one company. The company id comes from the page the person opened.
-- A question over 1,000 characters returns `400`. A visitor over 30 questions in an hour returns `429`.
+- A question over 1,000 characters returns `400`. A visitor over 30 questions in an hour returns `429`. The whole site over 200 questions in that hour returns `429`.
 - The OpenRouter key has a spend ceiling set in the OpenRouter account. The app does not invent a second budget.
 - Version 1 adds no queue and no second service. The ingest Workflow runs, then stops.
 - The same eval run records the median latency and the token count.
@@ -338,7 +338,7 @@ Commit the command output. Phase 2 quotes those lines in the README.
 - [ ] Index the HTML chunks and the PDF pages in both indexes.
 - [ ] Add the semantic router, the period resolver, and the two API routes.
 - [ ] Add the home screen, including a two-match choice, and the company screen.
-- [ ] Cap a question at 1,000 characters and a visitor at 30 questions an hour.
+- [ ] Cap a question at 1,000 characters, a visitor at 30 questions an hour, and the whole site at 200 questions an hour.
 - [ ] Run the eval command on that one company. Include paraphrases. Print the route count.
 
 Phase 1 is done when that company answers a figure question, a paraphrase of that figure question, an HTML question, and a PDF question. Each answer has a citation with the form and the filing date. An unknown name returns the unknown-company sentence. A question with no passage returns the refuse sentence. The eval command prints the route count and the three passage counts.
