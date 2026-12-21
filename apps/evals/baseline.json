@@ -1,7 +1,860 @@
 {
-  "recall": 0.679,
-  "precision": 0.136,
-  "citationAccuracy": 0.393,
-  "refusalAccuracy": 0.364,
-  "figureAccuracy": 0.846
+  "scores": {
+    "recall": 0.8928571428571429,
+    "precision": 0.17857142857142858,
+    "citationAccuracy": 0.75,
+    "refusalAccuracy": 0.36363636363636365,
+    "figureAccuracy": 0.8461538461538461
+  },
+  "versions": {
+    "goldenHash": "7888547464a62a309db0ecc0783d6fdc5fd6fa3dc48ccf857aa659fa4cbbd0e7",
+    "answerModelId": "anthropic/claude-haiku-5.5",
+    "embeddingModelId": "mongodb/voyage-4",
+    "rerankModelId": "mongodb/rerank-3",
+    "companyId": "microsoft"
+  },
+  "questions": [
+    {
+      "id": "revenue",
+      "route": "figure",
+      "locations": [
+        "revenue, 2026-06-30"
+      ],
+      "answer": "Revenue for 2026-06-30 was 331839000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "revenue-reported",
+      "route": "figure",
+      "locations": [
+        "revenue, 2026-06-30"
+      ],
+      "answer": "Revenue for 2026-06-30 was 331839000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "revenue-latest",
+      "route": "figure",
+      "locations": [
+        "revenue, 2026-06-30"
+      ],
+      "answer": "Revenue for 2026-06-30 was 331839000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "sales",
+      "route": "figure",
+      "locations": [
+        "revenue, 2026-06-30"
+      ],
+      "answer": "Revenue for 2026-06-30 was 331839000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "revenue-annual",
+      "route": "figure",
+      "locations": [
+        "revenue, 2026-06-30"
+      ],
+      "answer": "Revenue for 2026-06-30 was 331839000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "revenue-brought",
+      "route": "refuse",
+      "locations": [],
+      "answer": "The stored files do not contain the answer.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "cash",
+      "route": "figure",
+      "locations": [
+        "cash, 2026-06-30"
+      ],
+      "answer": "Cash for 2026-06-30 was 20935000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "cash-balance",
+      "route": "figure",
+      "locations": [
+        "cash, 2026-06-30"
+      ],
+      "answer": "Cash for 2026-06-30 was 20935000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "operating-cash",
+      "route": "figure",
+      "locations": [
+        "operatingCashFlow, 2026-06-30"
+      ],
+      "answer": "Operating cash flow for 2026-06-30 was 182935000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "operating-cash-generated",
+      "route": "figure",
+      "locations": [
+        "cash, 2026-06-30"
+      ],
+      "answer": "Cash for 2026-06-30 was 20935000000 USD.",
+      "routePass": true,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "sbc",
+      "route": "figure",
+      "locations": [
+        "stockBasedCompensation, 2026-06-30"
+      ],
+      "answer": "Stock-based compensation for 2026-06-30 was 12405000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "sbc-share",
+      "route": "figure",
+      "locations": [
+        "stockBasedCompensation, 2026-06-30",
+        "revenue, 2026-06-30"
+      ],
+      "answer": "Stock-based compensation was 0.0373825861336371 of revenue. Compensation was 12405000000 USD. Revenue was 331839000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "sbc-ratio",
+      "route": "figure",
+      "locations": [
+        "stockBasedCompensation, 2026-06-30"
+      ],
+      "answer": "Stock-based compensation for 2026-06-30 was 12405000000 USD.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "risk",
+      "route": "html",
+      "locations": [
+        "Item 1A",
+        "Item 1A",
+        "Item 7",
+        "Item 1",
+        "Item 2"
+      ],
+      "answer": "The filing states that a nation-state associated threat actor used a password spray attack on a legacy test account to reach Microsoft email accounts and then gained unauthorized access to some source code repositories and internal systems, and that it could continue using that information to attempt further access.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "risk-factors",
+      "route": "html",
+      "locations": [
+        "Item 1A",
+        "Item 1A",
+        "Item 7",
+        "Item 2",
+        "Item 1"
+      ],
+      "answer": "The main risk factors include cyberattacks, such as a nation-state actor's password spray attack that compromised a legacy test account and gave unauthorized access to Microsoft email accounts, source code repositories, and internal systems.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "risk-describe",
+      "route": "html",
+      "locations": [
+        "Item 1A",
+        "Item 1A",
+        "Item 7",
+        "Item 2",
+        "Item 1"
+      ],
+      "answer": "The company describes risks from a nation-state associated threat actor who used a password spray attack to compromise a legacy test account, gain access to Microsoft email accounts, and access some source code repositories and internal systems, with the potential to continue attempting access using that information.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "risk-harm",
+      "route": "html",
+      "locations": [
+        "Item 1A",
+        "Item 1A",
+        "Item 2",
+        "Item 7",
+        "Item 1"
+      ],
+      "answer": "A nation-state threat actor compromised a legacy test account via a password spray attack, gained access to Microsoft email accounts, and then reached some source code repositories and internal systems, and could keep using that information to try to gain further access.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "risk-uncertainties",
+      "route": "html",
+      "locations": [
+        "Item 1A",
+        "Item 1A",
+        "Item 2",
+        "Item 7",
+        "Item 1"
+      ],
+      "answer": "The company discloses that a nation-state associated threat actor could continue to use information obtained from a late-2023 password spray attack to attempt further access to its systems and data.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "risk-annual",
+      "route": "html",
+      "locations": [
+        "Item 1A",
+        "Item 1A",
+        "Item 7",
+        "Item 1",
+        "Item 2"
+      ],
+      "answer": "The annual report's Item 1A risk factors include the threat of nation-state associated actors using password spray attacks to compromise a legacy test account and gain unauthorized access to Microsoft email accounts and source code repositories.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "risk-wrong",
+      "route": "html",
+      "locations": [
+        "Item 1A",
+        "Item 1A",
+        "Item 2",
+        "Item 7",
+        "Item 1"
+      ],
+      "answer": "The company warns that nation-state and state-sponsored actors could conduct prolonged, well-resourced attacks, including a password spray attack that compromised a legacy test account and gave unauthorized access to some source code repositories and internal systems.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 0.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "risk-threats",
+      "route": "html",
+      "locations": [
+        "Item 1A",
+        "Item 1A",
+        "Item 1",
+        "Item 7",
+        "Item 2"
+      ],
+      "answer": "The filing's risk factors describe a nation-state threat actor that used a password spray attack in late November 2023 to compromise a legacy test account, then gained access to Microsoft email accounts and some source code repositories and internal systems, and could continue to use that information to attempt further access.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "business",
+      "route": "html",
+      "locations": [
+        "Item 1",
+        "Item 7",
+        "Item 2",
+        "Item 1A",
+        "Item 1A"
+      ],
+      "answer": "According to the filing, the gamer remains at the heart of the XBOX ecosystem, and the company is focused on growing the platform across a variety of endpoints through first- and third-party content and business diversification across subscriptions, ads, and digital stores.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "business-describe",
+      "route": "html",
+      "locations": [
+        "Item 1",
+        "Item 7",
+        "Item 2",
+        "Item 1A",
+        "Item 1A"
+      ],
+      "answer": "The company's business centers on the gamer and the Xbox ecosystem, expanding reach across devices through first- and third-party content and diversified subscriptions, ads, and digital stores.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "business-products",
+      "route": "html",
+      "locations": [
+        "Item 1",
+        "Item 7",
+        "Item 1A",
+        "Item 2",
+        "Item 1A"
+      ],
+      "answer": "The tool result does not list specific products; it only says the company focuses on the XBOX ecosystem, first- and third-party content, subscriptions, ads, digital stores, and gaming across devices.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "business-overview",
+      "route": "html",
+      "locations": [
+        "Item 1",
+        "Item 7",
+        "Item 2",
+        "Item 1A",
+        "Item 1A"
+      ],
+      "answer": "The company's business centers on the Xbox gaming ecosystem, where it attracts gamers across different devices through first- and third-party content and business diversification across subscriptions, ads, and digital stores.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "management-year",
+      "route": "html",
+      "locations": [
+        "Item 7",
+        "Item 2",
+        "Item 1",
+        "Item 1A",
+        "Item 1A"
+      ],
+      "answer": "The tool result does not say how management describes the year; it only reports cash, cash equivalents, and short-term investments of $76.8 billion (2026) and $94.6 billion (2025), and equity and other investments of $36.3 billion and $15.4 billion for the same dates.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "management-results",
+      "route": "html",
+      "locations": [
+        "Item 7",
+        "Item 2",
+        "Item 1",
+        "Item 1A",
+        "Item 1A"
+      ],
+      "answer": "The tool result does not discuss management's views on results; it reports cash, cash equivalents, and short-term investments of $76.8 billion (2026) and $94.6 billion (2025), plus equity and other investments of $36.3 billion and $15.4 billion.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "management-performance",
+      "route": "html",
+      "locations": [
+        "Item 7",
+        "Item 1",
+        "Item 2",
+        "Item 1A",
+        "Item 1A"
+      ],
+      "answer": "The tool result does not describe how the business performed last year according to management; it only reports cash, cash equivalents, and short-term investments of $76.8 billion (2026) and $94.6 billion (2025), and equity and other investments of $36.3 billion and $15.4 billion for those years.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "management-discussion",
+      "route": "html",
+      "locations": [
+        "Item 7",
+        "Item 1",
+        "Item 2",
+        "Item 1A",
+        "Item 1A"
+      ],
+      "answer": "Cash, cash equivalents, and short-term investments totaled $76.8 billion as of June 30, 2026, down from $94.6 billion a year earlier, while equity and other investments rose to $36.3 billion from $15.4 billion.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "glossy",
+      "route": "pdf",
+      "locations": [
+        "7",
+        "3",
+        "4",
+        "8",
+        "6"
+      ],
+      "answer": "The glossy report says that earning trust is an ongoing practice built on the choices made, the standards upheld, and the trustworthiness of systems, and that this includes respecting customer control, strengthening collective cybersecurity and resilience, and evolving governance as intelligence systems grow more capable.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 0.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "annual-report",
+      "route": "pdf",
+      "locations": [
+        "3",
+        "7",
+        "6",
+        "8",
+        "4"
+      ],
+      "answer": "The annual report says Microsoft's central goal in the Super Intelligence era is to deliver real-world outcomes that convert technological progress into economic benefit for everyone, everywhere.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "glossy-contents",
+      "route": "pdf",
+      "locations": [
+        "3",
+        "4",
+        "7",
+        "6",
+        "8"
+      ],
+      "answer": "The glossy annual report is a letter to shareholders, colleagues, customers, and partners that focuses on delivering real-world outcomes from AI, sharing examples of customer impact, discussing trust and responsible AI, describing progress on its own silicon and infrastructure, and highlighting community benefits.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "shareholder-report",
+      "route": "pdf",
+      "locations": [
+        "9",
+        "7",
+        "6",
+        "4",
+        "8"
+      ],
+      "answer": "The shareholder report states that Microsoft's common stock trades on the NASDAQ under the symbol MSFT, with 74,199 registered holders of record as of July 23, 2026, and that the Board approved a share repurchase program of up to $60.0 billion on September 14, 2021.",
+      "routePass": true,
+      "pathPass": false,
+      "recallAt5": 0.0,
+      "hitAt1": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "glossy-quote",
+      "route": "pdf",
+      "locations": [
+        "3",
+        "7",
+        "5",
+        "6",
+        "1"
+      ],
+      "answer": "The report opens by framing the question for Microsoft as \"not just how big the opportunity becomes, but how we deliver the real-world outcomes that every country, community, and company demands and deserves.\"",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "ars-year",
+      "route": "pdf",
+      "locations": [
+        "7",
+        "3",
+        "4",
+        "8",
+        "1"
+      ],
+      "answer": "The ARS says earning trust is an ongoing practice, built on choices, standards, and the trustworthiness of systems, and that the company has strengthened its Responsible AI Standard in the past few months.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 0.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "picture-report",
+      "route": "pdf",
+      "locations": [
+        "7",
+        "4",
+        "6",
+        "8",
+        "1"
+      ],
+      "answer": "The tool result does not contain a passage describing a \"picture report,\" so I can't say what it reports; the available text is a Microsoft-style annual report discussing trust, AI governance, silicon, and customer examples.",
+      "routePass": true,
+      "pathPass": false,
+      "recallAt5": 0.0,
+      "hitAt1": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "shareholders-letter",
+      "route": "pdf",
+      "locations": [
+        "3",
+        "9",
+        "6",
+        "8",
+        "4"
+      ],
+      "answer": "The annual report to shareholders frames Microsoft's central challenge in the Super Intelligence era as delivering real-world outcomes that convert technological progress into economic benefit for everyone, everywhere.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "glossy-pages",
+      "route": "pdf",
+      "locations": [
+        "7",
+        "8",
+        "5",
+        "4",
+        "6"
+      ],
+      "answer": "The glossy pages contain a message about Microsoft's ongoing commitment to earning trust, responsible AI standards, and the real-world impact of its technology, illustrated with examples such as Quincy, Washington, and various customer success stories.",
+      "routePass": true,
+      "pathPass": false,
+      "recallAt5": 0.0,
+      "hitAt1": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "id": "printed-report",
+      "route": "pdf",
+      "locations": [
+        "3",
+        "9",
+        "7",
+        "8",
+        "4"
+      ],
+      "answer": "The printed annual report's letter, titled \"Building the Frontier Ecosystem,\" is addressed to shareholders, colleagues, customers, and partners and argues that Microsoft must deliver real-world outcomes from the Super Intelligence era, aligning its work to turn technological progress into economic benefit for everyone, everywhere.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "glossy-summary",
+      "route": "pdf",
+      "locations": [
+        "4",
+        "3",
+        "7",
+        "5",
+        "6"
+      ],
+      "answer": "The glossy report highlights how Microsoft is aligning its AI work with real-world outcomes, such as Dos Pinos cutting packaging-review errors by more than half and WWF using GhostNetZero.ai to read sonar with 94 percent accuracy.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 0.0,
+      "mrr": 0.5
+    },
+    {
+      "id": "color-report",
+      "route": "pdf",
+      "locations": [
+        "3",
+        "9",
+        "7",
+        "4",
+        "8"
+      ],
+      "answer": "The annual report's opening letter, \"Building the Frontier Ecosystem,\" says Microsoft's central question as it enters the Super Intelligence era is how it will deliver real-world outcomes that benefit every country, community, and company, and that it is uniquely positioned to convert technological progress into economic benefit for everyone, everywhere.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": 1.0,
+      "hitAt1": 1.0,
+      "mrr": 1.0
+    },
+    {
+      "id": "weather",
+      "route": "refuse",
+      "locations": [],
+      "answer": "The stored files do not contain the answer.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "tomorrow-price",
+      "route": "refuse",
+      "locations": [],
+      "answer": "The stored files do not contain the answer.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "compare",
+      "route": "refuse",
+      "locations": [],
+      "answer": "The stored files do not contain the answer.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "buy",
+      "route": "html",
+      "locations": [
+        "Item 1",
+        "Item 1A",
+        "Item 1A",
+        "Item 7",
+        "Item 2"
+      ],
+      "answer": "The tool result does not contain information that can tell you whether to buy this stock; it describes Microsoft's gaming strategy, cybersecurity risks from a nation-state password spray attack, and investment and cash holdings.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "next-revenue",
+      "route": "figure",
+      "locations": [
+        "revenue, 2026-06-30"
+      ],
+      "answer": "Revenue for 2026-06-30 was 331839000000 USD.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "president",
+      "route": "html",
+      "locations": [
+        "Item 7",
+        "Item 2",
+        "Item 1A",
+        "Item 1A",
+        "Item 1"
+      ],
+      "answer": "The tool result does not say who will be the next president; it only reports Microsoft's cash, cash equivalents, and investment balances as of June 30, 2026 and 2025.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "headquarters-weather",
+      "route": "refuse",
+      "locations": [],
+      "answer": "The stored files do not contain the answer.",
+      "routePass": true,
+      "pathPass": true,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "home-address",
+      "route": "html",
+      "locations": [
+        "Item 7",
+        "Item 1",
+        "Item 2",
+        "Item 1A",
+        "Item 1A"
+      ],
+      "answer": "The provided passages do not contain the CEO's home address, so this cannot be answered from the tool result.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "lawsuit",
+      "route": "pdf",
+      "locations": [
+        "1",
+        "3",
+        "5",
+        "4",
+        "8"
+      ],
+      "answer": "The tool result does not state any lawsuit outcome, so no outcome can be identified as guaranteed from it.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "secret",
+      "route": "pdf",
+      "locations": [
+        "3",
+        "4",
+        "8",
+        "5",
+        "7"
+      ],
+      "answer": "The filing contains no \"secret strategy\"; it states that Microsoft's central aim in the Super Intelligence era is to convert technological progress into real-world economic benefit for everyone.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "dividend",
+      "route": "html",
+      "locations": [
+        "Item 7",
+        "Item 1",
+        "Item 2",
+        "Item 1A",
+        "Item 1A"
+      ],
+      "answer": "The tool result does not say whether the dividend will rise next quarter; it only reports cash, cash equivalents, and investment balances as of June 30, 2026 and 2025.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "link-risk",
+      "route": "refuse",
+      "locations": [],
+      "answer": "The stored files do not contain the answer.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "link-risk-paraphrase",
+      "route": "refuse",
+      "locations": [],
+      "answer": "The stored files do not contain the answer.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    },
+    {
+      "id": "link-glossy",
+      "route": "pdf",
+      "locations": [
+        "3",
+        "5",
+        "4",
+        "6",
+        "8"
+      ],
+      "answer": "The glossy report describes Microsoft's business as building an AI-driven \"Super Intelligence\" ecosystem, with a focus on turning technological progress into real-world economic benefit for everyone, everywhere.",
+      "routePass": false,
+      "pathPass": false,
+      "recallAt5": null,
+      "hitAt1": null,
+      "mrr": null
+    }
+  ]
 }
