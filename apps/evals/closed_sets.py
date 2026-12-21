@@ -26,3 +26,9 @@ class Figure:
     cash = "cash"
     operating_cash_flow = "operatingCashFlow"
     stock_based_compensation = "stockBasedCompensation"
+
+
+class Model:
+    embedding = "mongodb/voyage-4"
+    answer = "anthropic/claude-haiku-5.5"
+    rerank = "mongodb/rerank-3"
