@@ -1,6 +1,7 @@
 """Score one company. Prints the hit counts and the five accuracy scores."""
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -10,11 +11,12 @@ import urllib.request
 from decimal import Decimal
 from pathlib import Path
 
-from closed_sets import Form, Route
+from closed_sets import Form, Model, Route
 
 ROOT = Path(__file__).resolve().parent
 QUESTIONS_PATH = ROOT / "golden" / "questions.jsonl"
 BASELINE_PATH = ROOT / "baseline.json"
+REPORT_PATH = ROOT / "report.json"
 TOP_PASSAGES = 5
 DROP_LIMIT = Decimal("0.02")
 REFUSE_SENTENCE = "The stored files do not contain the answer."
@@ -30,14 +32,17 @@ SCORE_NAMES = (
 Question = dict[str, str]
 Answer = dict[str, object]
 Scores = dict[str, float]
+Row = dict[str, object]
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--responses", default="")
     parser.add_argument("--baseline", default="")
+    parser.add_argument("--report", default="")
     args = parser.parse_args(argv)
     questions = load_questions(QUESTIONS_PATH)
+    company_id = os.environ.get("COMPANY_ID", "microsoft")
     if args.responses != "":
         answers = load_answers(Path(args.responses))
         latencies = [latency_of(answer) for answer in answers]
@@ -46,19 +51,23 @@ def main(argv: list[str] | None = None) -> None:
         if origin == "":
             print("Set API_ORIGIN to the staging API.", file=sys.stderr)
             raise SystemExit(1)
-        company_id = os.environ.get("COMPANY_ID", "microsoft")
         answers, latencies = ask_api(origin, company_id, questions)
+    rows = question_rows(questions, answers)
     text, scores = report(questions, answers, latencies)
     print(text)
+    versions = current_versions(company_id)
+    report_path = Path(args.report) if args.report != "" else REPORT_PATH
     baseline_path = Path(args.baseline) if args.baseline != "" else BASELINE_PATH
-    raise SystemExit(gate(scores, baseline_path))
+    write_report(report_path, scores, versions, rows, [])
+    raise SystemExit(gate(scores, versions, rows, baseline_path, report_path))
 
 
 def report(
     questions: list[Question], answers: list[Answer], latencies: list[int]
 ) -> tuple[str, Scores]:
     by_id = {str(answer.get("id", "")): answer for answer in answers}
-    route_hits = 0
+    rows = question_rows(questions, answers)
+    route_hits = sum(1 for row in rows if row["routePass"] is True)
     figure_questions = 0
     figure_hits = 0
     html_questions = 0
@@ -75,45 +84,41 @@ def report(
     figure_value_hits = 0
     graph_questions = 0
     graph_hits = 0
-    for question in questions:
+    for question, row in zip(questions, rows, strict=True):
         missing: dict[str, object] = {}
         answer = by_id.get(question["id"], missing)
-        route = str(answer.get("route", ""))
         citations = citations_of(answer)
         top = citations[:TOP_PASSAGES]
-        if route == question["route"]:
-            route_hits += 1
         if question["route"] == Route.figure:
             figure_questions += 1
-            if route == Route.figure:
+            if str(answer.get("route", "")) == Route.figure:
                 figure_hits += 1
-            if figure_matches(question, answer):
+            if row["pathPass"] is True:
                 figure_value_hits += 1
         if question["route"] == Route.html:
             html_questions += 1
-            if passage_in(top, question):
+            if row["pathPass"] is True:
                 html_hits += 1
         if question["route"] == Route.pdf:
             pdf_questions += 1
-            if passage_in(top, question):
+            if row["pathPass"] is True:
                 pdf_hits += 1
         if question["route"] in (Route.html, Route.pdf):
             passage_questions += 1
             matched = [citation for citation in top if passage_matches(citation, question)]
             precise += len(matched)
             returned += len(top)
-            if passage_in(top, question):
+            if row["pathPass"] is True:
                 recall_hits += 1
-            if len(citations) > 0 and passage_matches(citations[0], question):
+            if row["hitAt1"] == 1.0:
                 cited_hits += 1
         if question["route"] == Route.graph:
             graph_questions += 1
-            locations = {citation.get("location") for citation in top}
-            if "Item 1" in locations and "Item 1A" in locations:
+            if row["pathPass"] is True:
                 graph_hits += 1
         if question["route"] == Route.refuse:
             refusal_questions += 1
-            if refusal_matches(answer):
+            if row["pathPass"] is True:
                 refusal_hits += 1
     scores = {
         "recall": share(recall_hits, passage_questions),
@@ -135,14 +140,29 @@ def report(
     return "\n".join(lines), scores
 
 
-def gate(scores: Scores, baseline_path: Path) -> int:
+def gate(
+    scores: Scores,
+    versions: dict[str, str],
+    rows: list[Row],
+    baseline_path: Path,
+    report_path: Path,
+) -> int:
     if not baseline_path.exists():
         print(
             "baseline.json is missing. Copy the five scores into it after one real run.",
             file=sys.stderr,
         )
         return 1
-    baseline = load_baseline(baseline_path)
+    parsed = read_baseline(baseline_path)
+    mismatch = version_mismatch(versions, baseline_versions(parsed))
+    if mismatch != "":
+        print(mismatch, file=sys.stderr)
+        return 1
+    baseline_rows = baseline_questions(parsed)
+    flips = pass_to_fail(rows, baseline_rows)
+    write_report(report_path, scores, versions, rows, flips)
+    print_flips(flips)
+    baseline = average_scores(parsed)
     failed = failing_scores(scores, baseline)
     for name in failed:
         base = baseline.get(name)
@@ -165,16 +185,192 @@ def failing_scores(scores: Scores, baseline: Scores) -> list[str]:
 
 
 def load_baseline(path: Path) -> Scores:
+    return average_scores(read_baseline(path))
+
+
+def read_baseline(path: Path) -> dict[str, object]:
     parsed: object = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(parsed, dict):
         return {}
+    baseline: dict[str, object] = {}
+    for key, value in parsed.items():
+        if isinstance(key, str):
+            baseline[key] = value
+    return baseline
+
+
+def average_scores(parsed: dict[str, object]) -> Scores:
+    source: object = parsed.get("scores", parsed)
+    if not isinstance(source, dict):
+        return {}
     scores: Scores = {}
     for name in SCORE_NAMES:
-        value = parsed.get(name)
+        value = source.get(name)
         if isinstance(value, bool) or not isinstance(value, int | float):
             continue
         scores[name] = float(value)
     return scores
+
+
+def baseline_versions(parsed: dict[str, object]) -> dict[str, str]:
+    raw = parsed.get("versions")
+    if not isinstance(raw, dict):
+        return {}
+    versions: dict[str, str] = {}
+    for key, value in raw.items():
+        if isinstance(key, str) and isinstance(value, str):
+            versions[key] = value
+    return versions
+
+
+def baseline_questions(parsed: dict[str, object]) -> list[Row]:
+    raw = parsed.get("questions")
+    if not isinstance(raw, list):
+        return []
+    rows: list[Row] = []
+    for item in raw:
+        if isinstance(item, dict):
+            row: Row = {}
+            for key, value in item.items():
+                if isinstance(key, str):
+                    row[key] = value
+            rows.append(row)
+    return rows
+
+
+def current_versions(company_id: str) -> dict[str, str]:
+    digest = hashlib.sha256(QUESTIONS_PATH.read_bytes()).hexdigest()
+    return {
+        "goldenHash": digest,
+        "answerModelId": Model.answer,
+        "embeddingModelId": Model.embedding,
+        "rerankModelId": Model.rerank,
+        "companyId": company_id,
+    }
+
+
+def version_mismatch(current: dict[str, str], saved: dict[str, str]) -> str:
+    if len(saved) == 0:
+        return ""
+    for name, value in current.items():
+        if saved.get(name) != value:
+            return f"The baseline {name} does not match this run."
+    return ""
+
+
+def question_rows(questions: list[Question], answers: list[Answer]) -> list[Row]:
+    by_id = {str(answer.get("id", "")): answer for answer in answers}
+    rows: list[Row] = []
+    for question in questions:
+        missing: dict[str, object] = {}
+        answer = by_id.get(question["id"], missing)
+        rows.append(question_row(question, answer))
+    return rows
+
+
+def question_row(question: Question, answer: Answer) -> Row:
+    citations = citations_of(answer)
+    top = citations[:TOP_PASSAGES]
+    locations = [citation.get("location", "") for citation in citations]
+    route_pass = str(answer.get("route", "")) == question["route"]
+    path_pass = path_passed(question, answer, top)
+    recall_at_5: float | None = None
+    hit_at_1: float | None = None
+    reciprocal: float | None = None
+    if question["route"] in (Route.html, Route.pdf):
+        recall_at_5 = 1.0 if path_pass else 0.0
+        hit_at_1 = 1.0 if len(citations) > 0 and passage_matches(citations[0], question) else 0.0
+        reciprocal = reciprocal_rank(top, question)
+    return {
+        "id": question["id"],
+        "route": str(answer.get("route", "")),
+        "locations": locations,
+        "answer": str(answer.get("answer", "")),
+        "routePass": route_pass,
+        "pathPass": path_pass,
+        "recallAt5": recall_at_5,
+        "hitAt1": hit_at_1,
+        "mrr": reciprocal,
+    }
+
+
+def path_passed(question: Question, answer: Answer, top: list[dict[str, str]]) -> bool:
+    route = question["route"]
+    if route == Route.figure:
+        return figure_matches(question, answer)
+    if route in (Route.html, Route.pdf):
+        return passage_in(top, question)
+    if route == Route.graph:
+        locations = {citation.get("location") for citation in top}
+        return "Item 1" in locations and "Item 1A" in locations
+    if route == Route.refuse:
+        return refusal_matches(answer)
+    return False
+
+
+def reciprocal_rank(citations: list[dict[str, str]], question: Question) -> float:
+    for index, citation in enumerate(citations, start=1):
+        if passage_matches(citation, question):
+            return 1 / index
+    return 0.0
+
+
+def pass_to_fail(rows: list[Row], baseline_rows: list[Row]) -> list[Row]:
+    saved = {str(row.get("id", "")): row for row in baseline_rows}
+    flips: list[Row] = []
+    for row in rows:
+        previous = saved.get(str(row.get("id", "")))
+        if previous is None:
+            continue
+        if previous.get("pathPass") is True and row.get("pathPass") is False:
+            flips.append(
+                {
+                    "id": row.get("id"),
+                    "reason": fail_reason(row),
+                    "locations": row.get("locations"),
+                    "answer": row.get("answer"),
+                }
+            )
+    return flips
+
+
+def fail_reason(row: Row) -> str:
+    route = str(row.get("route", ""))
+    if route == Route.figure:
+        return "The stored figure value is missing from the answer."
+    if route in (Route.html, Route.pdf):
+        return "The golden location is not in the top 5."
+    if route == Route.graph:
+        return "The graph answer is missing Item 1 or Item 1A."
+    if route == Route.refuse:
+        return "The refuse sentence or the empty citation list is missing."
+    return "The question did not pass."
+
+
+def print_flips(flips: list[Row]) -> None:
+    if len(flips) == 0:
+        return
+    print("pass-to-fail rows:")
+    for row in flips:
+        print(f"{row.get('id')}: {row.get('reason')}")
+        print(f"locations {row.get('locations')}")
+        print(f"answer {row.get('answer')}")
+
+
+def write_report(
+    path: Path,
+    scores: Scores,
+    versions: dict[str, str],
+    rows: list[Row],
+    flips: list[Row],
+) -> None:
+    payload = {
+        "scores": scores,
+        "versions": versions,
+        "questions": rows,
+        "passToFail": flips,
+    }
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
 def passage_in(citations: list[dict[str, str]], question: Question) -> bool:
