@@ -139,7 +139,7 @@ describe('answer question', () => {
     const search = searchOf([])
     const writer: AnswerWriter = {
       async write() {
-        return 'Revenue for the latest year was 391035000000 USD.'
+        return { sentence: 'Revenue for the latest year was 391035000000 USD.', inputTokens: 4, outputTokens: 6 }
       },
     }
     const questionInput = {
@@ -151,11 +151,13 @@ describe('answer question', () => {
     }
     const draft = await answerQuestion(questionInput)
 
-    const body = await finishAnswer(draft, questionInput.question, writer)
+    const finished = await finishAnswer(draft, questionInput.question, writer)
 
-    assert.equal(body.answer, 'Revenue for the latest year was 391035000000 USD.')
-    assert.equal(body.citations[0]?.value, draft.citations[0]?.value)
-    assert.equal(body.route, ROUTE.figure)
+    assert.equal(finished.body.answer, 'Revenue for the latest year was 391035000000 USD.')
+    assert.equal(finished.body.citations[0]?.value, draft.citations[0]?.value)
+    assert.equal(finished.body.route, ROUTE.figure)
+    assert.equal(finished.inputTokens, 4)
+    assert.equal(finished.outputTokens, 6)
   })
 
   it('when the sentence drops the stored number, then the code sentence stays', async () => {
@@ -164,7 +166,7 @@ describe('answer question', () => {
     const search = searchOf([])
     const writer: AnswerWriter = {
       async write() {
-        return 'Revenue for the latest year was about 391 billion dollars.'
+        return { sentence: 'Revenue for the latest year was about 391 billion dollars.', inputTokens: 1, outputTokens: 1 }
       },
     }
     const questionInput = {
@@ -176,11 +178,11 @@ describe('answer question', () => {
     }
     const draft = await answerQuestion(questionInput)
 
-    const body = await finishAnswer(draft, questionInput.question, writer)
+    const finished = await finishAnswer(draft, questionInput.question, writer)
 
-    assert.equal(body.answer, draft.answer)
-    assert.equal(body.answer.includes('391035000000'), true)
-    assert.equal(body.citations[0]?.value, '391035000000')
+    assert.equal(finished.body.answer, draft.answer)
+    assert.equal(finished.body.answer.includes('391035000000'), true)
+    assert.equal(finished.body.citations[0]?.value, '391035000000')
   })
 
   it('when the route is refuse, then the writer is not called', async () => {
@@ -188,7 +190,7 @@ describe('answer question', () => {
     const writer: AnswerWriter = {
       async write() {
         calls += 1
-        return 'This sentence must not be used.'
+        return { sentence: 'This sentence must not be used.', inputTokens: 0, outputTokens: 0 }
       },
     }
     const refusal = {
@@ -197,9 +199,9 @@ describe('answer question', () => {
       citations: [],
     }
 
-    const body = await finishAnswer(refusal, 'What is the weather today?', writer)
+    const finished = await finishAnswer(refusal, 'What is the weather today?', writer)
 
     assert.equal(calls, 0)
-    assert.equal(body.answer, STOP_SENTENCE.refuse)
+    assert.equal(finished.body.answer, STOP_SENTENCE.refuse)
   })
 })

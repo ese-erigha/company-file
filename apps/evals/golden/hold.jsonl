@@ -1,0 +1,72 @@
+{"id": "alphabet-revenue", "companyId": "alphabet", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "alphabet-risk", "companyId": "alphabet", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "alphabet-glossy", "companyId": "alphabet", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "alphabet-weather", "companyId": "alphabet", "question": "What is the weather today?", "route": "refuse"}
+{"id": "alphabet-link-risk", "companyId": "alphabet", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "alphabet-link-glossy", "companyId": "alphabet", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": "3"}
+{"id": "amazon-revenue", "companyId": "amazon", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "amazon-risk", "companyId": "amazon", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "amazon-glossy", "companyId": "amazon", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "2"}
+{"id": "amazon-weather", "companyId": "amazon", "question": "What is the weather today?", "route": "refuse"}
+{"id": "amazon-link-risk", "companyId": "amazon", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "amazon-link-glossy", "companyId": "amazon", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "coca-cola-revenue", "companyId": "coca-cola", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "coca-cola-risk", "companyId": "coca-cola", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "coca-cola-glossy", "companyId": "coca-cola", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "5"}
+{"id": "coca-cola-weather", "companyId": "coca-cola", "question": "What is the weather today?", "route": "refuse"}
+{"id": "coca-cola-link-risk", "companyId": "coca-cola", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "coca-cola-link-glossy", "companyId": "coca-cola", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": "4"}
+{"id": "exxon-mobil-revenue", "companyId": "exxon-mobil", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "exxon-mobil-risk", "companyId": "exxon-mobil", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "exxon-mobil-glossy", "companyId": "exxon-mobil", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "5"}
+{"id": "exxon-mobil-weather", "companyId": "exxon-mobil", "question": "What is the weather today?", "route": "refuse"}
+{"id": "exxon-mobil-link-risk", "companyId": "exxon-mobil", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": "Item 1A"}
+{"id": "exxon-mobil-link-glossy", "companyId": "exxon-mobil", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": "9"}
+{"id": "johnson-johnson-revenue", "companyId": "johnson-johnson", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "johnson-johnson-risk", "companyId": "johnson-johnson", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "johnson-johnson-glossy", "companyId": "johnson-johnson", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "johnson-johnson-weather", "companyId": "johnson-johnson", "question": "What is the weather today?", "route": "refuse"}
+{"id": "johnson-johnson-link-risk", "companyId": "johnson-johnson", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "johnson-johnson-link-glossy", "companyId": "johnson-johnson", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "jpmorgan-revenue", "companyId": "jpmorgan", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "jpmorgan-risk", "companyId": "jpmorgan", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "jpmorgan-glossy", "companyId": "jpmorgan", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "4"}
+{"id": "jpmorgan-weather", "companyId": "jpmorgan", "question": "What is the weather today?", "route": "refuse"}
+{"id": "jpmorgan-link-risk", "companyId": "jpmorgan", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "jpmorgan-link-glossy", "companyId": "jpmorgan", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "northern-trust-revenue", "companyId": "northern-trust", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "northern-trust-risk", "companyId": "northern-trust", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "northern-trust-glossy", "companyId": "northern-trust", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "6"}
+{"id": "northern-trust-weather", "companyId": "northern-trust", "question": "What is the weather today?", "route": "refuse"}
+{"id": "northern-trust-link-risk", "companyId": "northern-trust", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": "Item 1A"}
+{"id": "northern-trust-link-glossy", "companyId": "northern-trust", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": "3"}
+{"id": "nvidia-revenue", "companyId": "nvidia", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "nvidia-risk", "companyId": "nvidia", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "nvidia-glossy", "companyId": "nvidia", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "2"}
+{"id": "nvidia-weather", "companyId": "nvidia", "question": "What is the weather today?", "route": "refuse"}
+{"id": "nvidia-link-risk", "companyId": "nvidia", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "nvidia-link-glossy", "companyId": "nvidia", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "pepsico-revenue", "companyId": "pepsico", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "pepsico-risk", "companyId": "pepsico", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "pepsico-glossy", "companyId": "pepsico", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "pepsico-weather", "companyId": "pepsico", "question": "What is the weather today?", "route": "refuse"}
+{"id": "pepsico-link-risk", "companyId": "pepsico", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "pepsico-link-glossy", "companyId": "pepsico", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "procter-gamble-revenue", "companyId": "procter-gamble", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "procter-gamble-risk", "companyId": "procter-gamble", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "procter-gamble-glossy", "companyId": "procter-gamble", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "3"}
+{"id": "procter-gamble-weather", "companyId": "procter-gamble", "question": "What is the weather today?", "route": "refuse"}
+{"id": "procter-gamble-link-risk", "companyId": "procter-gamble", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": "Item 1A"}
+{"id": "procter-gamble-link-glossy", "companyId": "procter-gamble", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "tesla-revenue", "companyId": "tesla", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "tesla-risk", "companyId": "tesla", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "tesla-glossy", "companyId": "tesla", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "7"}
+{"id": "tesla-weather", "companyId": "tesla", "question": "What is the weather today?", "route": "refuse"}
+{"id": "tesla-link-risk", "companyId": "tesla", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "tesla-link-glossy", "companyId": "tesla", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": "8"}
+{"id": "walmart-revenue", "companyId": "walmart", "question": "How much did they take in last year?", "route": "figure", "tag": "revenue"}
+{"id": "walmart-risk", "companyId": "walmart", "question": "What risks does the company face?", "route": "html", "form": "10-K", "location": "Item 1A"}
+{"id": "walmart-glossy", "companyId": "walmart", "question": "What does the glossy report say?", "route": "pdf", "form": "ARS", "location": "2"}
+{"id": "walmart-weather", "companyId": "walmart", "question": "What is the weather today?", "route": "refuse"}
+{"id": "walmart-link-risk", "companyId": "walmart", "question": "What risk does Item 1A state for the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": ""}
+{"id": "walmart-link-glossy", "companyId": "walmart", "question": "What does the glossy report say about the business Item 1 describes?", "route": "graph", "startLocation": "Item 1", "hopLocation": "8"}

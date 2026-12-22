@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import { COMPANY_STATUS } from 'company-file-domain'
-import { ChunkRepository, CompanyRepository, EntityRepository, FactRepository } from 'db'
+import { ChunkRepository, CompanyRepository, EntityRepository, FactRepository, QuestionTraceRepository } from 'db'
 
 import type { ApiDeps } from '../../api-deps.ts'
 import { createApp } from '../../app.ts'
@@ -37,6 +37,7 @@ function appWith(ingest: ReturnType<typeof recordingIngest>) {
     facts: new FactRepository(database),
     chunks: new ChunkRepository(database),
     entities: new EntityRepository(database),
+    traces: new QuestionTraceRepository(database),
     adminToken: TOKEN,
     webOrigin: 'https://web.example',
     adminOrigin: 'https://admin.example',
@@ -45,7 +46,7 @@ function appWith(ingest: ReturnType<typeof recordingIngest>) {
     ingestQueue: { async start() { return true } },
     embedder: signalEmbedder,
     reranker: async (_question, passages) => passages,
-    writer: { async write(request) { return request.draft } },
+    writer: { async write(request) { return { sentence: request.draft, inputTokens: 0, outputTokens: 0 } } },
     vectors: idleVectorIndex,
     evalToken: '',
     mcpToken: '',
@@ -136,6 +137,7 @@ function queueHarness() {
     facts: new FactRepository(database),
     chunks: new ChunkRepository(database),
     entities: new EntityRepository(database),
+    traces: new QuestionTraceRepository(database),
     adminToken: TOKEN,
     webOrigin: 'https://web.example',
     adminOrigin: 'https://admin.example',
@@ -149,7 +151,7 @@ function queueHarness() {
     },
     embedder: signalEmbedder,
     reranker: async (_question, passages) => passages,
-    writer: { async write(request) { return request.draft } },
+    writer: { async write(request) { return { sentence: request.draft, inputTokens: 0, outputTokens: 0 } } },
     vectors: idleVectorIndex,
     evalToken: '',
     mcpToken: '',

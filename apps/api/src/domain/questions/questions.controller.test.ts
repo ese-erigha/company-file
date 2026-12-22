@@ -11,7 +11,7 @@ import {
   QUESTION_WINDOW_MS,
   type CompanyStatus,
 } from 'company-file-domain'
-import { ChunkRepository, CompanyRepository, EntityRepository, FactRepository } from 'db'
+import { ChunkRepository, CompanyRepository, EntityRepository, FactRepository, QuestionTraceRepository } from 'db'
 
 import type { ApiDeps } from '../../api-deps.ts'
 import { createApp } from '../../app.ts'
@@ -69,7 +69,19 @@ describe('question route', () => {
     const harness = readyApp(COMPANY_STATUS.ready, () => 1_700_000_000_000, 'eval-token', 'closed')
     await harness.prepare()
     const response = await ask(harness.app, 'How much did they take in last year?', 'eval-token')
+    const body = (await response.json()) as { usage?: { inputTokens: number; outputTokens: number } }
     assert.equal(response.status, 200)
+    assert.equal(body.usage?.inputTokens, 2)
+    assert.equal(body.usage?.outputTokens, 3)
+  })
+
+  it('when the eval token is missing, then the answer omits the token count', async () => {
+    const harness = readyApp(COMPANY_STATUS.ready, () => 1_700_000_000_000, 'eval-token', 'open')
+    await harness.prepare()
+    const response = await ask(harness.app, 'How much did they take in last year?', '')
+    const body = (await response.json()) as { usage?: unknown }
+    assert.equal(response.status, 200)
+    assert.equal(body.usage, undefined)
   })
 })
 
@@ -88,6 +100,7 @@ function readyApp(
     facts,
     chunks: new ChunkRepository(database),
     entities: new EntityRepository(database),
+    traces: new QuestionTraceRepository(database),
     adminToken: 'test-admin-token',
     webOrigin: 'https://web.example',
     adminOrigin: 'https://admin.example',
@@ -96,7 +109,7 @@ function readyApp(
     ingestQueue: { async start() { return true } },
     embedder: signalEmbedder,
     reranker: async (_question, passages) => passages,
-    writer: { async write(request) { return request.draft } },
+    writer: { async write(request) { return { sentence: request.draft, inputTokens: 2, outputTokens: 3 } } },
     vectors: idleVectorIndex,
     evalToken,
     mcpToken: '',

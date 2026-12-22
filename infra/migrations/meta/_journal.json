@@ -43,6 +43,13 @@
       "when": 1733500005000,
       "tag": "0005_entity_mention",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1733500006000,
+      "tag": "0006_question_trace",
+      "breakpoints": true
     }
   ]
 }

@@ -21,7 +21,10 @@ describe('openrouter answers', () => {
       model = body.model
       temperature = body.temperature
       effort = body.reasoning.effort
-      const chatBody = { choices: [{ message: { content: 'Revenue for 2024 was 391035000000 USD.' } }] }
+      const chatBody = {
+        choices: [{ message: { content: 'Revenue for 2024 was 391035000000 USD.' } }],
+        usage: { prompt_tokens: 11, completion_tokens: 7 },
+      }
       return Response.json(chatBody)
     }
 
@@ -32,13 +35,15 @@ describe('openrouter answers', () => {
       apiKey: 'test-key',
       fetchImpl,
     }
-    const sentence = await writeAnswerWithOpenRouter(writeInput)
+    const written = await writeAnswerWithOpenRouter(writeInput)
 
     assert.equal(model, ANSWER_MODEL_ID)
     assert.equal(temperature, 0)
     assert.equal(effort, 'none')
     assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions')
-    assert.equal(sentence, 'Revenue for 2024 was 391035000000 USD.')
+    assert.equal(written.sentence, 'Revenue for 2024 was 391035000000 USD.')
+    assert.equal(written.inputTokens, 11)
+    assert.equal(written.outputTokens, 7)
   })
 
   it('when the answer key is missing, then the writer throws', async () => {

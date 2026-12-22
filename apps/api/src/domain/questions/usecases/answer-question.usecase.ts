@@ -15,20 +15,35 @@ export type AnswerRequest = {
   passages: string[]
 }
 
-export type AnswerWriter = {
-  write(request: AnswerRequest): Promise<string>
+export type WrittenAnswer = {
+  sentence: string
+  inputTokens: number
+  outputTokens: number
 }
 
-export async function finishAnswer(body: AnswerBody, question: string, writer?: AnswerWriter): Promise<AnswerBody> {
-  if (writer === undefined || body.route === ROUTE.refuse) return body
+export type AnswerWriter = {
+  write(request: AnswerRequest): Promise<WrittenAnswer>
+}
+
+export type FinishedAnswer = {
+  body: AnswerBody
+  inputTokens: number
+  outputTokens: number
+}
+
+export async function finishAnswer(body: AnswerBody, question: string, writer?: AnswerWriter): Promise<FinishedAnswer> {
+  const empty = { body, inputTokens: 0, outputTokens: 0 }
+  if (writer === undefined || body.route === ROUTE.refuse) return empty
   const request = {
     question,
     draft: body.answer,
     passages: body.citations.map((citation) => citation.quote),
   }
-  const sentence = (await writer.write(request)).trim()
-  if (sentence === '' || !keepsStoredValues(body, sentence)) return body
-  return { answer: sentence, route: body.route, citations: body.citations }
+  const written = await writer.write(request)
+  const sentence = written.sentence.trim()
+  const usage = { inputTokens: written.inputTokens, outputTokens: written.outputTokens }
+  if (sentence === '' || !keepsStoredValues(body, sentence)) return { body, ...usage }
+  return { body: { answer: sentence, route: body.route, citations: body.citations }, ...usage }
 }
 
 function keepsStoredValues(body: AnswerBody, sentence: string): boolean {

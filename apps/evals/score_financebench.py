@@ -84,7 +84,7 @@ def fold(text: str) -> str:
 def ask_api(origin: str, rows: list[Row]) -> list[Answer]:
     answers: list[Answer] = []
     for row in rows:
-        _route, text, _citations = post_question(origin, row["companyId"], row["question"])
+        _route, text, _citations, _tokens = post_question(origin, row["companyId"], row["question"])
         answers.append({"id": row["id"], "answer": text})
     return answers
 

@@ -1,0 +1,56 @@
+name: Eval staging
+
+on:
+  workflow_run:
+    workflows:
+      - Deploy Staging
+    types:
+      - completed
+  workflow_dispatch:
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  score:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    name: Score the staging API
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Require the eval token
+        env:
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+        run: |
+          if [ -z "$EVAL_TOKEN" ]; then
+            echo "Set the GitHub Actions secret EVAL_TOKEN."
+            exit 1
+          fi
+      - name: Score the golden questions
+        working-directory: apps/evals
+        env:
+          API_ORIGIN: https://company-file-staging-api.ese-erigha.workers.dev
+          COMPANY_ID: microsoft
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          VIRTUAL_ENV: ${{ github.workspace }}/apps/evals/.venv
+        run: uv run python score_answers.py
+      - name: Print the FinanceBench share
+        working-directory: apps/evals
+        env:
+          API_ORIGIN: https://company-file-staging-api.ese-erigha.workers.dev
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          VIRTUAL_ENV: ${{ github.workspace }}/apps/evals/.venv
+        run: uv run python score_financebench.py
+      - name: Keep the staging report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-staging-report
+          path: apps/evals/report.json
+          if-no-files-found: ignore

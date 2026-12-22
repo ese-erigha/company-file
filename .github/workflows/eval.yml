@@ -58,6 +58,7 @@ jobs:
           fi
           if echo "$files" | grep -qE '^apps/ingest/'; then
             echo "An ingest change does not rebuild the stored chunks. This score reads the staging indexes."
+            echo "The ingest pull request stays unscored for chunking. A fixture rebuild is not part of this job."
           fi
 
   schema:

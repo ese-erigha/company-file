@@ -5,6 +5,7 @@ import {
   createDatabase,
   EntityRepository,
   FactRepository,
+  QuestionTraceRepository,
 } from 'db'
 
 import type { ApiDeps } from './api-deps.ts'
@@ -45,6 +46,7 @@ export function depsFromEnv(env: ApiEnv): ApiDeps {
     facts: new FactRepository(database),
     chunks: new ChunkRepository(database),
     entities: new EntityRepository(database),
+    traces: new QuestionTraceRepository(database),
     adminToken: env.ADMIN_TOKEN,
     webOrigin: env.WEB_ORIGIN,
     adminOrigin: env.ADMIN_ORIGIN,

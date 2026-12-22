@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 
 import { ERROR_CODE } from 'company-file-domain'
-import { ChunkRepository, CompanyRepository, EntityRepository, FactRepository } from 'db'
+import { ChunkRepository, CompanyRepository, EntityRepository, FactRepository, QuestionTraceRepository } from 'db'
 
 import type { ApiDeps } from './api-deps.ts'
 import { createApp } from './app.ts'
@@ -42,6 +42,7 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
     facts: new FactRepository(database),
     chunks: new ChunkRepository(database),
     entities: new EntityRepository(database),
+    traces: new QuestionTraceRepository(database),
     adminToken: TOKEN,
     webOrigin: WEB_ORIGIN,
     adminOrigin: ADMIN_ORIGIN,
@@ -50,7 +51,7 @@ function buildDeps(ingest = recordingIngest(), store: CountStore = memoryCountSt
     ingestQueue: { async start() { return true } },
     embedder: signalEmbedder,
     reranker: async (_question, passages) => passages,
-    writer: { async write(request) { return request.draft } },
+    writer: { async write(request) { return { sentence: request.draft, inputTokens: 0, outputTokens: 0 } } },
     vectors: idleVectorIndex,
     evalToken: '',
     mcpToken: '',

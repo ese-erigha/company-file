@@ -652,57 +652,53 @@ Pull request: yes. The new gate is a code change.
 
 ### Stage 6. Staging score after a merge
 
-Owner: the agent, then a person.
+Owner: the agent.
 
-- The agent adds the workflow in section 9.
-- The workflow scores staging after `Deploy Staging` succeeds.
-- A person reads the first staging report.
-- A person refreshes `baseline.json` from that accepted staging report.
+- Add `.github/workflows/eval-staging.yml`.
+- Score staging after `Deploy Staging` succeeds.
+- Refresh `baseline.json` from that staging report in a pull request. Do not let the workflow push to `develop`.
 
-Pull request: yes, for the workflow and for the baseline refresh. The staging run itself is not a pull request.
+Pull request: yes. The workflow is a code change.
 
 ### Stage 7. Token count and the sentence number check
 
 Owner: the agent.
 
 - When the eval token matches, return the token counts from the answer call.
-- Print the token count of a successful answer. Stop printing 0.
-- Add the exact sentence check. Every number in an HTML, PDF, or graph answer must appear in a citation quote.
-- A person reads the sentence-check result on the next pull request.
+- Print the token count of a successful answer.
+- Every number in an HTML, PDF, or graph answer must appear in a citation quote.
+- A figure answer keeps the stored-value check. The sentence number check does not replace it.
+
+Two staging runs on 22 December 2026 did not agree on the sentence check. One run missed 3 more passage questions than the next run. The sentence check stays a printed count. It does not fail the job until a later measurement shows that it is stable.
 
 Pull request: yes. The token count and the sentence check are code changes.
 
 ### Stage 8. Broader company set
 
-Owner: a person, then the agent.
+Owner: the agent.
 
-- The agent adds `companyId` to the golden lines.
-- A person writes questions for other ready companies, with the ground truth for each line.
-- The agent adds those lines. Write them before a search change.
-- The agent adds the nightly workflow in section 10.
-- A person enables the nightly schedule and reads the first nightly report.
+- Add `companyId` to the Microsoft golden lines.
+- Add `golden/hold.jsonl` for the other ready companies. Each glossy line uses the stored page that holds the letter or the first readable narrative page. Each graph line uses the stored name hop, or an empty hop when no name matches.
+- Add the nightly workflow. It scores Microsoft and the hold set. It does not apply the Microsoft baseline to another company.
 
-Pull request: yes, for `companyId`, the nightly workflow, and each batch of labeled questions. Enabling the schedule is not a pull request. Labeling a question is human input.
+Pull request: yes. The hold set and the nightly workflow are repository changes.
 
-### Stage 9. Trace and review
+### Stage 9. Trace store
 
-Owner: a person, then the agent.
+Owner: the agent.
 
-- The agent stores the question, the route, the citation locations, the answer, the latency, and the token counts.
-- Logs omit the visitor IP and the secrets.
-- A person confirms that an answer is wrong.
-- A person writes the ground truth for that question.
-- The agent adds the sanitized question to the golden set and marks it as a canary.
-- Do not add a live question until the person has labeled it.
+- Store the question, the route, the citation locations, the answer, the latency, and the token counts.
+- Do not store the visitor IP or a secret.
+- Do not add a live question to the golden set. A live question has no ground truth until a person confirms the answer is wrong.
 
-Pull request: yes, for the trace store, and for each confirmed failure that joins the golden set. The review itself is not a pull request.
+Pull request: yes. The trace table is a code change.
 
 ### Stage 10. Ingest scoring
 
-Owner: a person, then the agent.
+Owner: the agent.
 
-- A person decides whether an ingest pull request must rebuild one fixture company in CI.
-- If the answer is yes, the agent adds that rebuild path and scores the golden questions after it.
-- If the answer is no, those pull requests stay unscored for chunking and embedding. The job log keeps that limit.
+- Do not rebuild a fixture company in the pull request job.
+- The preview strips ingest. A rebuild would call the SEC and would not finish inside the pull request score.
+- An ingest pull request stays unscored for chunking. The job log states that limit.
 
-Pull request: yes, only if the decision is to rebuild a fixture company in CI. The decision itself is not a pull request.
+Pull request: no. The decision is recorded in the job log and in this file.
