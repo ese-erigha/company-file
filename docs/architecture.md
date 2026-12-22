@@ -68,7 +68,7 @@ An admin adds a company in `apps/admin`. The API saves the row and starts the in
     │
     ▼
 [ D1 · one SQLite database ]
-  ├── company, fact, chunk
+  ├── company, fact, chunk, question_trace
   └── keyword index (FTS5 BM25)
 
 [ Vectorize · company-file-staging-chunks ]
@@ -79,7 +79,7 @@ An admin adds a company in `apps/admin`. The API saves the row and starts the in
   The Workflow starts it and stops it.
 
 [ apps/evals · command ]
-  golden/questions.jsonl → score_answers.py → printed counts
+  golden/questions.jsonl → score_answers.py → report.json and the gate
 ```
 
 The pairings are fixed.
@@ -124,6 +124,7 @@ Timestamps are epoch milliseconds. The caller sets `updatedAt` on a company row.
 - Company: id, legal name, common name, CIK, status, failure reason, updated at.
 - Fact: id, company id, tag, period, kind, unit, value, form, filing date, archive URL.
 - Chunk: id, company id, file type, form, filing date, location, text, archive URL. The row has no vector column.
+- Question trace: id, company id, question, route, citation locations, answer, latency, input tokens, output tokens, created at. The row stores no visitor IP and no secret.
 
 A fact is not a chunk. Do not embed a fact. Location is an item name for HTML, such as `Item 1A`. Location is a page number for PDF.
 
@@ -140,13 +141,14 @@ HTML chunks and PDF pages go into both indexes. A fact goes into neither.
 - The vector metadata is `fileType` and `form`. Create those metadata indexes before the first upsert. A query filters on `fileType`.
 - The index dimension is 1024 and the metric is cosine. That dimension is the `voyage-4` default. A later model creates a new index.
 - An upsert is asynchronous. A vector is searchable only after Vectorize processes the mutation.
-- FTS5 and Vectorize are indexes. They are not a fourth business table.
+- FTS5 and Vectorize are indexes. They are not business tables.
 
 ### Repository classes
 
 - `company.repository.ts` finds a company by legal name or common name, lists ready companies, and sets status. A query that matches two ready companies returns both.
 - `fact.repository.ts` holds one query per figure. It returns the stored row. It does not call an index.
 - `chunk.repository.ts` replaces chunks for one company and reads chunks by company id and file type. It does not write a vector.
+- `question-trace.repository.ts` inserts one question trace. It does not update a prior row.
 - The API Worker binds Vectorize as `CHUNK_VECTORS`. The container does not call Vectorize. The Workflow embeds the chunks and upserts them.
 
 A replace of facts or chunks for one company runs in one transaction. The second run of the same filing writes the same rows. It does not insert a second copy.
@@ -363,21 +365,38 @@ The eval compares a stored value, a passage, or a page quote. Those checks are e
 
 ## 9. Evals
 
-`apps/evals/golden/questions.jsonl` has one object per line. Write the lines before you tune search.
+`apps/evals/golden/questions.jsonl` has one object per line. Write the lines before you tune search. That file holds 55 Microsoft questions.
 
-Each line has `companyName`, `question`, and `route`. A figure line has `expectedValue`. An HTML or PDF line has `expectedQuote` and `location`. A refuse line has no expected value.
+Each line has `id`, `question`, `route`, and `companyId`. A figure line has `tag`. An HTML or PDF line has `form` and `location`. A graph line has `startLocation` and `hopLocation`. A refuse line has no expected value. A canary line sets `canary` to true.
 
-`apps/evals/src/evals/score_answers.py` calls the answer path. It prints the route hit count, the three passage counts, the median latency, and the token count of a successful answer.
+`apps/evals/golden/hold.jsonl` uses the same fields for the other ready companies. The pull request job scores only the Microsoft file.
+
+`apps/evals/score_answers.py` calls the answer path. It writes `apps/evals/report.json`. That file holds the five averages, the version fields, and one row per question.
+
+The command prints these counts.
 
 - The route hit count. A hit takes the expected route.
-- The figure hit count. A hit returns the stored value. A figure question on the wrong route counts as a miss.
-- The HTML top-5 count. A hit places the correct passage in the top 5.
-- The PDF top-5 count. A hit places the correct page quote in the top 5.
+- The figure hit count. A hit takes the figure route. Figure accuracy needs the stored value in the answer. A figure question on the wrong route counts as a miss.
+- The HTML top-5 count. A hit places the golden form and location in the top 5.
+- The PDF top-5 count. A hit places the golden form and page in the top 5.
+- The graph top-5 count. A hit cites the start location and the hop location. An empty hop location passes when the answer is the refuse sentence.
+- The refuse count. A hit returns the refuse sentence and no citations.
 - The median latency, and the token count of a successful answer.
+- The sentence hit count. A number in an HTML, PDF, or graph answer must appear in a citation quote. This count does not fail the job.
+
+`apps/evals/baseline.json` holds the five averages, the version fields, and one row per Microsoft question. The version fields are the golden-set hash, the answer model id, the embedding model id, the rerank model id, and the company id. The command refuses the comparison when a version field differs.
+
+The command fails when a question that passed on the baseline now fails. It also fails when recall, precision, citation accuracy, refusal accuracy, or figure accuracy falls by more than 0.02.
+
+`.github/workflows/eval.yml` scores a pull request that changes the answer path, ingest, the shared packages, the eval files, or a migration. The job deploys a preview only when `apps/api`, `packages/domain`, or `packages/db` changed. When the API path did not change, the job scores the staging API. A SQL change skips the preview score. That score runs after the merge.
+
+An ingest pull request does not rebuild the stored chunks. The job log states that chunking stays unscored.
+
+`.github/workflows/eval-staging.yml` scores the Microsoft golden set after `Deploy Staging` succeeds. `.github/workflows/eval-nightly.yml` scores Microsoft and the hold set. The nightly job does not apply the Microsoft baseline to another company.
 
 Print a dollar cost only when the domain package has a model price.
 
-Phase 1 writes the lines for one company, including paraphrases that omit the route word. Phase 2 extends the file to about 50 lines across the ready companies. Include refuse lines in both phases. Write each new line before you tune search again.
+Phase 1 writes the lines for one company, including paraphrases that omit the route word. Include refuse lines. Write each new line before you tune search again.
 
 ## 10. Request lifecycles
 
@@ -396,7 +415,8 @@ Phase 1 writes the lines for one company, including paraphrases that omit the ro
 3. `route-question` returns one route.
 4. The use case runs the figure read or the hybrid search.
 5. The disagree check may add a second citation.
-6. The response is one JSON body. It holds `answer`, `route`, and `citations`. The API does not stream tokens.
+6. The API stores a question trace. The trace holds the question, the route, the citation locations, the answer, the latency, and the token counts.
+7. The response is one JSON body. It holds `answer`, `route`, and `citations`. A matching `x-eval-token` also returns `usage`. The API does not stream tokens.
 
 ### C. An admin adds a company
 
@@ -422,7 +442,7 @@ Phase 3 is done when `get_figure` and `search_html` return the same citations as
 - The figure path never takes a number from the model or from a search index.
 - The company id comes from the route. A question that names a second company returns `refuse`.
 - The ingest job does not run code from a filing.
-- `SEC_CONTACT_EMAIL`, `OPENROUTER_API_KEY`, `ADMIN_TOKEN`, and `MCP_TOKEN` are secrets. Do not commit them. Logs omit them.
+- `SEC_CONTACT_EMAIL`, `OPENROUTER_API_KEY`, `ADMIN_TOKEN`, `EVAL_TOKEN`, and `MCP_TOKEN` are secrets. Do not commit them. Logs omit them.
 - The public app holds no secret. The admin types `ADMIN_TOKEN` into `apps/admin`. The admin app does not ship that token in its build.
 
 ## 12. Repository layout
@@ -449,7 +469,9 @@ company-file/
       src/ingest/                  fetch, parse, load, index, seed
     evals/
       golden/questions.jsonl
-      src/evals/score_answers.py
+      golden/hold.jsonl
+      baseline.json
+      score_answers.py
   packages/
     domain/                        closed sets, limits, stop sentences
     db/

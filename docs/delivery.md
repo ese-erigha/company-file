@@ -27,7 +27,7 @@ Three workflows stay apart, so a screen change does not rebuild the container.
 - `deploy-web.yml` covers `apps/web` and `packages/domain`.
 - `deploy-admin.yml` covers `apps/admin` and `packages/domain`.
 
-`eval.yml` arrives in stage 16. Until then, the eval command runs on your machine.
+`eval.yml` arrives in stage 16. Until then, the eval command runs on your machine. After that stage, `eval-staging.yml` scores staging after a deploy. `eval-nightly.yml` scores Microsoft and the hold set.
 
 One environment: staging. Each resource name is `company-file-staging-<role>`.
 
@@ -216,8 +216,12 @@ On staging:
 
 - **Build**
   - A daily trigger on the API Worker. It reads submissions for stored companies only. A newer 10-K or ARS sets that row to `pending` and starts `CompanyIngest`.
-  - `eval.yml` on a pull request that changes `apps/api`, `apps/ingest`, `packages/domain`, or `packages/db`. The job runs `score_answers.py`.
-  - Extend `questions.jsonl` to about 50 lines across the ready companies, including refuse lines. Write the new lines before you tune search.
+  - `eval.yml` on a pull request that changes `apps/api`, `apps/ingest`, `packages/domain`, `packages/db`, `apps/evals`, or a migration. The job runs `score_answers.py`.
+  - The job deploys a preview only when the API path changed. When the API path did not change, the job scores the staging API. A SQL change scores after the merge.
+  - The job fails when a question that passed on the baseline now fails. It also fails when one of the five averages falls by more than 0.02.
+  - `questions.jsonl` holds 55 Microsoft questions, including refuse lines. `hold.jsonl` holds the other ready companies. Write the new lines before you tune search.
+  - `eval-staging.yml` scores Microsoft after `Deploy Staging` succeeds. `eval-nightly.yml` scores Microsoft and the hold set. The nightly job does not apply the Microsoft baseline to another company.
+  - An ingest pull request stays unscored for chunking. The job log states that limit.
 - **Local check:** a test proves the daily check ignores a company whose 10-K and ARS match the stored filing.
 - **Staging check:** change a stored filing date in D1 to an old date. After the next scheduled run, that company ingests again. The README quotes the eval output, lists the refuse cases, lists the disagree case, and names the eval command.
 

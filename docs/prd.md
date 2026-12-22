@@ -87,7 +87,7 @@ Leave these retrieval forms out of version 1. Add one only when a printed test s
 
 - **Mixed-file ingest.** One company arrives as JSON, HTML, and PDF. Each file has its own parser.
 - **Structure-aware chunks.** HTML splits on items and keeps a table whole. PDF splits on pages.
-- **Eval.** The golden file scores the route, figure hits, HTML top 5, PDF top 5, median latency, and tokens. The lines include paraphrases a stranger would type. Write the questions before you tune search. A figure question that takes the wrong route counts as a figure miss.
+- **Eval.** The golden file scores the route, figure hits, HTML top 5, PDF top 5, graph hits, refuse hits, median latency, and tokens. The job fails when a question that passed on the baseline now fails. The lines include paraphrases a stranger would type. Write the questions before you tune search. A figure question that takes the wrong route counts as a figure miss.
 
 ### 2.4 Forward deployed engineering
 
@@ -300,18 +300,24 @@ A `refuse` result does not call the answer model. The API still returns `200` wi
 
 ## 8. Evaluation targets
 
-The golden file is the test. Phase 1 covers one company. Phase 2 aims for about 50 lines and includes questions that must refuse.
+The golden file is the test. `apps/evals/golden/questions.jsonl` holds 55 Microsoft questions. `apps/evals/golden/hold.jsonl` holds questions for the other ready companies. Both files include questions that must refuse.
 
 The command prints these results.
 
 - **Route.** How many questions took the expected route. A figure question on the wrong route counts as a figure miss below.
 - **JSON.** How many figure questions returned the stored value.
 - **HTML.** How many prose questions placed the correct passage in the top 5.
-- **PDF.** How many ARS questions placed the correct page quote in the top 5.
-- **Graph, in phase 4.** How many relationship questions placed the hopped passage in the top 5. Write those lines before you tune the hop.
+- **PDF.** How many ARS questions placed the correct page in the top 5.
+- **Graph.** How many relationship questions cited the start location and the hop location. An empty hop passes when the answer is the refuse sentence.
+- **Refuse.** How many unanswerable questions returned the refuse sentence and no citations.
 - **Latency.** The median latency of a successful answer.
 - **Tokens.** The token count of a successful answer.
+- **Sentence.** How many HTML, PDF, and graph answers kept every number inside a citation quote. This count does not fail the job.
 - **Cost.** A dollar cost only when a model price is set.
+
+The command writes one row per question. The job fails when a question that passed on the baseline now fails. The five averages stay in the report. The job also fails when one average falls by more than 0.02 below `apps/evals/baseline.json`.
+
+The pull request job scores the Microsoft file. A merge that deploys staging scores that same file again. A nightly job scores Microsoft and the hold set. The nightly job does not apply the Microsoft baseline to another company.
 
 Commit the command output. Phase 2 quotes those lines in the README.
 
