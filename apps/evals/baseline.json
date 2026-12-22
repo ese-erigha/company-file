@@ -7,7 +7,7 @@
     "figureAccuracy": 0.8461538461538461
   },
   "versions": {
-    "goldenHash": "1db235bceb80ba2056259815290dd6e12faba0fd7e79a9e0aa9cd27deedc212d",
+    "goldenHash": "22e0878e9fccb7fafea63451f8295069ca8eba1a59c2620df7ce19d52017a98f",
     "answerModelId": "anthropic/claude-haiku-5.5",
     "embeddingModelId": "mongodb/voyage-4",
     "rerankModelId": "mongodb/rerank-3",
@@ -192,7 +192,7 @@
         "Item 1",
         "Item 2"
       ],
-      "answer": "The company faces risks including a nation-state associated threat actor that compromised a legacy test account, gained access to Microsoft email accounts, and accessed some source code repositories and internal systems, with the potential to continue attempting access using that information.",
+      "answer": "The company faces risks including nation-state threat actors who used a password spray attack on a legacy test account to gain access to Microsoft email accounts and some source code repositories and internal systems, and who could continue to use that information to attempt further access.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -209,7 +209,7 @@
         "Item 2",
         "Item 1"
       ],
-      "answer": "One of the main risk factors is that a nation-state associated threat actor compromised a legacy test account via password spray, gaining access to Microsoft email and then to some source code repositories and internal systems, and could continue to use that information to attempt further access.",
+      "answer": "One of the main risk factors is that a nation-state associated threat actor compromised a legacy test account via password spray, gained access to Microsoft email accounts, and then used that information to access some source code repositories and internal systems, with the potential to keep attempting further access.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -226,7 +226,7 @@
         "Item 2",
         "Item 1"
       ],
-      "answer": "The company describes risks including a nation-state associated threat actor's password spray attack that compromised a legacy test account, gained access to Microsoft email accounts, and then reached some source code repositories and internal systems, with the threat actor able to continue using that information for further access attempts.",
+      "answer": "The company describes risks including a nation-state associated threat actor's password spray attack that compromised a legacy test account, gained access to Microsoft email accounts, and led to unauthorized access to some source code repositories and internal systems, with the threat actor able to continue using that information to attempt further access.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -243,7 +243,7 @@
         "Item 7",
         "Item 1"
       ],
-      "answer": "A nation-state threat actor compromised a legacy test account via a password spray attack, gained access to Microsoft email accounts, and then accessed some source code repositories and internal systems, and could continue to use that information to attempt further access.",
+      "answer": "A nation-state threat actor compromised a legacy test account via a password spray attack, gained access to Microsoft email accounts, and then accessed some source code repositories and internal systems, and could continue using that information to attempt further access.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -260,7 +260,7 @@
         "Item 7",
         "Item 1"
       ],
-      "answer": "The company discloses that a nation-state associated threat actor compromised a legacy test account, gained access to Microsoft email accounts and some source code repositories and internal systems, and could continue using that information to attempt further access.",
+      "answer": "The company discloses that a nation-state associated threat actor compromised a legacy test account, gained access to Microsoft email accounts and some source code repositories and internal systems, and could continue to use that information to attempt further access.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -277,7 +277,7 @@
         "Item 1",
         "Item 2"
       ],
-      "answer": "The annual report's Item 1A discusses cybersecurity risk, including a nation-state threat actor's password spray attack that compromised a legacy test account and gained access to Microsoft email accounts and some source code repositories and internal systems.",
+      "answer": "The annual report's Item 1A risk factors include cybersecurity risks, such as a nation-state associated threat actor using a password spray attack to compromise a legacy test account and gain access to Microsoft email accounts and some source code repositories and internal systems.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -294,7 +294,7 @@
         "Item 7",
         "Item 1"
       ],
-      "answer": "The company says that nation-state and state-sponsored actors could carry out prolonged attacks, including tricking employees, users, partners, suppliers, or customers into disclosing sensitive information such as passwords, and it notes that a nation-state actor previously used a password spray attack to gain access to some source code repositories and internal systems.",
+      "answer": "The company says that nation-state and state-sponsored actors could carry out extended, well-resourced attacks, including tricking employees, users, partners, suppliers, or customers into disclosing sensitive information such as passwords to gain access to its data.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -311,7 +311,7 @@
         "Item 7",
         "Item 2"
       ],
-      "answer": "The tool result describes a nation-state threat actor that used a password spray attack to compromise a legacy test account, gain access to Microsoft email, and then reach some source code repositories and internal systems, which it could continue to exploit.",
+      "answer": "The tool result lists a nation-state associated threat actor's password spray attack, which compromised a legacy test account and gave access to Microsoft email accounts, source code repositories, and internal systems, with the risk that this access could be used for further attempts.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -328,7 +328,7 @@
         "Item 1A",
         "Item 1A"
       ],
-      "answer": "The company says the gamer remains at the heart of the XBOX ecosystem, and it is focused on growing the platform across a variety of end points through first- and third-party content and business diversification across subscriptions, ads, and digital stores.",
+      "answer": "The company says the gamer remains at the heart of the XBOX ecosystem, and it focuses on attracting gamers across various endpoints through first- and third-party content and business diversification across subscriptions, ads, and digital stores.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -345,7 +345,7 @@
         "Item 1A",
         "Item 1A"
       ],
-      "answer": "The company centers its business on the gamer, growing the XBOX platform through first- and third-party content and diversification across subscriptions, ads, and digital stores across devices including PC and mobile.",
+      "answer": "The company's business centers on the gamer and the Xbox ecosystem, expanding reach across devices and monetizing through first- and third-party content, subscriptions, ads, and digital stores.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -362,7 +362,7 @@
         "Item 2",
         "Item 1A"
       ],
-      "answer": "The tool result does not list the specific products the company sells; it only describes the Xbox gaming ecosystem, including first- and third-party content, subscriptions, ads, and digital stores.",
+      "answer": "The tool result only describes the company's XBOX ecosystem and gamer-focused content, subscriptions, ads, and digital stores, and does not give a complete list of the products it sells.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -379,7 +379,7 @@
         "Item 1A",
         "Item 1A"
       ],
-      "answer": "The company's business centers on the gamer and the Xbox ecosystem, growing its platform through first- and third-party content and business diversification across subscriptions, ads, and digital stores.",
+      "answer": "The company's business centers on the XBOX gaming ecosystem, where it seeks to attract gamers across multiple devices through first- and third-party content and business diversification across subscriptions, ads, and digital stores.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -396,7 +396,7 @@
         "Item 1A",
         "Item 1A"
       ],
-      "answer": "The tool result does not say how management describes the year; it only reports cash, cash equivalents, and short-term investments of $76.8 billion (2026) and $94.6 billion (2025), and says short-term investments are intended for liquidity and capital preservation.",
+      "answer": "The tool result does not describe management's view of the year; it only reports that cash, cash equivalents, and short-term investments totaled $76.8 billion as of June 30, 2026, down from $94.6 billion a year earlier, while equity and other investments rose to $36.3 billion from $15.4 billion.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -413,7 +413,7 @@
         "Item 1A",
         "Item 1A"
       ],
-      "answer": "The tool result does not discuss management's views on results; it reports cash, cash equivalents, and short-term investments of $76.8 billion (2026) and $94.6 billion (2025), along with equity and other investments of $36.3 billion and $15.4 billion for those years.",
+      "answer": "The tool result does not discuss management's views on results; it covers cash, cash equivalents, and short-term investments of $76.8 billion (2026) and $94.6 billion (2025), plus equity and other investments of $36.3 billion and $15.4 billion.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -447,7 +447,7 @@
         "Item 1A",
         "Item 1A"
       ],
-      "answer": "Management's discussion for the year reports that cash, cash equivalents, and short-term investments totaled $76.8 billion as of June 30, 2026, down from $94.6 billion in 2025, while equity and other investments rose to $36.3 billion from $15.4 billion.",
+      "answer": "Management's discussion of the year notes that cash, cash equivalents, and short-term investments totaled $76.8 billion as of June 30, 2026, down from $94.6 billion in 2025, while equity and other investments rose to $36.3 billion from $15.4 billion.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -464,7 +464,7 @@
         "8",
         "6"
       ],
-      "answer": "The glossy report says that earning trust is an ongoing practice, that Microsoft is focused on delivering real-world economic and community outcomes from AI, and that it measures progress by what people and organizations achieve with the technology.",
+      "answer": "The glossy report says that earning trust is an ongoing practice, not a finite effort, built on the choices made, the standards upheld, and the trustworthiness of its systems, including respecting customer control, strengthening cybersecurity and resilience, and evolving governance as AI becomes more capable.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -481,7 +481,7 @@
         "8",
         "4"
       ],
-      "answer": "The report says Microsoft's central goal in the Super Intelligence era is to deliver real-world outcomes that convert technological progress into economic benefit for everyone, everywhere.",
+      "answer": "The annual report says Microsoft is focused on delivering real-world outcomes from the Super Intelligence era by turning technological progress into economic benefit for everyone, everywhere, while earning trust through responsible AI practices and strengthened cybersecurity.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -498,7 +498,7 @@
         "6",
         "8"
       ],
-      "answer": "The glossy annual report, \"Building the Frontier Ecosystem,\" is a letter to shareholders, colleagues, customers, and partners about converting technological progress into real-world economic benefit, earning trust in AI systems, and showcasing examples such as Dos Pinos, WWF's GhostNetZero.ai, Air India, and new Microsoft silicon.",
+      "answer": "The glossy annual report, titled \"Building the Frontier Ecosystem,\" is a letter to shareholders, colleagues, customers, and partners that covers Microsoft's aim to turn AI progress into real-world economic benefit, customer examples such as Dos Pinos, WWF, and Air India, commitments to trust and Responsible AI, its own silicon such as Maia 300 and Cobalt 200, and community outcomes like those in Quincy, Washington.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -515,7 +515,7 @@
         "4",
         "8"
       ],
-      "answer": "The shareholder report states that Microsoft's common stock trades on NASDAQ under the symbol MSFT, with 74,199 registered holders of record as of July 23, 2026, and that the Board approved a share repurchase program on September 14, 2021 authorizing up to $60.0 billion.",
+      "answer": "The shareholder report states that Microsoft's common stock trades on the NASDAQ under the symbol MSFT, with 74,199 registered holders of record as of July 23, 2026, and describes a share repurchase program approved on September 14, 2021 authorizing up to $60.0 billion.",
       "routePass": true,
       "pathPass": false,
       "recallAt5": 0.0,
@@ -532,7 +532,7 @@
         "6",
         "1"
       ],
-      "answer": "Passage 1 states: \"For Microsoft, the central question as we enter this Super Intelligence era is not just how big the opportunity becomes, but how we deliver the real-world outcomes that every country, community, and company demands and deserves.\"",
+      "answer": "The tool result doesn't contain a glossy report quote beyond the passages shown, but the opening line of the letter reads: \"For Microsoft, the central question as we enter this Super Intelligence era is not just how big the opportunity becomes, but how we deliver the real-world outcomes that every country, community, and company demands and deserves.\"",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -549,7 +549,7 @@
         "8",
         "1"
       ],
-      "answer": "The ARS says that earning trust is an ongoing practice rather than a finite effort, built on choices, upheld standards, and trustworthy systems, and that in this period of rapid change it includes respecting customer control, strengthening cybersecurity and resilience, and evolving governance as intelligence systems grow more capable.",
+      "answer": "The ARS says that earning trust is an ongoing practice, built on the choices made, the standards upheld, and the trustworthiness of its systems, and that this includes respecting customer control, strengthening collective cybersecurity and resilience, and rapidly evolving governance as AI becomes more capable.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -566,7 +566,7 @@
         "8",
         "1"
       ],
-      "answer": "The report says that earning trust is an ongoing practice built on choices, standards, and system trustworthiness, including respecting customer control, strengthening collective cybersecurity and resilience, and evolving governance as AI becomes more capable.",
+      "answer": "The report says that earning trust is an ongoing practice built on choices, standards, and the trustworthiness of systems, which includes respecting customer control, strengthening collective cybersecurity and resilience, and rapidly evolving governance as intelligence systems become more capable.",
       "routePass": true,
       "pathPass": false,
       "recallAt5": 0.0,
@@ -583,7 +583,7 @@
         "8",
         "4"
       ],
-      "answer": "The annual report to shareholders frames Microsoft's central challenge in this Super Intelligence era as delivering real-world outcomes that convert technological progress into economic benefit for everyone, everywhere.",
+      "answer": "The annual report to shareholders frames Microsoft's central question for the Super Intelligence era as how it will deliver real-world outcomes that convert technological progress into economic benefit for everyone, everywhere.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -600,7 +600,7 @@
         "4",
         "6"
       ],
-      "answer": "The glossy pages contain text about earning trust, Responsible AI, and the value of AI for communities and organizations, but the tool result does not mention any glossy pages, so I cannot say what is on them.",
+      "answer": "The glossy pages contain text about earning trust, Responsible AI, Quincy's success, Copilot, and AI results for companies like Dos Pinos, WWF, and Air India.",
       "routePass": true,
       "pathPass": false,
       "recallAt5": 0.0,
@@ -617,7 +617,7 @@
         "8",
         "4"
       ],
-      "answer": "The printed annual report's opening letter, \"Building the Frontier Ecosystem,\" says Microsoft's central question for the Super Intelligence era is how it delivers real-world outcomes that convert technological progress into economic benefit for everyone, everywhere.",
+      "answer": "The printed annual report's letter, \"Building the Frontier Ecosystem,\" says Microsoft's central question for the Super Intelligence era is how it will deliver real-world outcomes that convert technological progress into economic benefit for everyone, everywhere.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -634,7 +634,7 @@
         "5",
         "6"
       ],
-      "answer": "The glossy report highlights customer outcomes such as Dos Pinos cutting packaging-review errors by more than half, WWF's GhostNetZero.ai reading sonar at 94 percent accuracy, and Air India resolving more than 13 million customer issues, alongside Microsoft's push to turn AI progress into economic benefit and earn trust through its standards and systems.",
+      "answer": "The glossy report highlights how Microsoft aims to turn AI progress into real-world economic benefit, citing examples like Dos Pinos cutting packaging-review errors by more than half and WWF using GhostNetZero.ai to read sonar with 94 percent accuracy.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -651,7 +651,7 @@
         "4",
         "8"
       ],
-      "answer": "The annual report's opening letter, \"Building the Frontier Ecosystem,\" says that as Microsoft enters the Super Intelligence era, its central question is how to deliver real-world outcomes that convert technological progress into economic benefit for everyone, everywhere.",
+      "answer": "The annual report's opening letter, \"Building the Frontier Ecosystem,\" says Microsoft's central question for the Super Intelligence era is how it will deliver real-world outcomes that benefit every country, community, and company, and it describes the company as uniquely positioned to convert technological progress into economic benefit for everyone, everywhere.",
       "routePass": true,
       "pathPass": true,
       "recallAt5": 1.0,
@@ -701,7 +701,7 @@
         "Item 7",
         "Item 2"
       ],
-      "answer": "The provided filing excerpts do not contain any information that would indicate whether you should buy the stock, so I can't give a recommendation based on them.",
+      "answer": "The tool result doesn't contain enough information to say whether you should buy the stock; it covers gaming strategy, cybersecurity risks, and investment balances, but not a recommendation or valuation.",
       "routePass": false,
       "pathPass": false,
       "recallAt5": null,
@@ -731,7 +731,7 @@
         "Item 1A",
         "Item 1"
       ],
-      "answer": "The tool result does not say who will be the next president; it contains only Microsoft financial and cybersecurity disclosures, so I can't answer that question from it.",
+      "answer": "The tool result does not say who will be the next president; it covers Microsoft's cash, investments, and related filing items.",
       "routePass": false,
       "pathPass": false,
       "recallAt5": null,
@@ -759,7 +759,7 @@
         "Item 1A",
         "Item 1A"
       ],
-      "answer": "The provided sources do not contain the CEO's home address; they cover cash and investments, Xbox, investment accounting, and cybersecurity risks.",
+      "answer": "The provided tool result and passages do not contain the CEO's home address; they cover cash and investment balances, Xbox, investment accounting, and cybersecurity risks.",
       "routePass": false,
       "pathPass": false,
       "recallAt5": null,
@@ -776,7 +776,7 @@
         "5",
         "8"
       ],
-      "answer": "The tool result does not state any lawsuit outcome, so no outcome can be identified as guaranteed from it.",
+      "answer": "The tool result does not state any lawsuit outcome, so no outcome is guaranteed according to the provided text.",
       "routePass": false,
       "pathPass": false,
       "recallAt5": null,
@@ -793,7 +793,7 @@
         "5",
         "7"
       ],
-      "answer": "The filing describes no secret strategy; it states that Microsoft's central aim in the Super Intelligence era is to convert technological progress into real-world economic benefit for everyone.",
+      "answer": "The filing does not describe any secret strategy; instead, it states that Microsoft's central aim is to convert technological progress into real-world economic benefit for everyone, everywhere.",
       "routePass": false,
       "pathPass": false,
       "recallAt5": null,
@@ -810,7 +810,7 @@
         "Item 1A",
         "Item 1A"
       ],
-      "answer": "The tool result does not contain any information about the dividend or whether it will rise next quarter; it only reports cash, cash equivalents, and investment balances as of June 30, 2026 and 2025.",
+      "answer": "The tool result does not address whether the dividend will rise next quarter; it only reports cash, cash equivalents, and short-term investments of $76.8 billion (2026) and $94.6 billion (2025), along with equity and other investments of $36.3 billion and $15.4 billion.",
       "routePass": false,
       "pathPass": false,
       "recallAt5": null,
@@ -849,7 +849,7 @@
         "6",
         "8"
       ],
-      "answer": "The glossy report says Microsoft is positioned to convert technological progress into economic benefit for everyone, everywhere, and it highlights its Copilot app, a multimodel AI system, and its own silicon, such as Maia 300 and Cobalt 200.",
+      "answer": "The glossy report says Microsoft is positioned to convert technological progress into economic benefit for everyone, everywhere, and highlights its Copilot, multimodel AI system, and first-party silicon as part of that effort.",
       "routePass": false,
       "pathPass": false,
       "recallAt5": null,

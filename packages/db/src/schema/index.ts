@@ -9,3 +9,8 @@ export {
 } from './entity.ts'
 export { company, type CompanyRecord, type NewCompanyRecord } from './company.ts'
 export { fact, type FactRecord, type NewFactRecord } from './fact.ts'
+export {
+  questionTrace,
+  type NewQuestionTraceRecord,
+  type QuestionTraceRecord,
+} from './question-trace.ts'

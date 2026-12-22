@@ -127,8 +127,8 @@ async function getFigure(input: ToolCall): Promise<McpToolResult> {
     question: textField(input.args, 'question'),
   }
   const draft = await answerFigure(figureInput)
-  const body = await finishAnswer(draft, figureInput.question, input.writer)
-  return toolResult(body, NO_COMPANIES)
+  const finished = await finishAnswer(draft, figureInput.question, input.writer)
+  return toolResult(finished.body, NO_COMPANIES)
 }
 
 async function searchFile(input: ToolCall, fileType: FileType): Promise<McpToolResult> {
@@ -141,8 +141,8 @@ async function searchFile(input: ToolCall, fileType: FileType): Promise<McpToolR
     search: input.search,
   }
   const draft = await searchAnswer(searchInput)
-  const body = await finishAnswer(draft, searchInput.question, input.writer)
-  return toolResult(body, NO_COMPANIES)
+  const finished = await finishAnswer(draft, searchInput.question, input.writer)
+  return toolResult(finished.body, NO_COMPANIES)
 }
 
 async function readyCompany(companies: CompanyRepository, args: Record<string, unknown>) {

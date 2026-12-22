@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -15,6 +16,7 @@ from closed_sets import Form, Model, Route
 
 ROOT = Path(__file__).resolve().parent
 QUESTIONS_PATH = ROOT / "golden" / "questions.jsonl"
+HOLD_PATH = ROOT / "golden" / "hold.jsonl"
 BASELINE_PATH = ROOT / "baseline.json"
 REPORT_PATH = ROOT / "report.json"
 TOP_PASSAGES = 5
@@ -40,9 +42,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--responses", default="")
     parser.add_argument("--baseline", default="")
     parser.add_argument("--report", default="")
+    parser.add_argument("--no-gate", action="store_true")
     args = parser.parse_args(argv)
-    questions = load_questions(QUESTIONS_PATH)
     company_id = os.environ.get("COMPANY_ID", "microsoft")
+    questions = load_questions(QUESTIONS_PATH, company_id)
+    if os.environ.get("EVAL_SET", "") == "hold":
+        questions = load_questions(HOLD_PATH, company_id)
     if args.responses != "":
         answers = load_answers(Path(args.responses))
         latencies = [latency_of(answer) for answer in answers]
@@ -59,6 +64,8 @@ def main(argv: list[str] | None = None) -> None:
     report_path = Path(args.report) if args.report != "" else REPORT_PATH
     baseline_path = Path(args.baseline) if args.baseline != "" else BASELINE_PATH
     write_report(report_path, scores, versions, rows, [])
+    if args.no_gate:
+        raise SystemExit(0)
     raise SystemExit(gate(scores, versions, rows, baseline_path, report_path))
 
 
@@ -134,7 +141,8 @@ def report(
         f"pdf top-5 hits {pdf_hits} of {pdf_questions}",
         f"graph top-5 hits {graph_hits} of {graph_questions}",
         f"median latency {median(latencies)} ms",
-        "tokens 0",
+        f"tokens {token_sum(answers)}",
+        f"sentence hits {sentence_hits(questions, answers)} of {sentence_total(questions)}",
         *(f"{name} {scores[name]:.3f}" for name in SCORE_NAMES),
     ]
     return "\n".join(lines), scores
@@ -436,12 +444,51 @@ def stored_value(citations: list[dict[str, str]], tag: str) -> str:
     return ""
 
 
+def sentence_total(questions: list[Question]) -> int:
+    return sum(
+        1 for question in questions if question["route"] in (Route.html, Route.pdf, Route.graph)
+    )
+
+
+def sentence_hits(questions: list[Question], answers: list[Answer]) -> int:
+    by_id = {str(answer.get("id", "")): answer for answer in answers}
+    hits = 0
+    for question in questions:
+        if question["route"] not in (Route.html, Route.pdf, Route.graph):
+            continue
+        missing: dict[str, object] = {}
+        answer = by_id.get(question["id"], missing)
+        if sentence_numbers_held(answer):
+            hits += 1
+    return hits
+
+
+def sentence_numbers_held(answer: Answer) -> bool:
+    text = str(answer.get("answer", ""))
+    quotes = " ".join(citation.get("quote", "") for citation in citations_of(answer))
+    for number in re.findall(r"\d[\d,]*\.?\d*", text):
+        plain = number.replace(",", "")
+        if number not in quotes and plain not in quotes.replace(",", ""):
+            return False
+    return True
+
+
 def refusal_matches(answer: Answer) -> bool:
     return (
         str(answer.get("route", "")) == Route.refuse
         and str(answer.get("answer", "")) == REFUSE_SENTENCE
         and len(citations_of(answer)) == 0
     )
+
+
+def token_sum(answers: list[Answer]) -> int:
+    total = 0
+    for answer in answers:
+        value = answer.get("tokens", 0)
+        if isinstance(value, bool) or not isinstance(value, int):
+            continue
+        total += value
+    return total
 
 
 def share(hits: int, total: int) -> float:
@@ -457,7 +504,9 @@ def ask_api(
     latencies: list[int] = []
     for question in questions:
         started = time.perf_counter()
-        route, answer_text, citations = post_question(origin, company_id, question["question"])
+        route, answer_text, citations, tokens = post_question(
+            origin, company_id, question["question"]
+        )
         elapsed = int((time.perf_counter() - started) * 1000)
         latencies.append(elapsed)
         answer_row = {
@@ -466,6 +515,7 @@ def ask_api(
             "answer": answer_text,
             "citations": citations,
             "latencyMs": elapsed,
+            "tokens": tokens,
         }
         answers.append(answer_row)
     return answers, latencies
@@ -473,7 +523,7 @@ def ask_api(
 
 def post_question(
     origin: str, company_id: str, question: str
-) -> tuple[str, str, list[dict[str, str]]]:
+) -> tuple[str, str, list[dict[str, str]], int]:
     url = f"{origin}/api/v1/companies/{company_id}/questions"
     payload = {"question": question}
     encoded = json.dumps(payload).encode("utf-8")
@@ -497,18 +547,32 @@ def post_question(
         try:
             body = json.loads(raw)
         except json.JSONDecodeError:
-            return "error", "", []
+            return "error", "", [], 0
         if isinstance(body, dict) and isinstance(body.get("route"), str):
-            return str(body["route"]), answer_text(body), citations_of(body)
-        return "error", "", []
+            return str(body["route"]), answer_text(body), citations_of(body), token_total(body)
+        return "error", "", [], 0
     if not isinstance(body, dict):
-        return "error", "", []
+        return "error", "", [], 0
     route = body.get("route")
     return (
         (str(route) if isinstance(route, str) else "error"),
         answer_text(body),
         citations_of(body),
+        token_total(body),
     )
+
+
+def token_total(body: dict[str, object]) -> int:
+    usage = body.get("usage")
+    if not isinstance(usage, dict):
+        return 0
+    total = 0
+    for name in ("inputTokens", "outputTokens"):
+        value = usage.get(name)
+        if isinstance(value, bool) or not isinstance(value, int):
+            continue
+        total += value
+    return total
 
 
 def answer_text(body: dict[str, object]) -> str:
@@ -516,14 +580,19 @@ def answer_text(body: dict[str, object]) -> str:
     return value if isinstance(value, str) else ""
 
 
-def load_questions(path: Path) -> list[Question]:
+def load_questions(path: Path, company_id: str) -> list[Question]:
     rows: list[Question] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip() == "":
             continue
         parsed = json.loads(line)
-        if isinstance(parsed, dict):
-            rows.append({key: str(value) for key, value in parsed.items()})
+        if not isinstance(parsed, dict):
+            continue
+        row = {key: str(value) for key, value in parsed.items()}
+        line_company = row.get("companyId", "microsoft")
+        if line_company != company_id:
+            continue
+        rows.append(row)
     return rows
 
 

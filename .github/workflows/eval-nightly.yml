@@ -1,0 +1,53 @@
+name: Eval nightly
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    name: Score the broader set
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Require the eval token
+        env:
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+        run: |
+          if [ -z "$EVAL_TOKEN" ]; then
+            echo "Set the GitHub Actions secret EVAL_TOKEN."
+            exit 1
+          fi
+      - name: Score every ready company
+        working-directory: apps/evals
+        env:
+          API_ORIGIN: https://company-file-staging-api.ese-erigha.workers.dev
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          VIRTUAL_ENV: ${{ github.workspace }}/apps/evals/.venv
+        run: |
+          companies=$(curl -fsS "$API_ORIGIN/api/v1/companies" | python3 -c "import json,sys; print(' '.join(row['id'] for row in json.load(sys.stdin)['companies']))")
+          for company in $companies; do
+            echo "Scoring $company"
+            if [ "$company" = "microsoft" ]; then
+              COMPANY_ID="$company" uv run python score_answers.py --no-gate
+            else
+              COMPANY_ID="$company" EVAL_SET=hold uv run python score_answers.py --no-gate
+            fi
+          done
+      - name: Keep the nightly report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-nightly-report
+          path: apps/evals/report.json
+          if-no-files-found: ignore

@@ -1,6 +1,6 @@
 import { ANSWER_MODEL_ID } from 'company-file-domain'
 
-import type { AnswerWriter } from './domain/questions/usecases/answer-question.usecase.ts'
+import type { AnswerWriter, WrittenAnswer } from './domain/questions/usecases/answer-question.usecase.ts'
 
 const ANSWER_RULES = [
   'Write one short sentence.',
@@ -16,6 +16,7 @@ type ChatMessage = {
 
 type ChatResponse = {
   choices?: { message?: ChatMessage }[]
+  usage?: { prompt_tokens?: number; completion_tokens?: number }
 }
 
 export async function writeAnswerWithOpenRouter(input: {
@@ -24,7 +25,7 @@ export async function writeAnswerWithOpenRouter(input: {
   passages: string[]
   apiKey: string
   fetchImpl: typeof fetch
-}): Promise<string> {
+}): Promise<WrittenAnswer> {
   const userText = [
     `Question: ${input.question}`,
     `Tool result: ${input.draft}`,
@@ -52,7 +53,16 @@ export async function writeAnswerWithOpenRouter(input: {
   const response = await input.fetchImpl('https://openrouter.ai/api/v1/chat/completions', init)
   if (!response.ok) throw new Error('The answer request failed.')
   const body = (await response.json()) as ChatResponse
-  return messageText(body.choices?.[0]?.message)
+  return {
+    sentence: messageText(body.choices?.[0]?.message),
+    inputTokens: tokenCount(body.usage?.prompt_tokens),
+    outputTokens: tokenCount(body.usage?.completion_tokens),
+  }
+}
+
+function tokenCount(value: number | undefined): number {
+  if (value === undefined || !Number.isFinite(value) || value < 0) return 0
+  return Math.floor(value)
 }
 
 export function writerFromKey(apiKey: string | undefined, fetchImpl: typeof fetch): AnswerWriter {

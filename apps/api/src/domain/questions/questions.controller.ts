@@ -50,8 +50,29 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
       graph,
     }
     const draft = await answerQuestion(questionInput)
-    const body = await finishAnswer(draft, question, deps.writer)
-    return c.json(body)
+    const started = deps.now()
+    const finished = await finishAnswer(draft, question, deps.writer)
+    const trace = {
+      id: crypto.randomUUID(),
+      companyId: company.id,
+      question,
+      route: finished.body.route,
+      locations: JSON.stringify(finished.body.citations.map((citation) => citation.location)),
+      answer: finished.body.answer,
+      latencyMs: deps.now() - started,
+      inputTokens: finished.inputTokens,
+      outputTokens: finished.outputTokens,
+      createdAt: deps.now(),
+    }
+    await deps.traces.insert(trace)
+    if (skipsQuestionLimit(c.req.header(EVAL_HEADER), deps.evalToken)) {
+      const evalBody = {
+        ...finished.body,
+        usage: { inputTokens: finished.inputTokens, outputTokens: finished.outputTokens },
+      }
+      return c.json(evalBody)
+    }
+    return c.json(finished.body)
   })
 }
 

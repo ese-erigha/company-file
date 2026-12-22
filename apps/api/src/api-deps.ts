@@ -1,5 +1,11 @@
 import type { Embedder } from 'db'
-import type { ChunkRepository, CompanyRepository, EntityRepository, FactRepository } from 'db'
+import type {
+  ChunkRepository,
+  CompanyRepository,
+  EntityRepository,
+  FactRepository,
+  QuestionTraceRepository,
+} from 'db'
 
 import type { Reranker } from './domain/questions/search-passages.ts'
 import type { AnswerWriter } from './domain/questions/usecases/answer-question.usecase.ts'
@@ -23,6 +29,7 @@ export type ApiDeps = {
   facts: FactRepository
   chunks: ChunkRepository
   entities: EntityRepository
+  traces: QuestionTraceRepository
   adminToken: string
   webOrigin: string
   adminOrigin: string
