@@ -146,7 +146,7 @@ Keep precision, latency, and the FinanceBench share in the report. Do not fail t
 
 A person checks the 12 PDF lines against the stored Microsoft ARS. Page 3 stays only when that page holds the answer. The agent updates the location. The agent does not invent a page.
 
-A person writes the start location and the hopped location for each graph line. The glossy graph line needs the Item 1 location and the glossy page. The two risk graph lines need Item 1 and Item 1A.
+A person writes the start location and the hopped location for each graph line. On Microsoft, the stored Item 1 names do not match an Item 1A name or an ARS name. Those three graph lines have an empty hop. An empty hop passes when the answer is the refuse sentence.
 
 Add `companyId` when the set grows past Microsoft. Until then the command can keep `COMPANY_ID=microsoft`.
 

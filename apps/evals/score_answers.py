@@ -301,8 +301,12 @@ def path_passed(question: Question, answer: Answer, top: list[dict[str, str]]) -
     if route in (Route.html, Route.pdf):
         return passage_in(top, question)
     if route == Route.graph:
+        hop = question.get("hopLocation", "")
+        if hop == "":
+            return refusal_matches(answer)
         locations = {citation.get("location") for citation in top}
-        return "Item 1" in locations and "Item 1A" in locations
+        start = question.get("startLocation", "")
+        return start in locations and hop in locations
     if route == Route.refuse:
         return refusal_matches(answer)
     return False
@@ -341,7 +345,7 @@ def fail_reason(row: Row) -> str:
     if route in (Route.html, Route.pdf):
         return "The golden location is not in the top 5."
     if route == Route.graph:
-        return "The graph answer is missing Item 1 or Item 1A."
+        return "The graph answer is missing the start location, the hop location, or the refuse sentence."
     if route == Route.refuse:
         return "The refuse sentence or the empty citation list is missing."
     return "The question did not pass."
