@@ -212,6 +212,26 @@ def test_when_a_baseline_pass_becomes_a_fail_then_the_command_prints_the_flip(
     assert written["passToFail"][0]["id"] == "risk"
 
 
+def test_when_a_graph_line_has_no_hop_then_the_refuse_sentence_passes() -> None:
+    question = {
+        "id": "link-risk",
+        "question": "What risk does Item 1A state for the business Item 1 describes?",
+        "route": Route.graph,
+        "startLocation": "Item 1",
+        "hopLocation": "",
+    }
+    answer: Answer = {
+        "id": "link-risk",
+        "route": Route.refuse,
+        "answer": REFUSE_SENTENCE,
+        "citations": [],
+    }
+
+    rows = question_rows([question], [answer])
+
+    assert rows[0]["pathPass"] is True
+
+
 def test_when_the_baseline_versions_differ_then_the_command_fails(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
