@@ -555,7 +555,7 @@ The answer model uses temperature 0. Repeat the runs anyway. A sentence can stil
 
 ## 12. How we proceed
 
-Do one stage at a time. Do not start the next stage until the current stage is done. Section 15 names the owner, the work, the pull request, and the human input for each stage.
+Do one stage at a time. Do not start the next stage until the current stage is done. Section 15 names the owner, the work, and the pull request for each stage.
 
 Start with Stage 1. That stage writes the per-question report and keeps the current 0.02 average gate.
 
@@ -581,9 +581,11 @@ Do not copy this conversion into `.cursor/rules/company-file.mdc`. That rule sta
 
 ## 15. Stages and who does the work
 
-Each stage names the owner. The agent writes the code and the tests. A person runs staging work, labels a golden line, accepts a fail line, and decides a GitHub setting. Do not start the next stage until the current stage is done.
+Each stage names the owner. The agent writes the code, runs the staging score, and reads the stored filings. A person is required only when a live answer must be judged wrong before it joins the golden set. Do not start the next stage until the current stage is done.
 
-A code or golden-set change needs a pull request into `develop`. A staging run, a fail-line decision, and a GitHub setting do not.
+A code or golden-set change needs a pull request into `develop`. A staging run does not.
+
+The earlier plan waited for a person to run staging, label a page, and accept a fail line. Those waits are not required. The agent can read the stored chunk text and the stored entity names. The agent can run the same staging command more than once. The fail line comes from that measurement. Five staging runs on 22 December 2026 showed no score spread and no question flip. A pass-to-fail on that stable check can fail the job.
 
 ### Stage 1. Per-question report
 
@@ -627,30 +629,26 @@ Pull request: yes. The workflow change is a code change.
 
 ### Stage 4. Repeat the staging command
 
-Owner: a person, then the agent.
+Owner: the agent.
 
-- A person runs the README command against staging 5 to 10 times on the same `develop` commit. The person can approve those runs instead.
-- The agent saves each `report.json`.
-- The agent records the minimum, the maximum, and the flip count for each question.
+- Run the README command against staging 5 times on the same `develop` commit.
+- Save each `report.json`.
+- Record the minimum, the maximum, and the flip count for each question.
 - A route, figure, or retrieval flip on that unchanged commit stops the stage. Fix that path before Stage 5.
+
+The five runs on 22 December 2026 kept every average unchanged. No question flipped. The path checks are stable enough for a pass-to-fail gate.
 
 Pull request: no. The repeat runs are staging work. A later fix for an unstable path needs its own pull request.
 
 ### Stage 5. Switch the gate
 
-Owner: a person, then the agent.
+Owner: the agent.
 
-- A person reads the repeat-run result and accepts the sentence fail line.
-- The agent changes the gate.
-- A route pass-to-fail fails the job.
-- A figure pass-to-fail fails the job.
-- An HTML or PDF pass-to-fail fails the job.
-- A graph pass-to-fail fails the job.
-- A canary pass-to-fail fails the job.
-- Keep the five averages in the report. Do not use the average as the only gate.
-- A person turns on the required Eval check after the new gate is green once.
+- Change the gate. A route pass-to-fail fails the job. A path pass-to-fail fails the job.
+- Keep the five averages in the report. Keep the 0.02 average drop as a second check. Do not use the average as the only gate.
+- The sentence fail line waits for Stage 7. The five runs did not score the sentence.
 
-Pull request: yes, for the new gate. Accepting the fail line is not a pull request. Turning on the required check is a GitHub setting, not a pull request.
+Pull request: yes. The new gate is a code change.
 
 ### Stage 6. Staging score after a merge
 

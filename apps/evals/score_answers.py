@@ -168,7 +168,9 @@ def gate(
         base = baseline.get(name)
         score = scores.get(name, 0.0)
         print(f"{name} fell from {base} to {score:.3f}", file=sys.stderr)
-    return 1 if len(failed) > 0 else 0
+    if len(flips) > 0 or len(failed) > 0:
+        return 1
+    return 0
 
 
 def failing_scores(scores: Scores, baseline: Scores) -> list[str]:
@@ -326,11 +328,14 @@ def pass_to_fail(rows: list[Row], baseline_rows: list[Row]) -> list[Row]:
         previous = saved.get(str(row.get("id", "")))
         if previous is None:
             continue
-        if previous.get("pathPass") is True and row.get("pathPass") is False:
+        route_flip = previous.get("routePass") is True and row.get("routePass") is False
+        path_flip = previous.get("pathPass") is True and row.get("pathPass") is False
+        if route_flip or path_flip:
+            reason = "The question took the wrong route." if route_flip else fail_reason(row)
             flips.append(
                 {
                     "id": row.get("id"),
-                    "reason": fail_reason(row),
+                    "reason": reason,
                     "locations": row.get("locations"),
                     "answer": row.get("answer"),
                 }

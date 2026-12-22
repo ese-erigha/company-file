@@ -219,7 +219,7 @@ EVAL_TOKEN="$EVAL_TOKEN" \
 pnpm --filter evals eval
 ```
 
-The command stops when recall, precision, citation accuracy, refusal accuracy, or figure accuracy falls by more than 0.02 below `apps/evals/baseline.json`.
+The command stops when a question that passed on the baseline now fails. It also stops when recall, precision, citation accuracy, refusal accuracy, or figure accuracy falls by more than 0.02 below `apps/evals/baseline.json`.
 
 The FinanceBench print does not fail that gate.
 

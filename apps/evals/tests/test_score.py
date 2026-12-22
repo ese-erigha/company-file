@@ -206,7 +206,7 @@ def test_when_a_baseline_pass_becomes_a_fail_then_the_command_prints_the_flip(
 
     captured = capsys.readouterr()
     written = json.loads(report_path.read_text(encoding="utf-8"))
-    assert caught.value.code == 0
+    assert caught.value.code == 1
     assert "pass-to-fail rows:" in captured.out
     assert "risk: The golden location is not in the top 5." in captured.out
     assert written["passToFail"][0]["id"] == "risk"
