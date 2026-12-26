@@ -69,11 +69,13 @@ describe('api app', () => {
   it('when the scores are requested, then the body lists the counts and the golden questions', async () => {
     const response = await createApp(buildDeps()).request('http://localhost/api/v1/evals')
     const body = (await response.json()) as {
-      about: string
-      split: string
-      publishedOn?: string
-      subject?: string
-      scores: { id: string; label: string; detail: string; value: number }[]
+      claim: string
+      check: string
+      paths: { id: string; headline: string; label: string; detail: string }[]
+      firstCitation: string
+      misses: { question: string }[]
+      limits: string[]
+      tryPath: string
       questionsNote: string
       questions: { id: string; question: string }[]
       financebench: { hits: number; total: number; note: string }
@@ -84,20 +86,20 @@ describe('api app', () => {
       .split('\n')
       .map((line) => JSON.parse(line) as { id: string; question: string })
 
-    const recall = body.scores.find((score) => score.id === 'recall')
+    const figure = body.paths.find((path) => path.id === 'figure')
     assert.equal(response.status, 200)
-    assert.equal(body.subject, undefined)
-    assert.equal(body.publishedOn, undefined)
-    assert.equal(body.about.includes('about Microsoft'), true)
-    assert.equal(body.about.includes('do not name Microsoft'), true)
-    assert.equal(body.about.includes('passage'), false)
-    assert.equal(body.split.includes('one part of the yearly form'), true)
-    assert.equal(recall?.value, 1)
-    assert.equal(recall !== undefined && recall.label.includes('passage'), false)
-    assert.equal(recall !== undefined && recall.detail.includes('passage'), false)
-    assert.equal(body.questionsNote.includes('before this page'), true)
+    assert.equal(body.claim.includes('cites the file'), true)
+    assert.equal(body.check.includes('about Microsoft'), true)
+    assert.equal(body.check.includes('do not name Microsoft'), true)
+    assert.equal(body.check.includes('passage'), false)
+    assert.equal(figure?.headline, '11 of 13')
+    assert.equal(body.paths.some((path) => path.id === 'refuse'), true)
+    assert.equal(body.paths.some((path) => path.id === 'graph'), true)
+    assert.equal(body.firstCitation.includes('27 of 28'), true)
+    assert.equal(body.misses.length, 3)
+    assert.equal(body.tryPath, '/companies/microsoft')
+    assert.equal(body.questionsNote.includes('55 questions'), true)
     assert.equal(body.financebench.note.includes('passage'), false)
-    assert.equal(body.scores.some((score) => score.id === 'precision'), true)
     assert.equal(body.financebench.hits, 4)
     assert.equal(body.financebench.total, 36)
     assert.deepEqual(

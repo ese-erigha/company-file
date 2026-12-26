@@ -58,7 +58,7 @@ This file lists each feature, its phase, and the check that proves it. [prd.md](
 
 ## 4. Phase 3: MCP server
 
-- **F-11: Same tools as the answer path.** `get_company`, `get_figure`, `search_html`, and `search_pdf` call the existing use cases.
+- **F-11: Same tools as the answer path.** `get_company`, `get_figure`, `search_html`, `search_pdf`, and `search_graph` call the existing use cases.
   - A missing token gets a refusal.
   - `get_figure` does not call a search index.
   - For one ready company, `get_figure` and `search_html` match the HTTP citations.

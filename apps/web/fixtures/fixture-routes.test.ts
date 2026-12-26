@@ -47,13 +47,15 @@ describe('fixture routes', () => {
   it('when the scores are requested, then the counts and the golden questions are returned', async () => {
     const response = await get('/evals')
     const body = (await response.json()) as {
-      scores: { id: string; value: number }[]
+      paths: { id: string; headline: string }[]
+      misses: { question: string }[]
       questions: { question: string }[]
       financebench: { hits: number; total: number }
     }
 
     assert.equal(response.status, 200)
-    assert.equal(body.scores.find((score) => score.id === 'recall')?.value, 1)
+    assert.equal(body.paths.find((path) => path.id === 'figure')?.headline, '11 of 13')
+    assert.equal(body.misses.length, 3)
     assert.equal(body.financebench.hits, 4)
     assert.equal(body.financebench.total, 36)
     assert.equal(body.questions.length, 55)

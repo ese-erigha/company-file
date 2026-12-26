@@ -1,11 +1,12 @@
-import { COMPANY_STATUS, ERROR_CODE, FILE_TYPE, type FileType } from 'company-file-domain'
-import type { CompanyRepository, FactRepository } from 'db'
+import { COMPANY_STATUS, ERROR_CODE, FILE_TYPE, ROUTE, STOP_SENTENCE, type FileType } from 'company-file-domain'
+import type { ChunkRepository, CompanyRecord, CompanyRepository, EntityRepository, FactRepository } from 'db'
 import type { Hono } from 'hono'
 
 import type { ApiDeps } from '../api-deps.ts'
 import { RequestError } from '../http-error.ts'
 import type { AnswerBody, Citation } from '../domain/questions/answer-body.ts'
 import { answerFigure, refuseAnswer } from '../domain/questions/figure-answer.ts'
+import { hopAnswer } from '../domain/questions/graph-hop.ts'
 import type { PassageSearch } from '../domain/questions/search-passages.ts'
 import { passageSearch } from '../domain/questions/search-passages.ts'
 import { finishAnswer, searchAnswer } from '../domain/questions/usecases/answer-question.usecase.ts'
@@ -16,6 +17,7 @@ export const MCP_TOOL = {
   getFigure: 'get_figure',
   searchHtml: 'search_html',
   searchPdf: 'search_pdf',
+  searchGraph: 'search_graph',
 } as const
 
 const TOOL_ROUTE = {
@@ -36,9 +38,17 @@ export type McpToolResult = {
   companies: McpCompany[]
 }
 
+export type McpCallResult = McpToolResult & {
+  content: { type: 'text'; text: string }[]
+  structuredContent: McpToolResult
+  isError: boolean
+}
+
 type ToolCall = {
   companies: CompanyRepository
   facts: FactRepository
+  chunks: ChunkRepository
+  entities: EntityRepository
   search: PassageSearch
   writer?: AnswerWriter
   name: string
@@ -61,6 +71,8 @@ export function registerMcp(app: Hono, deps: ApiDeps): void {
     const call = {
       companies: deps.companies,
       facts: deps.facts,
+      chunks: deps.chunks,
+      entities: deps.entities,
       search,
       writer: deps.writer,
       id: payload.id,
@@ -72,17 +84,20 @@ export function registerMcp(app: Hono, deps: ApiDeps): void {
   })
 }
 
-export async function callMcpTool(input: ToolCall): Promise<McpToolResult> {
+export async function callMcpTool(input: ToolCall): Promise<McpCallResult> {
   if (input.name === MCP_TOOL.getCompany) return getCompany(input.companies, input.args)
   if (input.name === MCP_TOOL.getFigure) return getFigure(input)
   if (input.name === MCP_TOOL.searchHtml) return searchFile(input, FILE_TYPE.html)
   if (input.name === MCP_TOOL.searchPdf) return searchFile(input, FILE_TYPE.pdf)
-  return toolResult(refuseAnswer(), NO_COMPANIES)
+  if (input.name === MCP_TOOL.searchGraph) return searchGraph(input)
+  return wrap(toolResult(refuseAnswer(), NO_COMPANIES), true)
 }
 
 async function dispatchMcp(input: {
   companies: CompanyRepository
   facts: FactRepository
+  chunks: ChunkRepository
+  entities: EntityRepository
   search: PassageSearch
   writer?: AnswerWriter
   id: unknown
@@ -91,11 +106,13 @@ async function dispatchMcp(input: {
 }): Promise<Record<string, unknown>> {
   if (input.method === 'initialize') return rpcResult(input.id, serverInfo())
   if (input.method === 'tools/list') return rpcResult(input.id, toolList())
-  if (input.method !== 'tools/call') return rpcResult(input.id, toolResult(refuseAnswer(), NO_COMPANIES))
+  if (input.method !== 'tools/call') return rpcResult(input.id, wrap(toolResult(refuseAnswer(), NO_COMPANIES), true))
   const params = asRecord(input.params)
   const toolCall = {
     companies: input.companies,
     facts: input.facts,
+    chunks: input.chunks,
+    entities: input.entities,
     search: input.search,
     writer: input.writer,
     name: textField(params, 'name'),
@@ -105,50 +122,79 @@ async function dispatchMcp(input: {
   return rpcResult(input.id, result)
 }
 
-async function getCompany(companies: CompanyRepository, args: Record<string, unknown>): Promise<McpToolResult> {
+async function getCompany(companies: CompanyRepository, args: Record<string, unknown>): Promise<McpCallResult> {
   const rows = await companies.findByName(textField(args, 'name'))
   const views = rows.map(companyView)
   const first = views[0]
-  if (first === undefined) return toolResult(refuseAnswer(), NO_COMPANIES)
-  return {
+  if (first === undefined) return wrap(unknownCompany(), true)
+  const result = {
     answer: first.commonName,
     route: TOOL_ROUTE.company,
     citations: [],
     companies: views,
   }
+  return wrap(result)
 }
 
-async function getFigure(input: ToolCall): Promise<McpToolResult> {
-  const company = await readyCompany(input.companies, input.args)
-  if (company === undefined) return toolResult(refuseAnswer(), NO_COMPANIES)
+async function getFigure(input: ToolCall): Promise<McpCallResult> {
+  const ready = await readyCompany(input.companies, input.args)
+  if (ready.stop !== undefined) return wrap(ready.stop, true)
   const figureInput = {
     facts: input.facts,
-    companyId: company.id,
+    companyId: ready.company.id,
     question: textField(input.args, 'question'),
   }
   const draft = await answerFigure(figureInput)
   const finished = await finishAnswer(draft, figureInput.question, input.writer)
-  return toolResult(finished.body, NO_COMPANIES)
+  return wrap(toolResult(finished.body, NO_COMPANIES))
 }
 
-async function searchFile(input: ToolCall, fileType: FileType): Promise<McpToolResult> {
-  const company = await readyCompany(input.companies, input.args)
-  if (company === undefined) return toolResult(refuseAnswer(), NO_COMPANIES)
+async function searchFile(input: ToolCall, fileType: FileType): Promise<McpCallResult> {
+  const ready = await readyCompany(input.companies, input.args)
+  if (ready.stop !== undefined) return wrap(ready.stop, true)
   const searchInput = {
-    company,
+    company: ready.company,
     question: textField(input.args, 'question'),
     fileType,
     search: input.search,
   }
   const draft = await searchAnswer(searchInput)
   const finished = await finishAnswer(draft, searchInput.question, input.writer)
-  return toolResult(finished.body, NO_COMPANIES)
+  return wrap(toolResult(finished.body, NO_COMPANIES))
 }
 
-async function readyCompany(companies: CompanyRepository, args: Record<string, unknown>) {
+async function searchGraph(input: ToolCall): Promise<McpCallResult> {
+  const ready = await readyCompany(input.companies, input.args)
+  if (ready.stop !== undefined) return wrap(ready.stop, true)
+  const mentions = await input.entities.listByCompany(ready.company.id)
+  const chunks = await input.chunks.listByCompany(ready.company.id)
+  const hopInput = {
+    companyId: ready.company.id,
+    question: textField(input.args, 'question'),
+    search: input.search,
+    mentions,
+    chunks,
+  }
+  const draft = await hopAnswer(hopInput)
+  const finished = await finishAnswer(draft, hopInput.question, input.writer)
+  return wrap(toolResult(finished.body, NO_COMPANIES))
+}
+
+type ReadyLookup =
+  | { company: CompanyRecord; stop: undefined }
+  | { company: undefined; stop: McpToolResult }
+
+async function readyCompany(companies: CompanyRepository, args: Record<string, unknown>): Promise<ReadyLookup> {
   const company = await companies.get(textField(args, 'companyId'))
-  if (company === undefined || company.status !== COMPANY_STATUS.ready) return undefined
-  return company
+  if (company === undefined) return { company: undefined, stop: unknownCompany() }
+  if (company.status === COMPANY_STATUS.processing) {
+    return { company: undefined, stop: stopResult(STOP_SENTENCE.processing) }
+  }
+  if (company.status !== COMPANY_STATUS.ready) {
+    const message = company.failureReason === '' ? STOP_SENTENCE.pending : company.failureReason
+    return { company: undefined, stop: stopResult(message) }
+  }
+  return { company, stop: undefined }
 }
 
 function readMcpAccess(header: string | undefined, deps: ApiDeps): McpAccess {
@@ -177,6 +223,28 @@ function toolResult(body: AnswerBody, companies: McpCompany[]): McpToolResult {
   }
 }
 
+function unknownCompany(): McpToolResult {
+  return stopResult(STOP_SENTENCE.unknownCompany)
+}
+
+function stopResult(answer: string): McpToolResult {
+  return {
+    answer,
+    route: ROUTE.refuse,
+    citations: [],
+    companies: NO_COMPANIES,
+  }
+}
+
+function wrap(result: McpToolResult, isError = false): McpCallResult {
+  return {
+    ...result,
+    content: [{ type: 'text', text: result.answer }],
+    structuredContent: result,
+    isError,
+  }
+}
+
 function companyView(row: { id: string; legalName: string; commonName: string; status: string }): McpCompany {
   return {
     id: row.id,
@@ -198,6 +266,7 @@ function toolList(): Record<string, unknown> {
     toolSpec(MCP_TOOL.getFigure, 'companyId'),
     toolSpec(MCP_TOOL.searchHtml, 'companyId'),
     toolSpec(MCP_TOOL.searchPdf, 'companyId'),
+    toolSpec(MCP_TOOL.searchGraph, 'companyId'),
   ]
   return { tools }
 }

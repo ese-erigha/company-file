@@ -28,8 +28,10 @@ function groupQuestions(questions: GoldenQuestion[]): QuestionGroup[] {
 export function QuestionList({ questions, note }: { questions: GoldenQuestion[]; note: string }) {
   const groups = groupQuestions(questions)
   return (
-    <div className="mt-10">
-      <h2 className="text-[13px] font-semibold tracking-wide text-mute uppercase">{SCORES_TEXT.QUESTIONS}</h2>
+    <details className="mt-8">
+      <summary className="cursor-pointer text-[13px] font-semibold tracking-wide text-mute uppercase">
+        {SCORES_TEXT.QUESTIONS}
+      </summary>
       <p className="mt-2 text-sm text-mute">{note}</p>
       <p className="mt-2 text-sm">
         <ExternalLink
@@ -49,6 +51,6 @@ export function QuestionList({ questions, note }: { questions: GoldenQuestion[];
           </ol>
         </section>
       ))}
-    </div>
+    </details>
   )
 }

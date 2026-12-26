@@ -428,11 +428,11 @@ Phase 1 writes the lines for one company, including paraphrases that omit the ro
 
 ### D. A client calls a tool (phase 3)
 
-The server lives in `apps/api/src/mcp/mcp-server.ts`. It calls `find-company`, the figure read, and the two search paths. It does not parse a filing.
+The server lives in `apps/api/src/mcp/mcp-server.ts`. It calls `find-company`, the figure read, the two search paths, and the graph hop. It does not parse a filing.
 
 `POST /mcp` accepts `Authorization: Bearer` with `MCP_TOKEN` or `MCP_PUBLIC_TOKEN`. A wrong token returns 401. When both secrets are empty, `/mcp` returns 401 and the website stays up. `MCP_PUBLIC_TOKEN` allows 30 tool calls an hour. `tools/list` does not count. `MCP_TOKEN` does not use that cap. The README shows `MCP_PUBLIC_TOKEN`. Do not publish `MCP_TOKEN`.
 
-The tools are `get_company`, `get_figure`, `search_html`, and `search_pdf`. `get_figure` does not call a search index. An empty search still returns `refuse`.
+The tools are `get_company`, `get_figure`, `search_html`, `search_pdf`, and `search_graph`. `get_figure` does not call a search index. An empty search still returns `refuse`. Each tool result includes MCP `content` and the structured fields. An unknown name or a missing company id returns the unknown-company sentence and sets `isError`.
 
 Phase 3 is done when `get_figure` and `search_html` return the same citations as the HTTP API for one ready company.
 

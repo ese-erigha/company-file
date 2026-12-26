@@ -313,6 +313,7 @@ Expose these tools.
 - `get_figure` returns one stored fact.
 - `search_html` returns HTML citations for that company.
 - `search_pdf` returns ARS page citations for that company.
+- `search_graph` returns the hop citations for that company.
 
 A tool request includes a token. A missing token gets a refusal. A figure tool does not call the search index. Empty search still returns `refuse`.
 

@@ -221,6 +221,8 @@ A private company, such as Stripe, has no annual filing. The app stops there. A 
 - **US-6.3:** As a client, I want `search_html` and `search_pdf` to return the same citations as the HTTP API.
 - **US-6.4:** As the operator, I want a missing token to refuse the tool call.
   - Done when a call without the token returns no citation.
+- **US-6.5:** As a client, I want `search_graph` to return the same hop citations as the HTTP API.
+- **US-6.6:** As a client, I want an unknown name or a missing company id to return the unknown-company sentence.
 
 ### Epic 7: Follow one entity inside the company (phase 4)
 
@@ -360,7 +362,7 @@ Phase 1 is done when that company answers a figure question, a paraphrase of tha
 ### Phase 3: The MCP server
 
 - [ ] Add `apps/api/src/mcp/mcp-server.ts`.
-- [ ] Expose `get_company`, `get_figure`, `search_html`, and `search_pdf`.
+- [ ] Expose `get_company`, `get_figure`, `search_html`, `search_pdf`, and `search_graph`.
 - [ ] Require a token on each tool call.
 - [ ] Show that `get_figure` and `search_html` match the HTTP citations for one ready company.
 

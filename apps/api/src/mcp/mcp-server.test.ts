@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { COMPANY_STATUS, ERROR_CODE, FACT_KIND, FILE_TYPE, FORM } from 'company-file-domain'
+import { COMPANY_STATUS, ERROR_CODE, FACT_KIND, FILE_TYPE, FORM, ROUTE, STOP_SENTENCE } from 'company-file-domain'
 import {
   ChunkRepository,
   CompanyRepository,
@@ -71,6 +71,8 @@ describe('mcp tools', () => {
     const toolInput = {
       companies,
       facts,
+      chunks: new ChunkRepository(database),
+      entities: new EntityRepository(database),
       search,
       name: MCP_TOOL.getFigure,
       args: { companyId: 'apple', question },
@@ -102,6 +104,8 @@ describe('mcp tools', () => {
     const toolInput = {
       companies,
       facts,
+      chunks: new ChunkRepository(database),
+      entities: new EntityRepository(database),
       search,
       name: MCP_TOOL.searchHtml,
       args: { companyId: 'apple', question },
@@ -144,6 +148,109 @@ describe('mcp tools', () => {
     assert.equal(response.status, 200)
     assert.equal(result.result.route, 'company')
     assert.deepEqual(limit.visitors, ['mcp-public'])
+  })
+
+  it('when a tool returns, then the result includes MCP content', async () => {
+    const app = createApp(depsWithToken('mcp-secret'))
+    const params = { name: 'get_company', arguments: { name: 'Apple' } }
+    const response = await postMcp(app, 'mcp-secret', 'tools/call', params)
+    const result = (await response.json()) as {
+      result: { content: { type: string; text: string }[]; isError: boolean; answer: string }
+    }
+
+    assert.equal(result.result.content[0]?.type, 'text')
+    assert.equal(result.result.content[0]?.text, result.result.answer)
+    assert.equal(result.result.isError, false)
+  })
+
+  it('when the name is unknown, then the tool returns the unknown-company sentence', async () => {
+    const database = openMemoryDatabase()
+    const toolInput = {
+      companies: new CompanyRepository(database),
+      facts: new FactRepository(database),
+      chunks: new ChunkRepository(database),
+      entities: new EntityRepository(database),
+      search: searchOf([]),
+      name: MCP_TOOL.getCompany,
+      args: { name: 'Stripe' },
+    }
+    const tool = await callMcpTool(toolInput)
+
+    assert.equal(tool.answer, STOP_SENTENCE.unknownCompany)
+    assert.equal(tool.isError, true)
+    assert.deepEqual(tool.companies, [])
+  })
+
+  it('when the company id is missing, then the figure tool returns the unknown-company sentence', async () => {
+    const database = openMemoryDatabase()
+    const toolInput = {
+      companies: new CompanyRepository(database),
+      facts: new FactRepository(database),
+      chunks: new ChunkRepository(database),
+      entities: new EntityRepository(database),
+      search: searchOf([]),
+      name: MCP_TOOL.getFigure,
+      args: { companyId: 'stripe', question: 'How much did they take in last year?' },
+    }
+    const tool = await callMcpTool(toolInput)
+
+    assert.equal(tool.answer, STOP_SENTENCE.unknownCompany)
+    assert.equal(tool.isError, true)
+    assert.deepEqual(tool.citations, [])
+  })
+
+  it('when the graph tool runs, then the citations match the hop answer', async () => {
+    const database = openMemoryDatabase()
+    const companies = await readyCompany(database)
+    const chunks = new ChunkRepository(database)
+    const entities = new EntityRepository(database)
+    const itemOne: ChunkRecord = {
+      id: 'apple:chunk:0',
+      companyId: 'apple',
+      fileType: FILE_TYPE.html,
+      form: FORM.tenK,
+      filingDate: '2024-11-01',
+      location: 'Item 1',
+      text: 'Apple sells devices.',
+      archiveUrl: 'https://www.sec.gov/Archives/example',
+    }
+    const itemOneA: ChunkRecord = {
+      ...itemOne,
+      id: 'apple:chunk:1',
+      location: 'Item 1A',
+      text: 'Apple Inc. faces supply risk.',
+    }
+    await chunks.replaceForCompany('apple', [itemOne, itemOneA])
+    await entities.replaceForCompany('apple', [
+      { chunkId: itemOne.id, name: 'Apple', type: 'product' },
+      { chunkId: itemOneA.id, name: 'Apple Inc.', type: 'product' },
+    ])
+    const search = searchOf([itemOne, itemOneA])
+    const question = 'What risk does Item 1A state for the business Item 1 describes?'
+    const toolInput = {
+      companies,
+      facts: new FactRepository(database),
+      chunks,
+      entities,
+      search,
+      name: MCP_TOOL.searchGraph,
+      args: { companyId: 'apple', question },
+    }
+    const tool = await callMcpTool(toolInput)
+
+    assert.equal(tool.route, ROUTE.graph)
+    assert.equal(tool.citations[0]?.location, 'Item 1')
+    assert.equal(tool.citations[1]?.location, 'Item 1A')
+    assert.equal(tool.isError, false)
+  })
+
+  it('when tools are listed, then the graph tool is present', async () => {
+    const app = createApp(depsWithToken('mcp-secret'))
+    const response = await postMcp(app, 'mcp-secret', 'tools/list')
+    const result = (await response.json()) as { result: { tools: { name: string }[] } }
+    const names = result.result.tools.map((tool) => tool.name)
+
+    assert.equal(names.includes(MCP_TOOL.searchGraph), true)
   })
 
   it('when the public token is over the hourly cap, then the response is 429', async () => {
