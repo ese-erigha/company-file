@@ -1,6 +1,7 @@
 import {
   COMPANY_STATUS,
   ERROR_CODE,
+  FILE_TYPE,
   QUESTION_GLOBAL_HOURLY_LIMIT,
   QUESTION_MAX_CHARS,
   STOP_SENTENCE,
@@ -41,6 +42,7 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
       const chunks = await deps.chunks.listByCompany(company.id)
       return { mentions, chunks }
     }
+    const pdfChunks = async () => deps.chunks.listByCompanyAndFileType(company.id, FILE_TYPE.pdf)
     const questionInput = {
       company,
       question,
@@ -48,6 +50,7 @@ export function registerQuestions(routes: Hono, deps: ApiDeps): void {
       search,
       embedder: deps.embedder,
       graph,
+      pdfChunks,
     }
     const draft = await answerQuestion(questionInput)
     const started = deps.now()

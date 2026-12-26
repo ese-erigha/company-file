@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from ingest.apply_filing import StoredChunk, chunks_from_html, chunks_from_pdf
 from ingest.closed_sets import CompanyStatus, Form
 from ingest.companyfacts import FactDraft, parse_companyfacts
-from ingest.html_items import parse_html_items
-from ingest.pdf_pages import parse_pdf_bytes
+from ingest.html_items import parse_html_items, visible_text
+from ingest.pdf_pages import PdfPage, parse_pdf_bytes
 
 
 @dataclass(frozen=True)
@@ -66,8 +66,24 @@ def ingest_one(company: CompanyFiles) -> IngestResult:
         parse_html_items(company.ten_q_html, Form.ten_q),
     )
     pages = chunks_from_pdf(
-        company.company_id, company.filing_date, parse_pdf_bytes(company.ars_pdf)
+        company.company_id, company.filing_date, annual_report_pages(company.ars_pdf)
     )
     return IngestResult(
         company.company_id, CompanyStatus.ready, "", facts, (*ten_k, *ten_q, *pages)
     )
+
+
+def annual_report_pages(data: bytes) -> list[PdfPage]:
+    if data.startswith(b"%PDF"):
+        return parse_pdf_bytes(data)
+    text = visible_text(data.decode("utf-8", errors="replace"))
+    if text == "":
+        return []
+    pages: list[PdfPage] = []
+    start = 0
+    location = 1
+    while start < len(text) and location <= 8:
+        pages.append(PdfPage(location=str(location), text=text[start : start + 3000]))
+        start += 3000
+        location += 1
+    return pages

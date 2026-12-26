@@ -25,13 +25,28 @@ const LABEL: Record<Figure, string> = {
 export function figureForQuestion(question: string): Figure | 'ratio' | null {
   const text = question.toLowerCase()
   if (text.includes('share of revenue') || (text.includes('stock') && text.includes('share'))) return 'ratio'
-  if (text.includes('operating cash')) return FIGURE.operatingCashFlow
+  if (isOperatingCashQuestion(text)) return FIGURE.operatingCashFlow
   if (text.includes('stock-based') || text.includes('stock based') || text.includes('compensation')) {
     return FIGURE.stockBasedCompensation
   }
   if (text.includes('cash')) return FIGURE.cash
-  if (text.includes('revenue') || text.includes('take in') || text.includes('sales')) return FIGURE.revenue
+  if (isRevenueQuestion(text)) return FIGURE.revenue
   return null
+}
+
+function isOperatingCashQuestion(text: string): boolean {
+  if (text.includes('operating cash')) return true
+  return text.includes('cash') && (text.includes('operation') || text.includes('generate'))
+}
+
+function isRevenueQuestion(text: string): boolean {
+  return (
+    text.includes('revenue') ||
+    text.includes('take in') ||
+    text.includes('bring in') ||
+    text.includes('brought in') ||
+    text.includes('sales')
+  )
 }
 
 export async function answerFigure(input: {

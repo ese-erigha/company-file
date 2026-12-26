@@ -46,6 +46,45 @@ function searchOf(rows: ChunkRecord[]): PassageSearch & { calls: PassageQuery[] 
 }
 
 describe('answer question', () => {
+  it('when the question says the company brought money in, then the route is figure and the revenue value returns', async () => {
+    const facts = new FactRepository(openMemoryDatabase())
+    await facts.replaceForCompany('apple', [revenue('2024-09-28', '391035000000')])
+    const search = searchOf([])
+    const questionInput = {
+      company,
+      question: 'How much money did the company bring in last year?',
+      facts,
+      search,
+      embedder: signalEmbedder,
+    }
+    const body = await answerQuestion(questionInput)
+
+    assert.equal(body.route, ROUTE.figure)
+    assert.equal(body.citations[0]?.value, '391035000000')
+  })
+
+  it('when the question asks how much cash operations generated, then the operating cash flow value returns', async () => {
+    const facts = new FactRepository(openMemoryDatabase())
+    const operatingCash: NewFactRecord = {
+      ...revenue('2024-09-28', '118254000000'),
+      id: 'operating-cash-2024',
+      tag: 'us-gaap:NetCashProvidedByUsedInOperatingActivities',
+    }
+    await facts.replaceForCompany('apple', [operatingCash])
+    const search = searchOf([])
+    const questionInput = {
+      company,
+      question: 'How much cash did operations generate in the latest year?',
+      facts,
+      search,
+      embedder: signalEmbedder,
+    }
+    const body = await answerQuestion(questionInput)
+
+    assert.equal(body.route, ROUTE.figure)
+    assert.equal(body.citations[0]?.value, '118254000000')
+  })
+
   it('when the question asks how much they took in last year, then the route is figure and passage search is not called', async () => {
     const facts = new FactRepository(openMemoryDatabase())
     await facts.replaceForCompany('apple', [revenue('2023-09-30', '383285000000'), revenue('2024-09-28', '391035000000')])
@@ -201,6 +240,35 @@ describe('answer question', () => {
     assert.equal(finished.body.answer, draft.answer)
     assert.equal(finished.body.answer.includes('391035000000'), true)
     assert.equal(finished.body.citations[0]?.value, '391035000000')
+  })
+
+  it('when the glossy report and the stored revenue disagree, then both citations return', async () => {
+    const facts = new FactRepository(openMemoryDatabase())
+    await facts.replaceForCompany('apple', [revenue('2024-09-28', '391035000000')])
+    const search = searchOf([])
+    const page: ChunkRecord = {
+      id: 'apple-ars',
+      companyId: 'apple',
+      fileType: FILE_TYPE.pdf,
+      form: FORM.ars,
+      filingDate: '2024-11-01',
+      location: '3',
+      text: 'Revenue for 2024 was $100 USD.',
+      archiveUrl: 'https://www.sec.gov/Archives/example',
+    }
+    const questionInput = {
+      company,
+      question: 'How much did they take in last year?',
+      facts,
+      search,
+      embedder: signalEmbedder,
+      pdfChunks: async () => [page],
+    }
+    const body = await answerQuestion(questionInput)
+
+    assert.equal(body.route, ROUTE.figure)
+    assert.equal(body.citations[0]?.fileType, FILE_TYPE.json)
+    assert.equal(body.citations[1]?.fileType, FILE_TYPE.pdf)
   })
 
   it('when the route is refuse, then the writer is not called', async () => {

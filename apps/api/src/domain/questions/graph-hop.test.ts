@@ -99,4 +99,12 @@ describe('graph hop', () => {
     const route = await routeQuestion('What risks does the company face?', signalEmbedder)
     assert.equal(route, ROUTE.html)
   })
+
+  it('when the question asks what the glossy report says about Item 1, then the route is graph', async () => {
+    const route = await routeQuestion(
+      'What does the glossy report say about the business Item 1 describes?',
+      signalEmbedder,
+    )
+    assert.equal(route, ROUTE.graph)
+  })
 })

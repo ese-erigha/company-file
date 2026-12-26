@@ -92,6 +92,17 @@ def test_when_a_pdf_page_has_no_text_layer_then_that_page_is_skipped() -> None:
     assert parse_pdf_bytes(blank_pdf()) == []
 
 
+def test_when_the_annual_report_is_html_then_the_company_is_ready() -> None:
+    html = b"<html><body><p>The annual report describes the business.</p></body></html>"
+    company = CompanyFiles("meta", TEN_K, TEN_Q, html, {}, "2024-11-01")
+
+    result = ingest_companies([company])[0]
+    locations = [chunk.location for chunk in result.chunks if chunk.form == Form.ars]
+
+    assert result.status == CompanyStatus.ready
+    assert locations == ["1"]
+
+
 def test_when_the_ars_is_missing_then_that_company_fails_and_the_next_company_still_runs() -> None:
     missing_facts: dict[str, object] = {}
     present_facts: dict[str, object] = {}

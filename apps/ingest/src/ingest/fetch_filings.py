@@ -63,7 +63,7 @@ def download_with_client(company_id: str, payload: dict[str, object], sec: SecCl
     if not isinstance(companyfacts, dict):
         return failed(company_id, "The company facts file is not a JSON object.", cik)
     ars_pdf = sec.get_bytes(ars_url)
-    if not ars_pdf.startswith(b"%PDF"):
+    if not is_annual_report(ars_pdf):
         return failed(company_id, "The annual report PDF is missing.", cik)
     result = ingest_one(
         CompanyFiles(
@@ -267,6 +267,13 @@ def text_field(payload: dict[str, object], name: str) -> str:
     if isinstance(value, str):
         return value
     return ""
+
+
+def is_annual_report(data: bytes) -> bool:
+    if data.startswith(b"%PDF"):
+        return True
+    head = data[:200].lstrip().lower()
+    return head.startswith(b"<") or b"<html" in head
 
 
 def pad_cik(value: object) -> str | None:

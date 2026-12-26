@@ -11,6 +11,7 @@ export const signalEmbedder: Embedder = async (text: string, _inputType: Embeddi
   let other = 0
   if (
     lower.includes('take in') ||
+    lower.includes('bring in') ||
     lower.includes('revenue') ||
     lower.includes('cash') ||
     lower.includes('compensation')
@@ -24,6 +25,7 @@ export const signalEmbedder: Embedder = async (text: string, _inputType: Embeddi
     pdf += 2
   }
   if (lower.includes('item 1') && lower.includes('item 1a')) graph += 3
+  if (lower.includes('item 1') && (lower.includes('glossy') || lower.includes('annual report'))) graph += 3
   if (figure === 0 && html === 0 && pdf === 0 && graph === 0) other = 1
   return [figure, html, pdf, graph, other]
 }

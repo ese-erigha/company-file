@@ -5,6 +5,7 @@ import type { Hono } from 'hono'
 import type { ApiDeps } from '../api-deps.ts'
 import { RequestError } from '../http-error.ts'
 import type { AnswerBody, Citation } from '../domain/questions/answer-body.ts'
+import { applyDisagree } from '../domain/questions/disagree-check.ts'
 import { answerFigure, refuseAnswer } from '../domain/questions/figure-answer.ts'
 import { hopAnswer } from '../domain/questions/graph-hop.ts'
 import type { PassageSearch } from '../domain/questions/search-passages.ts'
@@ -145,7 +146,15 @@ async function getFigure(input: ToolCall): Promise<McpCallResult> {
     question: textField(input.args, 'question'),
   }
   const draft = await answerFigure(figureInput)
-  const finished = await finishAnswer(draft, figureInput.question, input.writer)
+  const pdfChunks = await input.chunks.listByCompanyAndFileType(ready.company.id, FILE_TYPE.pdf)
+  const checked = await applyDisagree({
+    body: draft,
+    question: figureInput.question,
+    companyId: ready.company.id,
+    facts: input.facts,
+    pdfChunks,
+  })
+  const finished = await finishAnswer(checked, figureInput.question, input.writer)
   return wrap(toolResult(finished.body, NO_COMPANIES))
 }
 
@@ -159,7 +168,15 @@ async function searchFile(input: ToolCall, fileType: FileType): Promise<McpCallR
     search: input.search,
   }
   const draft = await searchAnswer(searchInput)
-  const finished = await finishAnswer(draft, searchInput.question, input.writer)
+  const pdfChunks = await input.chunks.listByCompanyAndFileType(ready.company.id, FILE_TYPE.pdf)
+  const checked = await applyDisagree({
+    body: draft,
+    question: searchInput.question,
+    companyId: ready.company.id,
+    facts: input.facts,
+    pdfChunks,
+  })
+  const finished = await finishAnswer(checked, searchInput.question, input.writer)
   return wrap(toolResult(finished.body, NO_COMPANIES))
 }
 

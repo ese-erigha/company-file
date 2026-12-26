@@ -4,6 +4,7 @@ import type { CompanyRecord, Embedder, FactRepository } from 'db'
 import type { ChunkRecord, StoredMention } from 'db'
 
 import type { AnswerBody } from '../answer-body.ts'
+import { applyDisagree } from '../disagree-check.ts'
 import { answerFigure, refuseAnswer } from '../figure-answer.ts'
 import { hopAnswer } from '../graph-hop.ts'
 import { citationFromChunk, type PassageSearch } from '../search-passages.ts'
@@ -62,9 +63,34 @@ export async function answerQuestion(input: {
   search: PassageSearch
   embedder: Embedder
   graph?: () => Promise<{ mentions: StoredMention[]; chunks: ChunkRecord[] }>
+  pdfChunks?: () => Promise<ChunkRecord[]>
 }): Promise<AnswerBody> {
   if (isOutOfScopeQuestion(input.question)) return refuseAnswer()
   const route = await routeQuestion(input.question, input.embedder)
+  const draft = await draftAnswer(input, route)
+  if (input.pdfChunks === undefined) return draft
+  const pdfChunks = await input.pdfChunks()
+  const disagreeInput = {
+    body: draft,
+    question: input.question,
+    companyId: input.company.id,
+    facts: input.facts,
+    pdfChunks,
+  }
+  return applyDisagree(disagreeInput)
+}
+
+async function draftAnswer(
+  input: {
+    company: CompanyRecord
+    question: string
+    facts: FactRepository
+    search: PassageSearch
+    embedder: Embedder
+    graph?: () => Promise<{ mentions: StoredMention[]; chunks: ChunkRecord[] }>
+  },
+  route: string,
+): Promise<AnswerBody> {
   if (route === ROUTE.graph) {
     const loaded = input.graph === undefined ? { mentions: [], chunks: [] } : await input.graph()
     const hopInput = {

@@ -4,9 +4,11 @@ import { ROUTE } from './closed-sets.ts'
 export const ROUTE_EXAMPLES = {
   [ROUTE.figure]: [
     'How much did they take in last year?',
+    'How much money did the company bring in last year?',
     'What was revenue in the latest annual period?',
     'How much cash did the company hold?',
     'What was operating cash flow?',
+    'How much cash did operations generate in the latest year?',
     'What was stock-based compensation as a share of revenue?',
   ],
   [ROUTE.html]: [
@@ -35,6 +37,8 @@ export const ROUTE_EXAMPLES = {
     'What risk does Item 1A state for the business Item 1 describes?',
     'What risk in Item 1A applies to the business in Item 1?',
     'Which Item 1A risk belongs to the business Item 1 describes?',
+    'What does the glossy report say about the business Item 1 describes?',
+    'What does the annual report say about the business Item 1 describes?',
   ],
 } as const
 

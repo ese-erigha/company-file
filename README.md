@@ -359,6 +359,7 @@ The eval sends the header `x-eval-token`. A matching `EVAL_TOKEN` skips the hour
 
 - An unknown company returns "This company is private or unknown."
 - A question the files do not answer returns "The stored files do not contain the answer."
+- When the stored fact and the printed report state different values, the answer shows both citations.
 - A question over 1000 characters returns 400.
 - A company that is not ready returns 409.
 - More than 30 questions in one hour, from one IP, returns 429.
