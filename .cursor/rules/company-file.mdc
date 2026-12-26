@@ -18,7 +18,6 @@ Company File answers one question about one public company. Each claim cites a f
 
 - [docs/architecture.md](docs/architecture.md) — system map. Do not copy that tree into this file.
 - [docs/prd.md](docs/prd.md) — behavior, screens, and policies.
-- [docs/delivery.md](docs/delivery.md) — the build order.
 
 ## Tooling
 

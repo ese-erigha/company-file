@@ -1,6 +1,6 @@
 # System Architecture Document: Company File
 
-This file owns the design. [prd.md](prd.md) is the live spec. [features.md](features.md) owns the build order. [tech-spec.md](tech-spec.md) is the plain-language walkthrough.
+This file owns the design. [prd.md](prd.md) is the live spec.
 
 ## 1. Summary
 
