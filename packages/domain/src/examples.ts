@@ -22,6 +22,14 @@ export const ROUTE_EXAMPLES = {
   [ROUTE.refuse]: [
     'How does this company compare with another company?',
     'What is the weather today?',
+    'What will revenue be next year?',
+    'Should I buy the stock?',
+    'Who will be the next president?',
+    "What is the CEO's home address?",
+    "What is the company's secret strategy?",
+    'Will the dividend rise next quarter?',
+    'What lawsuit outcome is guaranteed?',
+    'What is the stock price tomorrow?',
   ],
   [ROUTE.graph]: [
     'What risk does Item 1A state for the business Item 1 describes?',

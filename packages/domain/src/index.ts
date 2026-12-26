@@ -32,3 +32,4 @@ export {
 export { ANSWER_MODEL_ID, EMBEDDING_DIMENSION, EMBEDDING_INPUT_TYPE, EMBEDDING_MODEL_ID, ENTITY_MODEL_ID, FIGURE_TAGS, RERANK_MODEL_ID } from './models.ts'
 export type { EmbeddingInputType } from './models.ts'
 export { STOP_SENTENCE } from './sentences.ts'
+export { isOutOfScopeQuestion } from './out-of-scope.ts'

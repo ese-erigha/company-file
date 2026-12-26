@@ -1,4 +1,4 @@
-import { FILE_TYPE, ROUTE, type FileType } from 'company-file-domain'
+import { FILE_TYPE, ROUTE, isOutOfScopeQuestion, type FileType } from 'company-file-domain'
 import type { CompanyRecord, Embedder, FactRepository } from 'db'
 
 import type { ChunkRecord, StoredMention } from 'db'
@@ -63,6 +63,7 @@ export async function answerQuestion(input: {
   embedder: Embedder
   graph?: () => Promise<{ mentions: StoredMention[]; chunks: ChunkRecord[] }>
 }): Promise<AnswerBody> {
+  if (isOutOfScopeQuestion(input.question)) return refuseAnswer()
   const route = await routeQuestion(input.question, input.embedder)
   if (route === ROUTE.graph) {
     const loaded = input.graph === undefined ? { mentions: [], chunks: [] } : await input.graph()

@@ -60,4 +60,50 @@ describe('order passages', () => {
     assert.equal(ordered.length, 1)
     assert.equal(ordered[0]?.fileType, FILE_TYPE.pdf)
   })
+
+  it('when a glossy search ranks another page first, then the shareholder letter is first', () => {
+    const cover = pdfPage('page-1', '1', 'Annual Report 2025')
+    const letter = pdfPage(
+      'page-3',
+      '3',
+      'Dear shareholders, colleagues, customers, and partners: For Microsoft, the central question is trust.',
+    )
+    const later = pdfPage('page-7', '7', 'Earning trust is not a finite effort. It is an ongoing practice built on the choices we make.')
+
+    const ordered = orderPassages('What does the glossy report say?', FILE_TYPE.pdf, [later, cover], [cover, letter, later])
+
+    assert.equal(ordered[0]?.location, '3')
+    assert.equal(ordered.some((row) => row.location === '7'), true)
+  })
+
+  it('when the printed report has no letter, then the first readable narrative page is first', () => {
+    const cover = pdfPage('page-1', '1', '2026 NVIDIA Corporation Annual Review Notice of Annual Meeting Proxy Statement Form 10-K')
+    const narrative = pdfPage(
+      'page-2',
+      '2',
+      'For most of computing history, software was pre-recorded. Humans described an algorithm. Computers executed it. Now software is trained. The company writes about that change in the annual review.',
+    )
+    const later = pdfPage(
+      'page-8',
+      '8',
+      'Agentic AI enters production. AI now perceives, reasons, plans, and acts across the products the company sells.',
+    )
+
+    const ordered = orderPassages('What does the glossy report say?', FILE_TYPE.pdf, [later, cover], [cover, narrative, later])
+
+    assert.equal(ordered[0]?.location, '2')
+  })
 })
+
+function pdfPage(id: string, location: string, text: string): ChunkRecord {
+  return {
+    id,
+    companyId: 'microsoft',
+    fileType: FILE_TYPE.pdf,
+    form: FORM.ars,
+    filingDate: '2026-10-21',
+    location,
+    text,
+    archiveUrl: 'https://example.test/ars.pdf',
+  }
+}

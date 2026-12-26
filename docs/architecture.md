@@ -228,14 +228,14 @@ Use these status codes.
 - `figure` when the question is nearest to a stored-figure example, including stock-based compensation as a share of revenue. Code loads the facts and divides for that share. The model does not divide.
 - `html` when the question is nearest to a narrative example, including narrative about a stored figure.
 - `pdf` when the question is nearest to a glossy-report example.
-- `refuse` when the nearest examples are a second company, when the score is under `ROUTE_MIN_SIMILARITY`, or when the stored figures cannot supply the requested number.
+- `refuse` when the question is out of scope, when the nearest examples are a second company, when the score is under `ROUTE_MIN_SIMILARITY`, or when the stored figures cannot supply the requested number. An out-of-scope question asks for a fact the filings do not hold, such as next year revenue or the weather.
 
 Then `answer-question` runs the path.
 
 1. `figure` reads one fact, or the two facts for the ratio. A 4-digit year in the question selects that year. No year selects the newest `annual` fact. A year with no row returns `refuse`. The model does not pick the period. The model receives the stored value. This path does not query the keyword index or the passage vectors.
 2. `html` runs the keyword index and Vectorize. The namespace is that company. The metadata filter is file type `html`. Vectorize returns chunk ids. D1 loads those rows and keeps that order. The search covers every stored HTML section. The citation names the section.
 3. `pdf` runs the same two indexes with file type `pdf`. The citation shows the form, the filing date, and the page.
-4. Merge the two lists. A chunk that appears in both lists keeps the better rank. Sort by that rank. Keep `PASSAGE_LIMIT` chunks. Ask Vectorize for ids only, with `topK` equal to that limit. Rerank that list with `mongodb/rerank-3`. When the question contains "risk", place Item 1A of the 10-K first.
+4. Merge the two lists. A chunk that appears in both lists keeps the better rank. Sort by that rank. Keep `PASSAGE_LIMIT` chunks. Ask Vectorize for ids only, with `topK` equal to that limit. Rerank that list with `mongodb/rerank-3`. When the question contains "risk", place Item 1A of the 10-K first. A PDF search places the shareholder letter first. When no letter page exists, it places the first readable narrative page first.
 5. An empty list returns `refuse`.
 6. The model writes the sentence from the tool result only.
 
