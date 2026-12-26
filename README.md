@@ -2,12 +2,10 @@
 
 Company File answers one question about one public company. Each claim cites a filing that is already stored. A visitor does not need an account.
 
-The public site, the scores, the API, and MCP run on staging.
+The public site, the scores, and MCP run on staging.
 
 - Public site: https://company-file-staging-web.ese-erigha.workers.dev
 - Scores: https://company-file-staging-web.ese-erigha.workers.dev/scores
-- Admin: https://company-file-staging-admin.ese-erigha.workers.dev
-- API: https://company-file-staging-api.ese-erigha.workers.dev
 - MCP: `POST https://company-file-staging-api.ese-erigha.workers.dev/mcp`
 
 ## Contents
