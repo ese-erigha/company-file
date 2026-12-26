@@ -1,6 +1,13 @@
 # Company File
 
-Company File answers one question about one public company. Each claim cites a filing that is already stored. A visitor does not need an account.
+Company File answers questions about public companies from stored SEC filings.
+
+- A semantic router reads the question and picks the path.
+- Retrieval-augmented generation (RAG) finds the relevant filing passages, then writes the answer from that text.
+- A dollar question skips search and reads the stored fact table.
+- Each claim cites the file, the location, and the quote.
+- A person uses the website. An agent uses MCP.
+- A visitor does not need an account.
 
 The public site, the scores, and MCP run on staging.
 
@@ -301,6 +308,15 @@ A missing or wrong bearer token returns 401 and "The MCP token is wrong." When b
 
 The scores page shows one saved check. The check asked 55 questions about Microsoft. The questions do not name Microsoft. The same list can be asked about any stored company.
 
+The evaluation process has four parts.
+
+- The golden set is `apps/evals/golden/questions.jsonl`. It holds 55 Microsoft questions. Each line stores the expected route. A figure line stores the tag. An HTML or PDF line stores the form and the location. A graph line stores the start location and the hop location. The questions were written before the search was tuned.
+- An A/A test scores one unchanged system more than once. A/A means the same system is compared with itself. Five staging runs on 22 December 2026 kept every average unchanged. No question flipped. That measurement supports the pass-to-fail gate.
+- The baseline is `apps/evals/baseline.json`. It stores the five averages and one row per golden question. A pull request scores the same questions. The job fails when a question that passed now fails. It also fails when a gated average drops by more than 0.02.
+- The hold set is `apps/evals/golden/hold.jsonl`. The nightly job scores Microsoft and the other ready companies. The hold set does not use the Microsoft baseline.
+
+The longer method is in [docs/rag-evaluation-playbook.md](docs/rag-evaluation-playbook.md).
+
 The question file was written before this page:
 
 https://github.com/ese-erigha/company-file/blob/develop/apps/evals/golden/questions.jsonl
@@ -393,4 +409,4 @@ infra/migrations  SQL files
 docs              the longer map
 ```
 
-The longer notes are [docs/architecture.md](docs/architecture.md), [docs/how-search-works.md](docs/how-search-works.md), and [docs/prd.md](docs/prd.md).
+The longer notes are [docs/architecture.md](docs/architecture.md), [docs/how-search-works.md](docs/how-search-works.md), [docs/prd.md](docs/prd.md), and [docs/rag-evaluation-playbook.md](docs/rag-evaluation-playbook.md).
