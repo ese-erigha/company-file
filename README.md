@@ -212,11 +212,11 @@ Once a day the Worker checks stored companies. A newer 10-K or a newer ARS marks
 
 ## What the app stores
 
-Each company has three public SEC files.
+Each company has the public SEC files that EDGAR holds.
 
 - Companyfacts JSON. The dollar amounts come from this file.
 - The latest 10-K and the latest 10-Q, as HTML. A 10-K is the yearly report. A 10-Q is the quarterly report.
-- The printed annual report, as PDF. The form name is ARS.
+- The printed annual report, as PDF or HTML. The form name is ARS. When EDGAR has no ARS, the company can still be ready from the 10-K and the 10-Q.
 
 The stored sections are small on purpose.
 

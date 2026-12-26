@@ -46,6 +46,28 @@ function searchOf(rows: ChunkRecord[]): PassageSearch & { calls: PassageQuery[] 
 }
 
 describe('answer question', () => {
+  it('when the question asks for FY2016 COGS, then the stored cost of goods returns in millions', async () => {
+    const facts = new FactRepository(openMemoryDatabase())
+    const cogs: NewFactRecord = {
+      ...revenue('2016-06-30', '32780000000'),
+      id: 'cogs-2016',
+      tag: 'us-gaap:CostOfRevenue',
+    }
+    await facts.replaceForCompany('apple', [cogs])
+    const search = searchOf([])
+    const questionInput = {
+      company,
+      question: 'What is the FY2016 COGS for Microsoft? Please state answer in USD millions.',
+      facts,
+      search,
+      embedder: signalEmbedder,
+    }
+    const body = await answerQuestion(questionInput)
+
+    assert.equal(body.route, ROUTE.figure)
+    assert.equal(body.answer.includes('32780.00'), true)
+  })
+
   it('when the question says the company brought money in, then the route is figure and the revenue value returns', async () => {
     const facts = new FactRepository(openMemoryDatabase())
     await facts.replaceForCompany('apple', [revenue('2024-09-28', '391035000000')])

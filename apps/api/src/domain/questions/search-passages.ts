@@ -4,6 +4,7 @@ import type { ChunkRecord, ChunkRepository, Embedder } from 'db'
 import { queryChunkIds } from '../../vectors/query-chunk-ids.ts'
 import type { VectorIndex } from '../../vectors/vector-index.ts'
 import type { Citation } from './answer-body.ts'
+import { fourDigitYear } from './select-period.ts'
 
 export type PassageQuery = {
   companyId: string
@@ -33,9 +34,12 @@ export function passageSearch(
       }
       const keyword = await chunks.searchKeywords(keywordInput)
       const semantic = await semanticPassages(chunks, embed, vectors, query)
-      const stored = await chunks.listByCompanyAndFileType(query.companyId, query.fileType)
+      const stored = yearPassages(
+        await chunks.listByCompanyAndFileType(query.companyId, query.fileType),
+        query.question,
+      )
       const merged = mergePassages(keyword, semantic, PASSAGE_LIMIT)
-      const prepared = await rerankMerged(query.question, query.fileType, merged, stored, rerank)
+      const prepared = await rerankMerged(query.question, query.fileType, yearPassages(merged, query.question), stored, rerank)
       return prepared
     },
   }
@@ -203,6 +207,14 @@ export function citationFromChunk(row: ChunkRecord): Citation {
     quote: row.text.slice(0, 500),
     archiveUrl: row.archiveUrl,
   }
+}
+
+export function yearPassages(rows: ChunkRecord[], question: string): ChunkRecord[] {
+  const year = fourDigitYear(question)
+  if (year === null) return rows
+  const next = String(Number(year) + 1)
+  const matched = rows.filter((row) => row.filingDate.startsWith(year) || row.filingDate.startsWith(next))
+  return matched.length === 0 ? rows : matched
 }
 
 function asForm(value: string): Form {

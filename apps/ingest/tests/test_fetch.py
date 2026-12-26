@@ -181,6 +181,67 @@ def test_when_the_sec_files_are_present_then_the_parse_body_is_ready() -> None:
     assert "Item 1A" in locations
 
 
+def test_when_the_ars_is_missing_then_the_parse_body_is_ready() -> None:
+    submissions = {
+        "filings": {
+            "recent": {
+                "form": ["10-K", "10-Q"],
+                "accessionNumber": ["0001-25-000001", "0001-25-000002"],
+                "primaryDocument": ["k.htm", "q.htm"],
+                "filingDate": ["2025-11-01", "2025-08-01"],
+            }
+        }
+    }
+    company_facts = {
+        "facts": {
+            "us-gaap": {
+                "Revenues": {
+                    "units": {
+                        "USD": [
+                            {
+                                "end": "2025-09-27",
+                                "val": 100,
+                                "form": "10-K",
+                                "filed": "2025-11-01",
+                                "fp": "FY",
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    }
+    pages: dict[str, str] = {
+        "https://www.sec.gov/files/company_tickers.json": json.dumps(TICKERS),
+        "https://data.sec.gov/submissions/CIK0000320193.json": json.dumps(submissions),
+        "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json": json.dumps(company_facts),
+        "https://www.sec.gov/Archives/edgar/data/320193/000125000001/k.htm": (
+            "<p>Item 1. Business</p><p>Devices.</p>"
+            "<p>Item 1A. Risk Factors</p><p>Supply risk.</p>"
+            "<p>Item 7. Management Discussion</p><p>Grew.</p>"
+        ),
+        "https://www.sec.gov/Archives/edgar/data/320193/000125000002/q.htm": (
+            "<p>Item 2. Management Discussion</p><p>The quarter grew.</p>"
+        ),
+    }
+
+    def transport(url: str) -> str:
+        return pages[url]
+
+    client = SecClient("ada@example.com", transport, sleep=lambda _seconds: None, now=lambda: 1.0)
+    request_payload: dict[str, object] = {
+        "companyId": "apple",
+        "legalName": "Apple Inc.",
+        "commonName": "Apple",
+    }
+    body = download_and_parse(request_payload, "ada@example.com", client)
+
+    assert body["ok"] is True
+    chunks = body["chunks"]
+    assert isinstance(chunks, list)
+    assert all(chunk["form"] != Form.ars for chunk in chunks)
+
+
 def test_when_the_ars_document_is_html_then_the_parse_body_is_ready() -> None:
     submissions = {
         "filings": {

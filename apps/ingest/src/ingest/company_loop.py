@@ -40,14 +40,6 @@ def ingest_companies(companies: list[CompanyFiles]) -> list[IngestResult]:
 
 
 def ingest_one(company: CompanyFiles) -> IngestResult:
-    if company.ars_pdf is None:
-        return IngestResult(
-            company.company_id,
-            CompanyStatus.failed,
-            "The annual report PDF is missing.",
-            (),
-            (),
-        )
     if company.ten_k_html.strip() == "" or company.ten_q_html.strip() == "":
         return IngestResult(
             company.company_id, CompanyStatus.failed, "A filing HTML file is missing.", (), ()
@@ -65,9 +57,11 @@ def ingest_one(company: CompanyFiles) -> IngestResult:
         company.filing_date,
         parse_html_items(company.ten_q_html, Form.ten_q),
     )
-    pages = chunks_from_pdf(
-        company.company_id, company.filing_date, annual_report_pages(company.ars_pdf)
-    )
+    pages: list[StoredChunk] = []
+    if company.ars_pdf is not None:
+        pages = chunks_from_pdf(
+            company.company_id, company.filing_date, annual_report_pages(company.ars_pdf)
+        )
     return IngestResult(
         company.company_id, CompanyStatus.ready, "", facts, (*ten_k, *ten_q, *pages)
     )

@@ -10,12 +10,36 @@ REVENUE_TAGS = (
 CASH_TAGS = ("CashAndCashEquivalentsAtCarryingValue",)
 CASH_FLOW_TAGS = ("NetCashProvidedByUsedInOperatingActivities",)
 COMPENSATION_TAGS = ("ShareBasedCompensation",)
+COGS_TAGS = ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold")
+INVENTORY_TAGS = ("InventoryNet",)
+PAYABLE_TAGS = ("AccountsPayableCurrent", "AccountsPayable")
+INCOME_TAGS = ("NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic")
+ASSET_TAGS = ("Assets",)
+CAPEX_TAGS = ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets")
+DEPRECIATION_TAGS = (
+    "DepreciationDepletionAndAmortization",
+    "DepreciationAndAmortization",
+    "Depreciation",
+)
+OPERATING_INCOME_TAGS = ("OperatingIncomeLoss",)
+DEBT_TAGS = ("LongTermDebt", "LongTermDebtNoncurrent", "DebtCurrent")
+DIVIDEND_TAGS = ("PaymentsOfDividends", "PaymentsOfDividendsCommonStock")
 
 FIGURE_TAGS = {
     "revenue": REVENUE_TAGS,
     "cash": CASH_TAGS,
     "operatingCashFlow": CASH_FLOW_TAGS,
     "stockBasedCompensation": COMPENSATION_TAGS,
+    "cogs": COGS_TAGS,
+    "inventory": INVENTORY_TAGS,
+    "payables": PAYABLE_TAGS,
+    "netIncome": INCOME_TAGS,
+    "assets": ASSET_TAGS,
+    "capex": CAPEX_TAGS,
+    "depreciation": DEPRECIATION_TAGS,
+    "operatingIncome": OPERATING_INCOME_TAGS,
+    "debt": DEBT_TAGS,
+    "dividends": DIVIDEND_TAGS,
 }
 
 

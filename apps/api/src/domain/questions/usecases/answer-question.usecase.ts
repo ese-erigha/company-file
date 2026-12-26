@@ -6,6 +6,7 @@ import type { ChunkRecord, StoredMention } from 'db'
 import type { AnswerBody } from '../answer-body.ts'
 import { applyDisagree } from '../disagree-check.ts'
 import { answerFigure, refuseAnswer } from '../figure-answer.ts'
+import { answerMetric } from '../metric-answer.ts'
 import { hopAnswer } from '../graph-hop.ts'
 import { citationFromChunk, type PassageSearch } from '../search-passages.ts'
 import { routeQuestion } from './route-question.usecase.ts'
@@ -66,6 +67,21 @@ export async function answerQuestion(input: {
   pdfChunks?: () => Promise<ChunkRecord[]>
 }): Promise<AnswerBody> {
   if (isOutOfScopeQuestion(input.question)) return refuseAnswer()
+  const metric = await answerMetric({
+    facts: input.facts,
+    companyId: input.company.id,
+    question: input.question,
+  })
+  if (metric.route !== ROUTE.refuse) {
+    const pdfChunks = input.pdfChunks === undefined ? [] : await input.pdfChunks()
+    return applyDisagree({
+      body: metric,
+      question: input.question,
+      companyId: input.company.id,
+      facts: input.facts,
+      pdfChunks,
+    })
+  }
   const route = await routeQuestion(input.question, input.embedder)
   const draft = await draftAnswer(input, route)
   if (input.pdfChunks === undefined) return draft
@@ -131,7 +147,11 @@ export async function searchAnswer(input: {
     fileType: input.fileType,
     question: input.question,
   }
-  const passages = await input.search.search(searchInput)
+  let passages = await input.search.search(searchInput)
+  if (passages.length === 0 && input.fileType === FILE_TYPE.pdf) {
+    const htmlInput = { companyId: input.company.id, fileType: FILE_TYPE.html, question: input.question }
+    passages = await input.search.search(htmlInput)
+  }
   const first = passages[0]
   if (first === undefined) return refuseAnswer()
   const citation = citationFromChunk(first)

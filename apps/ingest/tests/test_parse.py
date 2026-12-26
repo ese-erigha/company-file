@@ -111,8 +111,8 @@ def test_when_the_ars_is_missing_then_that_company_fails_and_the_next_company_st
 
     results = ingest_companies([missing, present])
 
-    assert results[0].status == CompanyStatus.failed
-    assert results[0].failure_reason != ""
+    assert results[0].status == CompanyStatus.ready
+    assert results[0].failure_reason == ""
     assert results[1].status == CompanyStatus.ready
     assert results[1].company_id == "present"
 

@@ -20,6 +20,7 @@ class StoredChunk:
     filing_date: str
     location: str
     text: str
+    archive_url: str = ""
 
 
 @dataclass
