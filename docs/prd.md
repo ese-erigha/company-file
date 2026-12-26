@@ -2,7 +2,7 @@
 
 ## Project Name: Company File
 
-This file is the live spec. [architecture.md](architecture.md) owns the design. [features.md](features.md) owns the build order. [tech-spec.md](tech-spec.md) is the plain-language walkthrough. [company-packet.md](company-packet.md) is the original brief. [role-and-one-project.md](role-and-one-project.md) records the duties a public demo can show.
+This file is the live spec. [architecture.md](architecture.md) owns the design.
 
 ## 1. Summary
 
@@ -42,7 +42,7 @@ Ship phase 1 before phase 2. Ship phase 2 before phase 3. Ship phase 3 before ph
 
 ## 2. Skills this project covers
 
-Claim a skill below only after the eval command prints a count for it. [role-and-one-project.md](role-and-one-project.md) names the duties. This section maps each duty onto the answer path.
+Claim a skill below only after the eval command prints a count for it. This section maps each duty onto the answer path.
 
 ### 2.1 Retrieval-augmented generation
 
