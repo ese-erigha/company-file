@@ -93,6 +93,33 @@ describe('order passages', () => {
 
     assert.equal(ordered[0]?.location, '2')
   })
+
+  it('when the printed report is a 10-K with no letter, then Item 1 business is first', () => {
+    const contents = pdfPage(
+      'page-2',
+      '2',
+      'NORTHERN TRUST CORPORATION FORM 10-K ANNUAL REPORT Page PART I Item 1 Business 1 Item 1A Risk Factors 12 Item 7 Management Discussion',
+    )
+    const glossary = pdfPage(
+      'page-3',
+      '3',
+      'When the following terms and abbreviations appear in the text of this report, they have the meanings indicated below: AFS Available for Sale.',
+    )
+    const business = pdfPage(
+      'page-6',
+      '6',
+      'PART I ITEM 1 – BUSINESS Northern Trust Corporation is a leading provider of wealth management, asset servicing, and asset management.',
+    )
+
+    const ordered = orderPassages(
+      'What does the glossy report say?',
+      FILE_TYPE.pdf,
+      [contents, glossary],
+      [contents, glossary, business],
+    )
+
+    assert.equal(ordered[0]?.location, '6')
+  })
 })
 
 function pdfPage(id: string, location: string, text: string): ChunkRecord {

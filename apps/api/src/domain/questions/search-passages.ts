@@ -119,7 +119,15 @@ function preferredPdfPage(stored: ChunkRecord[]): ChunkRecord | undefined {
     .sort((left, right) => Number(left.location) - Number(right.location))
   const letter = pages.find((row) => isLetterPage(row.text))
   if (letter !== undefined) return letter
+  const business = pages.find((row) => isBusinessStart(row.text))
+  if (business !== undefined) return business
   return pages.find((row) => isReadableNarrative(row.text))
+}
+
+function isBusinessStart(text: string): boolean {
+  const lower = text.toLowerCase()
+  if (lower.includes('item 1a')) return false
+  return /item\s*1[\s.\-–]*business/.test(lower)
 }
 
 function isLetterPage(text: string): boolean {
@@ -143,6 +151,7 @@ function isReadableNarrative(text: string): boolean {
   if (lower.includes('securities and exchange commission') && lower.includes('form 10-k')) return false
   if (lower.includes('indicate by check mark')) return false
   if (lower.includes('table of contents')) return false
+  if (lower.includes('item 1a') && lower.includes('item 1')) return false
   if (lower.includes('financial highlights')) return false
   if (lower.includes('when the following terms')) return false
   if (isAbbreviationPage(text)) return false
