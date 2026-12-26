@@ -51,6 +51,12 @@ The app answers from files that are already stored. A name search does not downl
 
 The home list shows ready companies only. A ready company has its files stored.
 
+![The home page with the search box and the ready companies](docs/screenshots/home.png)
+
+A Microsoft revenue question returns the stored figure and one citation.
+
+![A Microsoft revenue answer with the JSON citation from the 10-K](docs/screenshots/microsoft-answer.png)
+
 If the name is unknown, the home screen stays open. The screen shows "This company is private or unknown." Anthropic is one such name today.
 
 ## How a question becomes an answer
@@ -307,6 +313,8 @@ A missing or wrong bearer token returns 401 and "The MCP token is wrong." When b
 ## Scores
 
 The scores page shows one saved check. The check asked 55 questions about Microsoft. The questions do not name Microsoft. The same list can be asked about any stored company.
+
+![The scores page with the five answer-path counts](docs/screenshots/scores.png)
 
 The evaluation process has four parts.
 
