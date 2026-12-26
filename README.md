@@ -1,6 +1,13 @@
 # Company File
 
-Company File answers one question about one public company. Each claim cites a filing that is already stored. A visitor does not need an account.
+Company File answers questions about public companies from stored SEC filings.
+
+- A semantic router reads the question and picks the path.
+- Retrieval-augmented generation (RAG) finds the relevant filing passages, then writes the answer from that text.
+- A dollar question skips search and reads the stored fact table.
+- Each claim cites the file, the location, and the quote.
+- A person uses the website. An agent uses MCP.
+- A visitor does not need an account.
 
 The public site, the scores, and MCP run on staging.
 
