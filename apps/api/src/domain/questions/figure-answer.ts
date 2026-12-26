@@ -6,6 +6,7 @@ import {
   FORM,
   ROUTE,
   STOP_SENTENCE,
+  isOutOfScopeQuestion,
   type Figure,
   type Form,
 } from 'company-file-domain'
@@ -38,6 +39,7 @@ export async function answerFigure(input: {
   companyId: string
   question: string
 }): Promise<AnswerBody> {
+  if (isOutOfScopeQuestion(input.question)) return refuseAnswer()
   const figure = figureForQuestion(input.question)
   if (figure === null) return refuseAnswer()
   if (figure === 'ratio') return answerRatio(input.facts, input.companyId, input.question)

@@ -95,10 +95,73 @@ export function orderPassages(
   stored: ChunkRecord[],
 ): ChunkRecord[] {
   const found = passages.length === 0 ? stored.slice(0, PASSAGE_LIMIT) : passages
+  if (fileType === FILE_TYPE.pdf) return preferPdfPage(found, stored)
   if (fileType !== FILE_TYPE.html || !question.toLowerCase().includes('risk')) return found.slice(0, PASSAGE_LIMIT)
   const item = stored.find((row) => row.location === 'Item 1A' && row.form === FORM.tenK)
   if (item === undefined) return found.slice(0, PASSAGE_LIMIT)
-  return [item, ...found.filter((row) => row.id !== item.id)].slice(0, PASSAGE_LIMIT)
+  return placeFirst(item, found)
+}
+
+function preferPdfPage(found: ChunkRecord[], stored: ChunkRecord[]): ChunkRecord[] {
+  const preferred = preferredPdfPage(stored)
+  if (preferred === undefined) return found.slice(0, PASSAGE_LIMIT)
+  return placeFirst(preferred, found)
+}
+
+function placeFirst(page: ChunkRecord, passages: ChunkRecord[]): ChunkRecord[] {
+  return [page, ...passages.filter((row) => row.id !== page.id)].slice(0, PASSAGE_LIMIT)
+}
+
+function preferredPdfPage(stored: ChunkRecord[]): ChunkRecord | undefined {
+  const pages = stored
+    .filter((row) => row.fileType === FILE_TYPE.pdf)
+    .slice()
+    .sort((left, right) => Number(left.location) - Number(right.location))
+  const letter = pages.find((row) => isLetterPage(row.text))
+  if (letter !== undefined) return letter
+  return pages.find((row) => isReadableNarrative(row.text))
+}
+
+function isLetterPage(text: string): boolean {
+  const lower = text.toLowerCase()
+  return (
+    lower.includes('dear shareholder') ||
+    lower.includes('dear fellow shareholder') ||
+    lower.includes('to our shareholders') ||
+    lower.includes('letter to shareholders') ||
+    lower.includes('a note from') ||
+    lower.includes('message from our ceo') ||
+    lower.includes("john's letter") ||
+    lower.includes('chief executive')
+  )
+}
+
+function isReadableNarrative(text: string): boolean {
+  if (text.length < 100) return false
+  if (letterShare(text) < 0.55) return false
+  const lower = text.toLowerCase()
+  if (lower.includes('securities and exchange commission') && lower.includes('form 10-k')) return false
+  if (lower.includes('indicate by check mark')) return false
+  if (lower.includes('table of contents')) return false
+  if (lower.includes('financial highlights')) return false
+  if (lower.includes('when the following terms')) return false
+  if (isAbbreviationPage(text)) return false
+  return true
+}
+
+function letterShare(text: string): number {
+  let letters = 0
+  for (const char of text) {
+    if ((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z')) letters += 1
+  }
+  return letters / text.length
+}
+
+function isAbbreviationPage(text: string): boolean {
+  const words = text.split(/\s+/).filter((word) => word.length > 1)
+  if (words.length === 0) return false
+  const caps = words.filter((word) => word === word.toUpperCase() && /[A-Z]/.test(word))
+  return caps.length / words.length > 0.25
 }
 
 export function mergePassages(keyword: ChunkRecord[], semantic: ChunkRecord[], limit: number): ChunkRecord[] {

@@ -114,6 +114,24 @@ describe('answer question', () => {
     assert.equal(/\d/.test(body.answer), false)
   })
 
+  it('when the question asks for next year revenue, then the answer refuses', async () => {
+    const facts = new FactRepository(openMemoryDatabase())
+    await facts.replaceForCompany('apple', [revenue('2024-09-28', '391035000000')])
+    const search = searchOf([])
+    const questionInput = {
+      company,
+      question: 'What will revenue be next year?',
+      facts,
+      search,
+      embedder: signalEmbedder,
+    }
+    const body = await answerQuestion(questionInput)
+
+    assert.equal(search.calls.length, 0)
+    assert.equal(body.route, ROUTE.refuse)
+    assert.equal(body.answer, STOP_SENTENCE.refuse)
+  })
+
   it('when the named year has no fact row, then the answer refuses', async () => {
     const facts = new FactRepository(openMemoryDatabase())
     await facts.replaceForCompany('apple', [revenue('2024-09-28', '391035000000')])
