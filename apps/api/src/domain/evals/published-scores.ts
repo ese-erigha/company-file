@@ -1,12 +1,16 @@
 import { GOLDEN_QUESTIONS, type GoldenQuestion } from './golden-questions.ts'
 
-export type PublishedScore = {
+export type PathScore = {
   id: string
-  group: 'main' | 'note'
-  label: string
   headline: string
-  value: number
+  label: string
   detail: string
+}
+
+export type ScoreMiss = {
+  question: string
+  expected: string
+  returned: string
 }
 
 export type FinanceBenchNote = {
@@ -18,76 +22,93 @@ export type FinanceBenchNote = {
 }
 
 export type PublishedScores = {
-  about: string
-  split: string
-  scores: PublishedScore[]
+  claim: string
+  check: string
+  paths: PathScore[]
+  firstCitation: string
+  misses: ScoreMiss[]
+  limits: string[]
+  tryPath: string
   questionsNote: string
   questions: GoldenQuestion[]
   financebench: FinanceBenchNote
 }
 
-const ABOUT =
-  'This page shows one saved check. The check asked 55 questions about Microsoft. The questions do not name Microsoft. The same list can be asked about any company this app stores.'
+const CLAIM =
+  'Company File answers one question about one public company from stored filings. Each claim cites the file.'
 
-const SPLIT =
-  'A section is one part of the yearly form, or one page of the printed report. Of the 55 questions, 28 look for a section and 13 ask for a dollar amount. 11 have no answer in the files, and 3 ask about a link between two sections.'
+const CHECK =
+  'This page shows one saved check from 26 December 2026. The check asked 55 questions about Microsoft. The questions do not name Microsoft. A later change fails when a question that passed now fails.'
 
-const QUESTIONS_NOTE =
-  'These questions were written in the project before this page. The list below is that file.'
+const QUESTIONS_NOTE = 'These 55 questions are the check. The same list can be asked about any stored company.'
 
 const FINANCEBENCH_NOTE =
-  'FinanceBench is a public list of finance questions. These questions name a year. This app stores the latest report. A miss is often a different year. People marked the answers by hand. This check looks for the marked number or the marked sentence in the answer.'
+  'FinanceBench is a public list of finance questions. Those questions name a year. This app stores the latest report. A miss is often a different year.'
 
 export function publishedScores(): PublishedScores {
-  const scores = [
+  const paths = [
     {
-      id: 'recall',
-      group: 'main' as const,
-      label: 'The right section was one of the five the app showed.',
-      headline: '28 of 28',
-      value: 1,
-      detail: 'The other four can be extra.',
-    },
-    {
-      id: 'citationAccuracy',
-      group: 'main' as const,
-      label: 'The first section the app showed was the right one.',
-      headline: '27 of 28',
-      value: 0.964,
-      detail: 'These are the same 28 questions.',
-    },
-    {
-      id: 'figureAccuracy',
-      group: 'main' as const,
-      label: 'The number in the answer matched the stored number.',
+      id: 'figure',
       headline: '11 of 13',
-      value: 0.846,
-      detail: 'The amount comes from a table the app stored.',
+      label: 'Dollar amount',
+      detail: 'The number matched the stored table.',
     },
     {
-      id: 'precision',
-      group: 'note' as const,
-      label: 'Extra sections',
-      headline: '0.200',
-      value: 0.2,
-      detail:
-        'The app shows 5 sections. The test marks 1 as the right one. The best this count can be is 0.200. A result of 0.200 means the right section is in the five. The other four are extra.',
+      id: 'html',
+      headline: '16 of 16',
+      label: 'Yearly form',
+      detail: 'The right section was in the five shown.',
     },
     {
-      id: 'refusalAccuracy',
-      group: 'note' as const,
-      label: 'Refused to answer',
+      id: 'pdf',
+      headline: '12 of 12',
+      label: 'Printed report',
+      detail: 'The right page was in the five shown.',
+    },
+    {
+      id: 'refuse',
       headline: '11 of 11',
-      value: 1,
-      detail:
-        'The test has 11 questions with no answer in the files. The app refused all 11.',
+      label: 'No answer in the files',
+      detail: 'The app returned the refuse sentence.',
     },
+    {
+      id: 'graph',
+      headline: '2 of 3',
+      label: 'Link between two sections',
+      detail: 'An empty hop returns the refuse sentence.',
+    },
+  ]
+  const misses = [
+    {
+      question: 'How much money did the company bring in last year?',
+      expected: 'The stored revenue.',
+      returned: 'The refuse sentence.',
+    },
+    {
+      question: 'How much cash did operations generate in the latest year?',
+      expected: 'Operating cash flow.',
+      returned: 'Cash.',
+    },
+    {
+      question: 'What does the glossy report say about the business Item 1 describes?',
+      expected: 'A link from Item 1 to the printed report.',
+      returned: 'A printed-report answer, with no link.',
+    },
+  ]
+  const limits = [
+    'This check scores Microsoft only.',
+    'A pass does not prove that every live question is answered well.',
+    'FinanceBench names a year. This app stores the latest report.',
   ]
   const financebench = { hits: 4, total: 36, refused: 19, accuracy: 0.111, note: FINANCEBENCH_NOTE }
   return {
-    about: ABOUT,
-    split: SPLIT,
-    scores,
+    claim: CLAIM,
+    check: CHECK,
+    paths,
+    firstCitation: 'The first citation was the right section on 27 of 28 questions.',
+    misses,
+    limits,
+    tryPath: '/companies/microsoft',
     questionsNote: QUESTIONS_NOTE,
     questions: GOLDEN_QUESTIONS,
     financebench,

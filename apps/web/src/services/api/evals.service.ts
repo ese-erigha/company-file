@@ -1,13 +1,17 @@
 import { getHttpClient } from './client'
 import { EVAL_PATH } from './endpoints'
 
-export type PublishedScore = {
+export type PathScore = {
   id: string
-  group: 'main' | 'note'
-  label: string
   headline: string
-  value: number
+  label: string
   detail: string
+}
+
+export type ScoreMiss = {
+  question: string
+  expected: string
+  returned: string
 }
 
 export type GoldenQuestion = {
@@ -17,9 +21,13 @@ export type GoldenQuestion = {
 }
 
 export type PublishedScores = {
-  about: string
-  split: string
-  scores: PublishedScore[]
+  claim: string
+  check: string
+  paths: PathScore[]
+  firstCitation: string
+  misses: ScoreMiss[]
+  limits: string[]
+  tryPath: string
   questionsNote: string
   questions: GoldenQuestion[]
   financebench: {
